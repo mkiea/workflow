@@ -63,9 +63,8 @@ from pathlib import Path
 
 # 🔴 搬迁后要自己算根目录：本文件在 gates/evidence/ 下（depth 3）
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))      # 唯一副本：lit_section_verify 仍在 tools/
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lit_section_verify import collect, verify_claims  # noqa: E402  唯一副本纪律
+# lit_section_verify 只在 --claims 时用；可选依赖，缺了不阻塞产线（见 S3）
 
 UA = {"User-Agent": "lit-pipeline/1.0 (project rin)"}
 OUT_DIR = str(ROOT / "research" / "fulltext")     # 绝对路径，别依赖 cwd
@@ -518,6 +517,12 @@ def main() -> int:
     # S3 引文核验
     ver = None
     if a.claims and full.get("state") == "ok":
+        sys.path.insert(0, str(ROOT / "tools"))
+        try:
+            from lit_section_verify import verify_claims  # 可选依赖：放在项目 tools/ 下
+        except ImportError:
+            raise SystemExit("⛔ --claims 需要 tools/lit_section_verify.py（不在本仓库内）；"
+                             "去掉 --claims 只出元数据/节树，或把该文件放回 tools/")
         claims = json.load(open(a.claims, encoding="utf-8"))
         ver = verify_claims(full["xml"], claims)
         print(f"[S3] 引文核验 {len(claims)} 条：✅{ver['ok']}  🔴节名{ver['bad_sec']}  ❌找不到{ver['missing']}")

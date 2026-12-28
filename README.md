@@ -16,7 +16,8 @@
 | `gates/evidence/` | 研究线证据闸全套（精读凭证、准入、算术、答案、RAG、蕴含、论文、前提、群体挑战等）与自检夹具 |
 | `gates/grading.json`、`gates/download_grading.json` | 来源分级、下载准入分级配置 |
 | `gates/model_ledger.json`、`gates/download_ledger.jsonl`、`gates/clue_ledger.md` | 模型/下载/线索台账（主仓库只留空模板，各项目自行记账） |
-| `gates/README-gates.md` | 闸门体系说明 |
+| `gates/README.md` | 闸门入门总览：四条路、下载闸门、子命令、分级、数据目录、模型闸门、消息闸门 |
+| `gates/README-gates.md` | 闸门体系说明（规则详表与实录） |
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
 | `docs/` | 工作流说明、设计原则、两张全景图 |
 | `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
