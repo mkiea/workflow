@@ -3,3 +3,13 @@ __pycache__/
 _tmp/
 .DS_Store
 gates/pending/
+gates/engineering/
+gates/usage/
+gates/overfit/
+research/evidence/audits/
+workbench/*/
+!workbench/_template/
+!workbench/_template/**
+workbench/_template/__pycache__/
+workbench/_template/*.pyc
+_legacy_backup/

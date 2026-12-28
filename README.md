@@ -21,13 +21,13 @@
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
 | `docs/` | 工作流说明、设计原则、两张全景图 |
 | `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
-| `sync.py` | 把主仓库同步到目标项目 |
+| `sync.py` | 把主仓库同步到目标项目；`--migrate-legacy` 迁移旧中文布局，`--selftest` 自检 |
 
 ## profile（决定闸门集合）
 
 | profile | 段 | 必过闸 | 适用 |
 |---|---|---|---|
-| `engineering-lite` | S0 实现 / S1 交付 | testplan、release --lite | 小改动、文档收尾 |
+| `engineering-lite` | S0 实现 / S1 交付 | testplan、release --lite | 表现层微调、文档收尾等小改动；涉及接口 / 契约 / 数据边界 / 绑定的改动走 `engineering` |
 | `engineering` | S0 需求 / S1 实现 / S2 验证 / S3 交付 | spec、contract、selftest、testplan、release（usage/overfit 可 waive） | 功能改动 |
 | `research` | S0 检索 / S1 研究 / S2 回溯审计 / S3 成稿 | preflight、premise、usage、overfit、ready、answer、paper | 论文/证据线 |
 
@@ -42,9 +42,21 @@ python sync.py <项目>/ --verify
 
 # 只看会改哪些文件
 python sync.py <项目>/ --dry-run
+
+# 3. 旧中文布局项目：迁移到英文布局（旧线名映射成 ASCII，可重复）
+python sync.py <项目>/ --migrate-legacy --rename-line "L06-太阳系3D=L06-solar3d"
+#    迁移后把旧中文目录（闸门/、工作台/、工作流文档/、调研/…）移入 _legacy_backup/<时间戳>/
+python sync.py <项目>/ --migrate-legacy --rename-line "L06-太阳系3D=L06-solar3d" --remove-legacy
+
+# 4. 自检迁移与跳过规则
+python sync.py --selftest
 ```
 
 同步会覆盖 `gates/`、`workbench/_template/`、`docs/` 下的同名文件；`research/` 只补缺的文件，不覆盖已有数据。
+
+不同步各项目自己的台账与运行日志：`gates/engineering/`、`gates/usage/`、`gates/overfit/`、`gates/pending/`、`research/evidence/audits/`；这些目录也已加入 `.gitignore`，主仓库不会携带任何项目的台账或 `lite-trial` 样例日志。
+
+旧布局迁移（`--migrate-legacy`）会：改名目录与文件（`闸门/工程/验证-<线>.json` → `gates/engineering/testplan-<线>.json`、`工作台/<线>/卡片` → `workbench/<线>/cards`、`工作流文档/工作流说明.md` → `docs/workflow.md`、`调研/` → `research/`、`计划/` → `plan/` 等）；改写配置与阶段文件里的 `line` / `inventory` 目录名 / 日志路径；已存在的目标文件不覆盖；旧线名含非 ASCII 时给出警告，用 `--rename-line 旧=新` 指定新名。迁移只搬内容，旧闸门记录仍会因闸门代码指纹变化标「过期」，属正常换代。
 
 ## 起一条新工作线
 
@@ -72,7 +84,7 @@ python gates/cli.py flow run --line <line>          # 真跑 release check --lit
 python gates/cli.py flow status --line <line>       # 末段必过闸 exit 0 即收口
 ```
 
-`flow record` 只用于手工闸（如研究线的 check / answer / model）；`testplan`、`release` 这类有自动命令的闸必须 `flow run` 真跑。
+`flow record` 只用于手工闸（如研究线的 check / answer / model）；`testplan`、`release` 这类有自动命令的闸必须 `flow run` 真跑。`flow advance` 前进或 `--force` 强推都必须带 `--note`（至少 4 字）写切段理由；回退放行。
 
 ## 自检
 
@@ -86,7 +98,7 @@ python gates/cli.py selftest
 
 ## 同步后注意
 
-同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/` 与 `research/` 数据不受影响。
+同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/`、`research/` 数据与 `gates/` 下各台账目录不受影响（台账与 `research/evidence/audits/` 不同步）。
 
 ## 许可
 

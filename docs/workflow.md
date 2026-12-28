@@ -415,10 +415,10 @@ python gates/cli.py flow run --line <线> [--stage Sx] [--tail 3]
 # 手工闸记账：必须写清命令与真实输出摘要
 python gates/cli.py flow record --line <线> --gate <id> --exit <0|2|3> --out "命令 + 真实输出摘要"
 
-# 切段：先过工作台阶段守卫，再要求本段必过闸全部 exit 0
+# 切段：先过工作台阶段守卫，再要求本段必过闸全部 exit 0；前进必须 --note（至少 4 字）
 python gates/cli.py flow advance --line <线> --to Sx --note "切段理由"
 
-# 确需跳段：--force 必须配 --note
+# 确需跳段：--force 必须配 --note（至少 4 字）
 python gates/cli.py flow advance --line <线> --to Sx --force --note "确需跳段的理由"
 
 # 自检
@@ -435,11 +435,11 @@ python gates/flow.py --selftest
 
 - `flow run`：本段必过闸失败时，失败退出码最大值为 `2` 返回 `2`，否则返回 `3`；必过闸缺输入返回 `3`；本段没有必过闸时返回 `0` 但会提示「空集合不算通过，advance 会拦」；可自动化的必过闸全部 exit 0 返回 `0`。
 - `flow record`：只接受手工闸（无自动命令）；有自动命令的闸（如 `spec` / `testplan` / `release` / `selftest`）调用即拒并返回 `2`，必须用 `flow run` 真跑；`--out` 必填且不能为空，否则返回 `2`；未知闸门返回 `2`。
-- `flow advance`：未知阶段、守卫不通过、必过闸未完成、空必过闸集合、`--force` 缺 `--note` 均返回 `2`。
+- `flow advance`：未知阶段、守卫不通过、必过闸未完成、空必过闸集合、前进或 `--force` 缺 `--note`（或短于 4 字）均返回 `2`；回退放行、可不写 `--note`。
 
 **`flow status` 输出要点**
 
-- 线名、`profile`（hybrid 会展开每段归属）、当前阶段、库存（卡片 / 精读凭证 / claims / 稿件）。
+- 线名、`profile`（hybrid 会展开每段归属）、当前阶段、库存（卡片 / 精读凭证 / claims / 稿件）；`engineering-lite` 会额外提示适用面（表现层 / 小改动；涉及接口、契约、数据边界或绑定改用 `engineering`）。
 - 每段闸门逐条列出：`*` 表示必过，图标表示状态，带日志路径；声明不适用的闸显「➖ 不适用」并附声明理由，理由过短会给 ⚠ 提示。
 - 本段必过闸未完成清单，或「本段必过闸已全部 exit 0；可 flow advance 进下一段」；当前已是末段时改提示「末段必过闸已全部 exit 0：本线在 Sx 收口，没有下一段可进」（不再提示去 advance）。
 - 历史越段警告、未结事项（所有 🟡 / 🔴 / ⚠️，含非必过闸）。
@@ -450,13 +450,14 @@ python gates/flow.py --selftest
 推进由 **工作台阶段守卫** 与 **`flow advance` 的闸门检查** 双重把关：
 
 1. **一次只进一段**：跨段前进被拦；确需跳段必须 `--force` 且 `--note` 写理由。
-2. **前一段必须有收口记录**：前进时前一段 `gate_records` 为空，不让进下一段。
-3. **进末段门槛**：研究线默认要求稿件存在，且 claims 台账至少 1 条 `level=evidence`；工程线与 engineering-lite 默认不要求稿件、`final_evidence_min = 0`。
-4. **回退放行**：往回切阶段允许，且不改历史记录；未知阶段直接拒绝。
-5. **必过闸全部 exit 0 才放行**：本段必过闸必须全部为「通过」；「不足 / 拒绝 / 过期 / 未判定 / 未跑 / 缺输入 / 手工」都算未完成。
-6. **空集合 ≠ 通过**：本段在所选 profile 下没有必过闸时，`advance` 拒绝。
-7. **历史越段只提示**：检测到历史阶段没有收口记录只 warning，不自动补记录。
-8. **`--force` 的边界**：跳过「一次只进一段」限制与「本段必过闸全部 exit 0」检查，但：
+2. **前进必须写理由**：任何前进（含 `--force`）都要 `--note`，至少 4 字；回退放行、可不写。
+3. **前一段必须有收口记录**：前进时前一段 `gate_records` 为空，不让进下一段。
+4. **进末段门槛**：研究线默认要求稿件存在，且 claims 台账至少 1 条 `level=evidence`；工程线与 engineering-lite 默认不要求稿件、`final_evidence_min = 0`。
+5. **回退放行**：往回切阶段允许，且不改历史记录；未知阶段直接拒绝。
+6. **必过闸全部 exit 0 才放行**：本段必过闸必须全部为「通过」；「不足 / 拒绝 / 过期 / 未判定 / 未跑 / 缺输入 / 手工」都算未完成。
+7. **空集合 ≠ 通过**：本段在所选 profile 下没有必过闸时，`advance` 拒绝。
+8. **历史越段只提示**：检测到历史阶段没有收口记录只 warning，不自动补记录。
+9. **`--force` 的边界**：跳过「一次只进一段」限制与「本段必过闸全部 exit 0」检查，但：
    - 必须配 `--note` 写理由；
    - 工作台守卫中的「前一段有收口记录」「末段稿件 / claims 门槛」仍然生效；
    - 不会写入、修改或伪造任何闸门记录。
@@ -570,7 +571,7 @@ python gates/cli.py release check --slug <线> --lite   # 简版（engineering-l
 - `spec`：问题 / 需求 / 约束 / 验收判据 / 非目标；约束每条以 `[C0]`/`[C1]`/`[C2]` 开头，至少一条 `C0`（确无硬约束写 `[C0] 无`）
 - `contract`：接口 / 调用方 / 兼容迁移
 - `testplan`：验收判据 → 一条命令（check 真跑并回填 `exit` / `out` / `ran_at`）
-- `release`：影响面 / 验证证据（真跑）/ 回滚 / 发布后检查 / 复盘；`--lite` 简版不要求发布后检查与复盘
+- `release`：影响面 / 验证证据（真跑）/ 回滚 / 发布后检查 / 复盘；`--lite` 简版不要求发布后检查与复盘（`post_checks` / `review` 可留空，只给 🟡 提示；正式发布去掉 `--lite` 补齐）
 - `release.verification_from`（可选）：填 `testplan` 的 slug（如 `lite-trial`、`testplan-lite-trial` 或路径）；`release check` 会自动从 `gates/engineering/testplan-<slug>.json` 的 `cases[].cmd` 取命令真跑并回填 `verification`，不用手抄两遍命令。每次 check 都重新同步，验证矩阵改了不会漂移。
 
 台账文件不存在时，对应闸门在 `flow status` 里显示「缺输入」，`flow advance` 会拦；`flow run` 也不会执行缺输入的闸门。`report` / `list` 是离线体检表，不执行命令；没跑过的验证条目在体检表里会以缺 `ran_at` 标出。
@@ -618,12 +619,13 @@ python gates/cli.py release check --slug <线> --lite   # 简版（engineering-l
 |---|---|
 | 切到下一阶段就算过了 | 切阶段 ≠ 过闸；阶段只是位置，通过与否看 `gate_records` |
 | 这一段没有必过闸，直接过 | 空集合 ≠ 通过；`advance` 拒绝并提示先定门槛或 `--force --note` |
+| 前进不写 `--note` 也行 | 前进与 `--force` 都要求 `--note`（至少 4 字）；回退放行 |
 | 记录里写「已通过」就行 | 不认；必须写命令 + 真实输出摘要，`--out` 为空会被拒 |
 | 跑过一次就永远有效 | 闸门代码、输入文件或仓库内容（`testplan` / `release`）变了，记录标 ⚠️ 过期，不算通过，必须重跑；`testplan` / `release` 连「改了项目代码还没提交、改过再改」都算 |
 | 台账里手填 exit 0 就算验证过 | 不认；`testplan` / `release` 的 check 会真跑命令并回填 `exit` / `out` / `ran_at`，缺 `ran_at` 即视为手填，直接拒 |
 | 回退会清掉历史记录 | 回退放行，不改历史记录 |
 | 历史阶段没记录，补一下就行 | 历史越段只 warning，不自动补记录，也不得把历史写成已收口 |
-| `--force` 可以绕过一切 | 只跳过「一次只进一段」与「本段必过闸」检查，仍需 `--note`；前一段记录、末段稿件 / claims 门槛仍生效；不伪造任何闸门记录 |
+| `--force` 可以绕过一切 | 只跳过「一次只进一段」与「本段必过闸」检查，仍需 `--note`（至少 4 字）；前一段记录、末段稿件 / claims 门槛仍生效；不伪造任何闸门记录 |
 | 非必过闸失败了不用管 | 非必过闸的 🟡 / 🔴 / ⚠️ 同样进入「未结事项」，不算收口 |
 | 阶段切了但闸门没跑，应该也算通过 | 没跑就是「未跑 / 未判定 / 缺输入 / 手工」，不能算通过 |
 | 不同工作线可以互相搬数字 | 不承诺跨线可比；不同线的材料口径不同 |
@@ -701,7 +703,7 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "..."
 
 工程线只需在 `workbench_config.json` 写 `"profile": "engineering"`：阶段名自动用 需求/实现/验证/交付，末段不再要求稿件；`usage` / `overfit` 不适用时写 `waivers`（理由 ≥10 字）。
 
-小改动走短路径：`"profile": "engineering-lite"`——两段两闸（`testplan` 真跑 + `release --lite`），改完跑测试、写清变更说明与回滚就能交付。
+小改动走短路径：`"profile": "engineering-lite"`——两段两闸（`testplan` 真跑 + `release --lite`），改完跑测试、写清变更说明与回滚就能交付。lite 只用于表现层 / 小改动；涉及接口、契约、数据边界或绑定的改动改回 `engineering`（spec / contract 先行），`flow status` 会给出这条提示；`release --lite` 对 `post_checks` / `review` 留空只给 🟡 提示，正式发布去掉 `--lite` 补齐。
 
 ### 7.4 自检
 

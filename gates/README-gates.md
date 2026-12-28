@@ -533,7 +533,7 @@ python gates/cli.py paper --file manuscript.md --structure-only
   - `spec`（S0）：问题、需求、约束、验收判据、非目标；
   - `contract`（S1）：接口清单（名称/形状/调用方）、兼容策略；`breaking=true` 必须写迁移步骤；
   - `testplan`（S2）：每条验证对应一条验收判据 + 一条命令；`check` 真跑命令并把 `exit`/`out`/`ran_at` 回填台账（exit 非 0 不算验证，缺 `ran_at` 即手填、不算）；
-  - `release`（S3）：影响面（改了什么 + 受影响面）、验证证据（同 `testplan` 真跑回填）、回滚（触发条件 + 步骤）、发布后检查项、复盘；`--lite` 简版不要求发布后检查与复盘。
+  - `release`（S3）：影响面（改了什么 + 受影响面）、验证证据（同 `testplan` 真跑回填）、回滚（触发条件 + 步骤）、发布后检查项、复盘；`--lite` 简版不要求发布后检查与复盘（`post_checks` / `review` 可留空，只给 🟡 提示；正式发布去掉 `--lite` 补齐）。
   缺任一项 ⇒ exit 2；只有 1 条验证 ⇒ 🟡 提醒（不拦）。
 - **空集合 ≠ 通过**：任何一段在所选 profile 下没有必过闸时，`flow status` 标出、`flow run` 提示、`advance` 拒绝（exit 2），除非 `--force --note`。这是安全网，防止「拆出 profile 后必过集合为空 ⇒ 无条件放行」。
 - `gate_state` 现在把 `exit 1` 也判为 `🔴 拒绝`（`ready` 拒卡走 exit 1，原先显示 `❔ 未判定`）。
@@ -548,7 +548,7 @@ python gates/cli.py paper --file manuscript.md --structure-only
 - **S1（实现）收尾自查提示**：`engineering` 线当前在 S1 时，`flow status` 与 `flow advance` 会提示对照 `gates/engineering/spec-<线>.json` 的 acceptance 逐条确认已实现（只提示不拦截；`engineering-lite` 的 S1 是交付，不提示）。
 - **`flow record` 只接受手工闸**：有自动命令的闸（`spec` / `contract` / `testplan` / `release` / `selftest` 等）调用 `flow record` 一律拒绝（返回 2），必须 `flow run` 真跑；不能靠手写 `--out` 绕过。
 - **usage / overfit 可声明不适用**：`workbench_config.json` 加 `waivers` 字段，理由 ≥10 字才算数；声明后该闸降为非必过，`status` 显「➖ 不适用」而不是 ✅，必过集合不含它。只有 `usage` / `overfit` 可 waive；`spec` / `contract` / `testplan` / `release` / `selftest` 等硬闸写 waiver 会被忽略并提示，仍按必过处理。理由过短仍按必过处理并提示。适用于「本次不调参、不选模型、不引入新方法」的小改。
-- **engineering-lite 短路径**：小改动不必套全套 7 闸——默认两段（S0 实现 / S1 交付）、两道必过闸：`testplan`（真跑）+ `release --lite` 简版（变更说明 / 影响面 / 验证证据 / 回滚，不要求发布后检查与复盘）。
+- **engineering-lite 短路径**：小改动不必套全套 7 闸——默认两段（S0 实现 / S1 交付）、两道必过闸：`testplan`（真跑）+ `release --lite` 简版（变更说明 / 影响面 / 验证证据 / 回滚，不要求发布后检查与复盘）。只适合表现层 / 小改动；涉及接口、契约、数据边界或绑定的改动改用 `engineering`，`flow status` 会给出该提示。
 - **默认阶段名按 profile**：`engineering` 默认 S0 需求 / S1 实现 / S2 验证 / S3 交付，`engineering-lite` 默认 S0 实现 / S1 交付；任务类工作流与闸门线不再共用「检索 / 成稿」这套研究叫法。
 
 2026-12-28 工程线瘦身与收口提示（演练后清理卡点）：
@@ -556,6 +556,12 @@ python gates/cli.py paper --file manuscript.md --structure-only
 - **工程线不再设撞车闸 `preflight`**：两次演练下来工程线填研究式字段（命题/检索式/库/命中/头目）只能「未检索、结论不确定」，是走形式。`ENGINEERING_STAGE` 去掉 `preflight`，`engineering` 必过闸从 8 条变 7 条，S0 需求只剩 `spec`；`research` 线仍保留 `preflight`（真查文献撞车），`hybrid` 的 S0 划给研究线时也用得到它。
 - **末段收口提示**：当前阶段已是末段且必过闸全 exit 0 时，`flow status` 改提示「末段必过闸已全部 exit 0：本线在 Sx 收口，没有下一段可进」，不再诱导去 `advance` 一个不存在的下一段。
 - **模板不再写死 `stages` / `final_stage` / `hints`**：之前复制模板后显式写死的 research 段名会盖掉 `profile` 默认，必须手动删键；现在模板只留 `profile`，复制后改 `profile` 即生效（`DEFAULT_CFG` 里仍是 research 默认）。已在 `gates/flow.py` 自检里补「engineering 不含 preflight」。数据台账：既有 `gates/engineering/spec-*.json` 与 `research/_litcheck/preflight/*.md` 不删，留作历史。
+
+2026-12-28 实际使用反馈后的完善：
+
+- **`flow advance` 前进必须写理由**：前进（含 `--force`）要求 `--note` 至少 4 字，否则 exit 2；回退放行、可不写。避免切段流水里出现无理由的空 note。
+- **lite 适用面提示**：`profile=engineering-lite` 时 `flow status` 多一行提示——两闸只适合表现层 / 小改动，涉及接口、契约、数据边界或绑定改用 `engineering`（spec / contract 先行）；`release --lite` 的警告明确 `post_checks` / `review` 可留空、正式发布去掉 `--lite` 补齐。
+- **同步与迁移**：`sync.py` 新增 `--migrate-legacy`（旧中文布局 → 英文布局，改写 `line` / `inventory` / 台账 `slug` / `verification_from` / 日志路径）、`--rename-line 旧=新`（旧线名改 ASCII，可重复）、`--remove-legacy`（旧目录移入 `_legacy_backup/<时间戳>/`）、`--selftest`；同步跳过 `gates/engineering/`、`gates/usage/`、`gates/overfit/`、`gates/pending/`、`research/evidence/audits/`，主仓库不再携带 `lite-trial` 样例台账与日志。
 
 现有 S2 审计产物（原位保留，未搬动）：
 

@@ -59,7 +59,7 @@ python workbench/<line>/workbench.py next
 
 ## 守卫
 
-- 一次只进一段；跨段必须 `--force` 且 `--note` 写理由；
+- 一次只进一段；跨段必须 `--force` 且 `--note` 写理由；任何前进（含 `--force`）都要 `--note`（至少 4 字），回退放行；
 - 进末段（默认 S3）必须有稿件，且 claims 台账里至少 1 条 `level=evidence`；
 - 前进时，前一段 `gate_records` 必须非空；
 - 回退放行，不改历史记录；未知阶段直接拒。
@@ -79,7 +79,7 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 
 - 必过闸：S0=`preflight`｜S1=`premise`/`usage`/`overfit`｜S2=`ready`/`answer`｜S3=`paper`；全 exit 0 才放行；
 - `run` 只记真实执行（命令 + 退出码 + 输出尾），缺输入标 ⛔ 并给补法，不伪造；
-- `advance` 复用本模板的 `stage_guard`，再加「本段必过闸」检查；`--force` 只跳阶段，不伪造闸门结论；
+- `advance` 复用本模板的 `stage_guard`，再加「本段必过闸」检查；前进或 `--force` 必须带 `--note`（至少 4 字），回退放行；`--force` 只跳阶段，不伪造闸门结论；
 - 记录带指纹（闸门代码 + 输入文件 sha256）：代码或输入变了标 `⚠️ 过期`，不算通过，`advance` 会拦；完整输出落盘 `research/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`，台账只存摘要；
 - `flow status` 末尾有「未结事项」：所有 🟡不足 / 🔴拒绝 / ⚠️过期 记录（含非必过闸）逐条列出，不算收口。
 
@@ -91,7 +91,7 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 |---|---|---|
 | `research`（默认） | 现行 15 条（含精读凭证、claims 闭环、`paper`） | 论文 / 证据线 |
 | `engineering` | 复用两类都成立的：S1 `usage`+`overfit`（动手先认基线，可用 `waivers` 声明不适用）、S2 `selftest`（自检验证）；加工程专属四道清单闸：S0 `spec`（需求与约束）、S1 `contract`（接口契约）、S2 `testplan`（验证矩阵，check 真跑命令）、S3 `release`（发布闸：影响面/验证证据真跑/回滚/发布后检查/复盘）。撞车闸 `preflight` 与研究专属闸（`ready`/`answer`/`paper`）不搬过来 | 工程 / 实现线 |
-| `engineering-lite` | 小改动短路径：两段（S0 实现 / S1 交付）两道必过闸——`testplan`（真跑）+ `release --lite` 简版（变更说明/影响面/验证证据/回滚） | 修配置、改文案等小改动 |
+| `engineering-lite` | 小改动短路径：两段（S0 实现 / S1 交付）两道必过闸——`testplan`（真跑）+ `release --lite` 简版（变更说明/影响面/验证证据/回滚） | 表现层微调、修配置、改文案等小改动；涉及接口 / 契约 / 数据边界 / 绑定走 `engineering` |
 | `hybrid` | 由 `phase_profile` 逐段指定 `research`/`engineering` | 同一项目跨两类 |
 
 - 切换发生在**阶段边界**（`phase_profile: {"S1": "engineering"}`），不是新开项目；
@@ -99,6 +99,7 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 - **默认阶段名按 profile**：`research` 检索/研究/回溯审计/成稿；`engineering` 需求/实现/验证/交付；`engineering-lite` 实现/交付。模板配置不写 `stages` / `final_stage` / `hints`，复制后只改 `profile` 就生效；要自定义阶段再显式写 `stages`（写了就以配置为准）；
 - **真跑命令的工程闸（`testplan` / `release`）记录带仓库内容指纹**：全仓库文件路径与内容哈希，不带 git HEAD（只提交不改内容不变，改内容即过期）；git 仓库用 `git ls-files -co --exclude-standard` 遵循 `.gitignore`（产物/日志/`.venv`/子目录 `node_modules` 不计入）；只排除仓库根下 `research/`、`workbench/`、`gates/`、`docs/` 等目录、任意层 `__pycache__/` 与所有 `*.md` 文档（回写 README/docs 不使记录过期）；嵌套 `src/research/` 照常计入——测试通过后再改项目代码（改过再改也算），旧记录自动 ⚠️ 过期，必须重跑；`spec` / `contract` / `usage` / `overfit` / `selftest` 等前期清单闸不带，台账本身改了才过期；
 - **release 可复用验证矩阵命令**：`release-<线>.json` 填 `"verification_from": "<testplan slug>"`，`release check` 自动从验证矩阵 `cases[].cmd` 取命令真跑并回填 `verification`，不用手抄两遍；`engineering` 线 S1（实现）收尾时 `flow status` 会提示对照 `spec` 的 acceptance 自查；
+- **lite 适用面**：`engineering-lite` 的 `flow status` 会提示两闸只适合表现层 / 小改动，涉及接口、契约、数据边界或绑定改用 `engineering`；`release --lite` 对 `post_checks` / `review` 留空只给 🟡 提示，正式发布去掉 `--lite` 补齐；
 - **`flow record` 只接受手工闸**：有自动命令的闸必须 `flow run` 真跑，`record` 写 `testplan` 之类一律拒绝；
 - 工程线四道清单闸：`python gates/cli.py <spec|contract|testplan|release> init --slug <线>` 建档案 `gates/engineering/<需求|接口|验证|发布>-<线>.json`，填完 `… check --slug <线>`（testplan / release 会真跑台账里的命令并回填 exit/out/ran_at，手填不算）；缺项 ⇒ exit 2，`flow advance` 对应段的必过闸也认它；
 - **必过闸为空 ≠ 通过**：任何一段在所选 profile 下没有必过闸时，`flow status` 会标出、`flow advance` 会拒绝推进并提示先定门槛或加 `--force --note`（安全网）。

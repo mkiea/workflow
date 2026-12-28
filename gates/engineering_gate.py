@@ -348,7 +348,8 @@ def _audit_release(d: dict, lite: bool = False) -> tuple[list[str], list[str]]:
 
     # ④ 发布后检查项 / ⑤ 复盘：lite 简版不要求（engineering-lite 短路径）
     if lite:
-        warn.append("lite 简版：不要求发布后检查与复盘；正式发布请去掉 --lite 重跑")
+        warn.append("lite 简版：不要求发布后检查与复盘（post_checks / review 可留空）；"
+                    "正式发布请去掉 --lite 重跑并补齐")
     else:
         if not _clean_list(d.get("post_checks")):
             hard.append("post_checks 空：没写发布后要验什么")

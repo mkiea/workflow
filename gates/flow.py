@@ -730,6 +730,28 @@ def status_hint(stage: str, ids: list[str], pending: list, no_req: list[str],
     return "本段必过闸已全部 exit 0；可 flow advance 进下一段。"
 
 
+LITE_SCOPE_HINT = ("ℹ engineering-lite 两闸适合表现层 / 小改动；涉及接口、契约、数据边界"
+                   "或绑定的改动请改用 engineering（spec / contract 先行）。")
+
+
+def profile_hint(profile: str) -> str | None:
+    """按 profile 给出适用面提示（单独成函数便于自检）。"""
+    if profile == "engineering-lite":
+        return LITE_SCOPE_HINT
+    return None
+
+
+def advance_note_error(cur: str, target: str, note: str, force: bool,
+                       ids: list[str]) -> str | None:
+    """前进或强推必须写切段理由（至少 4 字）；回退放行。"""
+    if target not in ids or cur not in ids:
+        return None
+    forward = ids.index(target) > ids.index(cur)
+    if (forward or force) and len((note or "").strip()) < 4:
+        return "前进或强推必须配 --note 写切段理由（至少 4 字）"
+    return None
+
+
 def acceptance_selfcheck_hint(line: str, stage: str = "S1",
                               spec_dir: Path | None = None,
                               stage_name: str | None = None) -> str | None:
@@ -780,6 +802,9 @@ def cmd_status(cfg: dict, line: str) -> int:
         extra = "  ｜ 分段：" + "，".join(
             "%s=%s" % (s["id"], pp.get(s["id"]) or "research") for s in cfg["stages"])
     print("profile：%s（闸门集合来源）%s" % (prof, extra))
+    p_hint = profile_hint(prof)
+    if p_hint:
+        print(p_hint)
     print("阶段：%s（自 %s）%s" % (st["stage"], st.get("since") or "未记",
                                 "" if exists else "  [stage.json 缺失，按默认跑]"))
     print("库存：卡片 %d ｜ 精读凭证 %d ｜ claims %d（evidence %d）｜ 稿件 %s"
@@ -966,8 +991,9 @@ def cmd_advance(cfg: dict, line: str, target: str, note: str, force: bool) -> in
     if target == cur:
         print("✅ " + msg)
         return 0
-    if force and not note.strip():
-        print("❌ --force 必须配 --note 写理由")
+    err = advance_note_error(cur, target, note, force, ids)
+    if err:
+        print("❌ " + err)
         return 2
     if ids.index(target) > ids.index(cur) and not force:
         kind, why = advance_block(cur, gates_for(cfg, line),
@@ -1188,6 +1214,23 @@ def _selftest() -> int:
         ok("无 spec 台账不提示", acceptance_selfcheck_hint("missing", "S1", spec_dir=sp), None)
         ok("非实现段（lite 的 S1 交付）不提示",
            acceptance_selfcheck_hint("demo", "S1", spec_dir=sp, stage_name="交付"), None)
+
+    # 切段 note 强校验：前进 / 强推必须写理由，回退放行
+    ids4 = ["S0", "S1", "S2", "S3"]
+    ok("前进无 note → 拒绝",
+       bool(advance_note_error("S0", "S1", "", False, ids4)), True)
+    ok("前进 note 过短 → 拒绝",
+       bool(advance_note_error("S0", "S1", " ok ", False, ids4)), True)
+    ok("前进带 note → 放行",
+       advance_note_error("S0", "S1", "验证通过，进交付", False, ids4), None)
+    ok("强推无 note → 拒绝",
+       bool(advance_note_error("S1", "S2", "", True, ids4)), True)
+    ok("回退无 note → 放行",
+       advance_note_error("S2", "S1", "", False, ids4), None)
+
+    # lite 适用面提示
+    ok("lite 有适用面提示", "表现层" in (profile_hint("engineering-lite") or ""), True)
+    ok("engineering 无适用面提示", profile_hint("engineering"), None)
 
     # ---- 仓库状态指纹（只给真跑命令的工程闸：testplan / release）
     ok("仓库指纹只给 testplan / release",
