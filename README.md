@@ -61,6 +61,19 @@ python gates/cli.py testplan init --slug <line>
 python gates/cli.py flow run --line <line>
 ```
 
+`engineering-lite`（S0 实现 → S1 交付）走完两段的顺序：
+
+```bash
+python gates/cli.py testplan init --slug <line>     # 填 cases：criterion + cmd（真会执行）
+python gates/cli.py flow run --line <line>          # 真跑 testplan check，回填 exit/out/ran_at
+python gates/cli.py flow advance --line <line> --to S1 --note "验证通过，进交付"
+python gates/cli.py release init --slug <line>      # 填 change_scope / verification / rollback
+python gates/cli.py flow run --line <line>          # 真跑 release check --lite
+python gates/cli.py flow status --line <line>       # 末段必过闸 exit 0 即收口
+```
+
+`flow record` 只用于手工闸（如研究线的 check / answer / model）；`testplan`、`release` 这类有自动命令的闸必须 `flow run` 真跑。
+
 ## 自检
 
 ```bash
