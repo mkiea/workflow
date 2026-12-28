@@ -74,3 +74,7 @@ python gates/cli.py selftest
 ## 同步后注意
 
 同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/` 与 `research/` 数据不受影响。
+
+## 许可
+
+本项目采用 [AGPL-3.0](LICENSE) 许可（GNU Affero General Public License v3.0）。
