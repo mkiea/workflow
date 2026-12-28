@@ -107,4 +107,4 @@ python gates/cli.py selftest
 本项目采用**双许可**：
 
 - **开源许可**：[AGPL-3.0](LICENSE)（GNU Affero General Public License v3.0），个人、开源项目及可履行 AGPL 开源义务的使用直接适用；
-- **商业授权**：闭源分发、SaaS 对外服务或不能遵守 AGPL 开源义务的商业使用，需另行取得商业授权，条款与申请方式见 [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md)。
+- **商业授权**：闭源分发、SaaS 对外服务或不能遵守 AGPL 开源义务的商业使用，需另行取得商业授权，条款与申请方式见 [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md)；商业授权联系：jiking160@163.com。
