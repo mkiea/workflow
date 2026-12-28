@@ -8,7 +8,7 @@
 可证伪点和自检，且引用必须能在全文里逐字找到。
 
 凭证位置：research/evidence/<card-stem>-deepread.json
-凭证绑定全文 sha256；全文一变，凭证自动失效。
+凭证绑定全文 sha256（按 LF 归一计算，CRLF/LF 检出差异不算变）；全文一变，凭证自动失效。
 """
 import argparse
 import hashlib
@@ -26,7 +26,15 @@ def _norm(s: str) -> str:
 
 
 def _sha(p: Path) -> str:
-    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    """全文内容哈希：统一按 LF 换行计算，Windows/Linux 检出 CRLF 差异不影响凭证。"""
+    data = Path(p).read_bytes().replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
+
+
+def resolve_path(p) -> Path:
+    """凭证里的相对路径按仓库根解析；反斜杠兼容为 /（跨平台读旧凭证）。"""
+    q = Path(str(p or '').replace('\\', '/'))
+    return q if q.is_absolute() else ROOT / q
 
 
 def attest_path(card) -> Path:
@@ -47,9 +55,7 @@ def verify(card, att_path=None) -> dict:
     except Exception as e:
         return {'ok': False, 'level': 'invalid', 'reasons': [f'凭证 JSON 坏了：{e}']}
 
-    ft = Path(d.get('fulltext', ''))
-    if not ft.is_absolute():
-        ft = ROOT / ft
+    ft = resolve_path(d.get('fulltext', ''))
     if not ft.exists():
         return {'ok': False, 'level': 'invalid', 'reasons': ['凭证指向的全文不存在']}
     stem = card.stem.split('-')[-1]
@@ -176,8 +182,19 @@ def _selftest() -> int:
     ok += verify(card, ap)['ok'] is False
 
     ok += verify(card, tmp / 'none.json')['level'] == 'missing'
-    print(f'{ok}/5 通过')
-    return 0 if ok == 5 else 1
+
+    # 跨平台：CRLF 检出的全文配 LF 哈希仍应通过；反斜杠相对路径也能解析
+    ft_crlf = tmp / 'paper_crlf.txt'
+    ft_crlf.write_bytes('\r\n\r\n'.join(p[1] for p in paras).encode('utf-8'))
+    a_crlf = att()
+    a_crlf['fulltext'] = str(ft_crlf)
+    a_crlf['fulltext_sha256'] = hashlib.sha256(
+        '\n\n'.join(p[1] for p in paras).encode('utf-8')).hexdigest()
+    ap.write_text(json.dumps(a_crlf, ensure_ascii=False), encoding='utf-8')
+    ok += verify(card, ap)['ok'] is True
+    ok += resolve_path('research\\fulltext\\x.txt') == ROOT / 'research' / 'fulltext' / 'x.txt'
+    print(f'{ok}/7 通过')
+    return 0 if ok == 7 else 1
 
 
 def main() -> int:

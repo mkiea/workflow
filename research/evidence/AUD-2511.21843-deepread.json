@@ -1,7 +1,7 @@
 {
-  "card": "research\\paper_cards\\AUD-2511.21843.md",
-  "fulltext": "research\\fulltext\\2511.21843.txt",
-  "fulltext_sha256": "db69fd8b2dfd82f55fd273a972b634ae1e47a4aaa7fe03d7bd7c16cc534b025b",
+  "card": "research/paper_cards/AUD-2511.21843.md",
+  "fulltext": "research/fulltext/2511.21843.txt",
+  "fulltext_sha256": "4b0a565c1be72175be73756a69ab741288576cf44526a6a444b4823ce5e4ec0f",
   "model": "deep-read-2026-12-06",
   "read_at": "2026-12-06",
   "sections": [

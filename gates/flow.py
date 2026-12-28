@@ -8,7 +8,8 @@ S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿�
 
     status    看：当前阶段、库存、各段闸门状态（通过/不足/拒绝/未跑/缺输入/手工）
     run       跑：按顺序执行本段可自动化的闸门，真实记账（命令 + 退出码 + 输出尾）
-    record    记：手工闸（如 check --card --use、model check）由人把命令与真实输出写进台账
+    record    记：手工闸（如 check --card --use、model check）由人把命令与真实输出写进台账；
+              record 只接受手工闸（无自动命令），有自动命令的闸一律拒绝，必须 flow run 真跑
     advance   进：复用工作台的 stage_guard，且本段必过闸门全部 exit 0 才放行
 
 边界（与工作台同一条）：
@@ -17,7 +18,7 @@ S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿�
   * gate_records 只允许两种来源：本脚本真实执行的结果，或人写的命令与输出；
   * exit 2（拒绝）/ exit 3（不足）都不算收口；--force 只放行阶段，不伪造闸门结果；
   * 记录带指纹（闸门代码 + 输入文件 sha256；真跑命令的工程闸 testplan / release
-    另加仓库状态指纹：git HEAD + 未提交改动的路径与内容哈希，无 git 降级全库哈希）：
+    另加仓库内容指纹：排除根级目录后全仓库文件的内容哈希，不带 git HEAD）：
     代码、输入或仓库状态变了，旧记录标「过期」，不算通过；
     前期清单闸（preflight / spec / contract 等）不带仓库指纹，免得代码一改满屏过期；
     完整输出落盘 research/evidence/audits/，台账里只存摘要。
@@ -262,72 +263,38 @@ def _code_fp() -> str:
     return _CODE_FP
 
 
-# 仓库状态指纹要排除的路径：.git 元数据、依赖、证据日志与临时目录、
-# 工作台自身（stage.json / stage_log.jsonl 在记账时会被本脚本写，不能自指过期）、
-# 闸门自身（gates/engineering/*.json 台账会被 check 回写 exit/out/ran_at，代码另由代码指纹覆盖）
-_REPO_SKIP = {".git", "node_modules", "research", "_tmp", "workbench", "gates", "__pycache__"}
+# 仓库内容指纹排除目录：只排除仓库根下的这几个目录（嵌套的 src/research、lib/gates 等
+# 照常计入，不能因为某层目录同名就被跳过）；__pycache__ 任意层都排除。
+# 根下排除：.git 元数据、依赖、证据日志与临时目录、工作台自身（stage.json /
+# stage_log.jsonl 在记账时会被本脚本写，不能自指过期）、闸门自身（gates/engineering/*.json
+# 台账会被 check 回写 exit/out/ran_at，代码另由代码指纹覆盖）
+_REPO_SKIP_TOP = {".git", "node_modules", "research", "_tmp", "workbench", "gates"}
+_REPO_SKIP_ANY = {"__pycache__"}
 
 _REPO_FP = None
 
 
-def _git_state(root: Path | None = None) -> str | None:
-    """git 可用时返回「HEAD + 未提交改动（路径 + 内容哈希）」；不可用返回 None。
-
-    不能只看 `git status --porcelain` 的清单：那只有文件名和状态码，
-    带着未提交的 a.py 跑完测试再改 a.py，清单不变，旧记录不会过期。
-    这里对每个改动/未跟踪文件再算一次内容 sha256，且 `-uall` 展开未跟踪目录。
-    """
-    base = Path(root) if root is not None else ROOT
-    try:
-        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=base,
-                             capture_output=True, text=True, encoding="utf-8",
-                             errors="replace", timeout=15)
-        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=base,
-                              capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=15)
-        st = subprocess.run(["git", "status", "--porcelain", "-z",
-                             "--untracked-files=all"], cwd=base,
-                            capture_output=True, text=True, encoding="utf-8",
-                            errors="replace", timeout=15)
-    except Exception:
-        return None
-    if top.returncode != 0 or head.returncode != 0 or st.returncode != 0:
-        return None
-    root = Path(top.stdout.strip()) if top.stdout.strip() else base
-    parts = st.stdout.split("\0")
-    items = []
-    i = 0
-    while i < len(parts):
-        entry = parts[i]
-        i += 1
-        if len(entry) < 4:
-            continue
-        code, rel = entry[:2], entry[3:].replace("\\", "/")
-        # -z 下重命名 / 复制是 `XY new\0old\0`：多跳一个原路径
-        if "R" in code or "C" in code:
-            i += 1
-        if any(p in _REPO_SKIP for p in rel.split("/")):
-            continue
-        p = root / rel
-        try:
-            digest = hashlib.sha256(p.read_bytes()).hexdigest()[:16] if p.is_file() else "missing"
-        except Exception:
-            digest = "unreadable"
-        items.append("%s %s %s" % (code, rel, digest))
-    return head.stdout.strip() + "\n" + "\n".join(sorted(items))
+def _repo_skip(rel: str) -> bool:
+    """仓库内相对路径是否排除：根级目录按 _REPO_SKIP_TOP，任意层目录按 _REPO_SKIP_ANY。"""
+    parts = rel.replace("\\", "/").split("/")
+    return parts[0] in _REPO_SKIP_TOP or any(p in _REPO_SKIP_ANY for p in parts)
 
 
 def _hash_tree(root: Path | None = None) -> str:
-    """无 git 时的降级：跳过排除目录后，对全仓库文件（路径+内容）整体哈希。"""
+    """仓库内容指纹：排除目录后对全仓库文件（路径 + 内容）整体哈希。
+
+    不带 git HEAD：只提交、内容不变时指纹不变（记录不过期）；改了内容
+    （无论是否提交、改了又改）指纹都会变。
+    """
     base = Path(root) if root is not None else ROOT
     h = hashlib.sha256()
 
     def walk(d: Path, rel: str) -> None:
         for p in sorted(d.iterdir(), key=lambda q: q.name):
             r = (rel + "/" + p.name) if rel else p.name
+            if _repo_skip(r):
+                continue
             if p.is_dir():
-                if p.name in _REPO_SKIP:
-                    continue
                 walk(p, r)
             elif p.is_file():
                 h.update(r.replace("\\", "/").encode("utf-8"))
@@ -342,21 +309,17 @@ def _hash_tree(root: Path | None = None) -> str:
 
 
 def repo_fp(root: Path | None = None) -> str:
-    """仓库代码状态指纹：git HEAD + 未提交改动（路径+内容），无 git 降级全库哈希。
+    """仓库代码状态指纹：排除目录外的全仓库文件内容哈希（与是否提交无关）。
 
     解决「测试通过后再改项目代码，旧通过记录仍显示 ✅」：真跑命令的工程闸
-    （testplan / release）记账时连仓库状态一起记下；之后任何代码改动
-    （提交与否、改了再改都算）都会让旧记录过期。
+    （testplan / release）记账时连仓库内容一起记下；之后任何内容改动
+    （提交与否、改了再改都算）都会让旧记录过期，只提交不改内容不会。
     """
     global _REPO_FP
     if root is not None and Path(root) != ROOT:
-        gs = _git_state(root)
-        src = gs if gs is not None else _hash_tree(root)
-        return hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
+        return _hash_tree(root)
     if _REPO_FP is None:
-        gs = _git_state()
-        src = gs if gs is not None else _hash_tree()
-        _REPO_FP = hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
+        _REPO_FP = _hash_tree()
     return _REPO_FP
 
 
@@ -762,7 +725,7 @@ def cmd_status(cfg: dict, line: str) -> int:
             if v == "缺输入":
                 print("        └ %s" % g["missing"][0])
             if v == "过期":
-                print("        └ 过期：闸门代码、输入或仓库状态与记账时不一致，重跑后再记账")
+                print("        └ 过期：闸门代码、输入或仓库内容与记账时不一致，重跑后再记账")
             if v == "不适用":
                 print("        └ 声明：%s" % g.get("waived", ""))
             if g.get("waive_note"):
@@ -861,11 +824,22 @@ def cmd_run(cfg: dict, line: str, stage: str | None, tail: int) -> int:
     return 0
 
 
+def record_reject_reason(g: dict) -> str | None:
+    """record 只接受手工闸（无自动命令）；有自动命令的闸必须 flow run 真跑。"""
+    if g.get("cmd"):
+        return "该闸有自动命令，必须用 flow run 真跑；record 只接受手工闸"
+    return None
+
+
 def cmd_record(cfg: dict, line: str, gid: str, code: int, out: str) -> int:
     gates = {g["id"]: g for g in gates_for(cfg, line)}
     g = gates.get(gid)
     if not g:
         print("❌ 未知闸门 %s（可选：%s）" % (gid, "/".join(gates)))
+        return 2
+    why = record_reject_reason(g)
+    if why:
+        print("❌ %s %s（%s）" % (gid, why, _human(g["cmd"])))
         return 2
     if not out.strip():
         print("❌ --out 必填：写命令与真实输出摘要，不许只写「已通过」")
@@ -1139,38 +1113,61 @@ def _selftest() -> int:
        is_stale({"gate": "testplan", "exit": 0,
                  "fp": dict(fp_eng, repo="ffffffffffffffff")}), True)
 
-    # git 已改文件再改一次：清单不变，内容哈希必须让它变
-    gd = tempfile.mkdtemp(prefix="_wf_git_")
+    # 仓库内容指纹：按文件内容算，不带 git HEAD；只排除根级同名目录
+    gd = tempfile.mkdtemp(prefix="_wf_repo_")
     try:
         gr = Path(gd)
-        env_run = lambda *a: subprocess.run(
-            ["git"] + list(a), cwd=gr, capture_output=True, text=True,
-            encoding="utf-8", errors="replace")
-        env_run("init", "-q")
-        env_run("config", "user.email", "selftest@local")
-        env_run("config", "user.name", "selftest")
         (gr / "a.py").write_text("v1\n", encoding="utf-8")
-        env_run("add", "-A")
-        env_run("commit", "-qm", "init")
+        r0 = repo_fp(gr)
         (gr / "a.py").write_text("v2\n", encoding="utf-8")
-        s_a, r_a = _git_state(gr), repo_fp(gr)
+        r1 = repo_fp(gr)
         (gr / "a.py").write_text("v3\n", encoding="utf-8")
-        s_b, r_b = _git_state(gr), repo_fp(gr)
-        ok("git：已改文件再改一次，内容哈希变化 → 指纹变",
-           s_a is not None and s_b is not None and r_a != r_b, True)
+        ok("改内容（改了又改）→ 指纹变", r0 != r1 and r1 != repo_fp(gr), True)
         (gr / "b.py").write_text("new1\n", encoding="utf-8")
-        t_a = _git_state(gr)
+        r3 = repo_fp(gr)
         (gr / "b.py").write_text("new2\n", encoding="utf-8")
-        t_b = _git_state(gr)
-        ok("git：未跟踪文件改了内容，指纹也变", t_a != t_b, True)
-        # 写gates/engineering 台账不改变无 git 指纹（排除 gates/）
+        ok("新增/未跟踪文件内容变了 → 指纹变", r3 != repo_fp(gr), True)
+        if subprocess.run(["git", "--version"], capture_output=True).returncode == 0:
+            def _g(*a):
+                return subprocess.run(["git"] + list(a), cwd=gr, capture_output=True,
+                                      text=True, encoding="utf-8", errors="replace")
+            _g("init", "-q")
+            _g("config", "user.email", "selftest@local")
+            _g("config", "user.name", "selftest")
+            before = repo_fp(gr)
+            _g("add", "-A")
+            _g("commit", "-qm", "init")
+            ok("只提交、内容不变 → 指纹不变", repo_fp(gr) == before, True)
+        # 根部 research/ 排除，但嵌套 src/research/ 必须计入
+        (gr / "research").mkdir(exist_ok=True)
+        h0 = repo_fp(gr)
+        (gr / "research" / "x.md").write_text("log\n", encoding="utf-8")
+        ok("根部 research/ 改日志不改指纹", repo_fp(gr) == h0, True)
+        (gr / "src" / "research").mkdir(parents=True, exist_ok=True)
+        hs0 = repo_fp(gr)
+        (gr / "src" / "research" / "a.py").write_text("v1\n", encoding="utf-8")
+        ok("嵌套 src/research/ 改代码必须改指纹", repo_fp(gr) != hs0, True)
         (gr / "gates" / "engineering").mkdir(parents=True, exist_ok=True)
-        h0 = _hash_tree(gr)
+        hg0 = repo_fp(gr)
         (gr / "gates" / "engineering" / "testplan-x.json").write_text("{\"a\":1}", encoding="utf-8")
-        ok("无 git：写 gates/engineering/*.json 台账不改仓库指纹", _hash_tree(gr) == h0, True)
+        ok("写根下 gates/engineering/*.json 台账不改仓库指纹", repo_fp(gr) == hg0, True)
+        hc0 = repo_fp(gr)
+        (gr / "__pycache__").mkdir(exist_ok=True)
+        (gr / "__pycache__" / "x.pyc").write_bytes(b"pyc")
+        ok("__pycache__ 任意层都排除", repo_fp(gr) == hc0, True)
     finally:
         import shutil as _sh
         _sh.rmtree(gd, ignore_errors=True)
+
+    # record 只接受手工闸：有自动命令的闸（如 testplan / selftest）一律拒
+    lite_g = {g["id"]: g for g in gates_for(dict(cfg, profile="engineering-lite"), "_selftest_不存在")}
+    g_all = gates + g_eng + g_lite + list(lite_g.values())
+    ok("record 拒绝有自动命令的闸",
+       all(record_reject_reason(g) for g in g_all if g.get("cmd")), True)
+    ok("record 接受手工闸（cmd 为 None）",
+       all(record_reject_reason(g) is None for g in g_all if g.get("cmd") is None), True)
+    ok("lite 的 testplan 有自动命令 → record 必拒",
+       record_reject_reason(lite_g["testplan"]) is not None, True)
 
     # ---- 默认阶段名按 profile（显式写 stages 以配置为准）
     cfg_en = json.loads(json.dumps(cfg, ensure_ascii=False))

@@ -1,7 +1,7 @@
 {
-  "card": "research\\paper_cards\\A1-2604.16027.md",
-  "fulltext": "research\\fulltext\\2604.16027.txt",
-  "fulltext_sha256": "aa9f8865ff46522a1865bef1cc08ca6567dc501900bae18f6a7043e074954f6c",
+  "card": "research/paper_cards/A1-2604.16027.md",
+  "fulltext": "research/fulltext/2604.16027.txt",
+  "fulltext_sha256": "4d702aaaa8ebd5f6d04d008f79ce032439a1466c23cce56456ae5f11dea38750",
   "model": "legacy-reconstruction",
   "read_at": "2026-12-06",
   "note": "按章节锚点从既有精读卡与全文逐字句重建；不是新一轮逐节重读。",

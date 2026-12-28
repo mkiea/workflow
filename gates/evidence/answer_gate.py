@@ -42,7 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from readiness import check as readiness_check          # noqa: E402
-from deep_read import attest_path                       # noqa: E402
+from deep_read import attest_path, resolve_path         # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -90,9 +90,7 @@ def verify_claim(c: dict) -> tuple[bool, str, dict]:
     qn = _norm(c.get("quote", ""))
     if len(qn) < 30:
         return False, "引用太短（<30 字），不足以定位", {}
-    pq = Path(att.get("fulltext", ""))
-    if not pq.is_absolute():
-        pq = ROOT / pq
+    pq = resolve_path(att.get("fulltext", ""))
     if not pq.exists():
         return False, "凭证指向的全文不存在", {}
     text = _norm(pq.read_text(encoding="utf-8", errors="ignore"))

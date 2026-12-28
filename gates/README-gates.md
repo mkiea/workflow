@@ -543,7 +543,8 @@ python gates/cli.py paper --file manuscript.md --structure-only
 2026-12-27 工程线补四件事（回应「8 道必过闸没有一道会跑项目自己的测试」）：
 
 - **验证是真跑，不是真填**：`testplan` / `release` 的 `check` 把台账里登记的命令逐条真实执行（相对仓库根、shell 语义），`exit` / `out` / `ran_at` 由脚本回填进台账；audit 查 `ran_at`，手填的退出码不算。单条命令超时按 `--timeout`（默认 600s）中止，记 `exit 124`。`flow run` 走同一条路（工程闸的命令就是 `check`）。
-- **仓库状态进指纹（只给真跑命令的 `testplan` / `release`）**：这两个闸记账时 `fp` 多一个 `repo` 字段——git 仓库取 `HEAD` + 未提交改动（每个改动 / 未跟踪文件的**路径 + 内容 sha256**，`-uall`），无 git 降级为全仓库文件哈希（排除 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`、`__pycache__/`）。测试通过后再改项目代码（提交与否、改过再改都算），旧记录 ⚠️ 过期，必须重跑；排除 `gates/` 是为了不让 `check` 回写台账把别的闸打成过期。`preflight` / `spec` / `contract` 等前期清单闸与研究闸不带仓库指纹，只按输入指纹过期。
+- **仓库内容进指纹（只给真跑命令的 `testplan` / `release`）**：这两个闸记账时 `fp` 多一个 `repo` 字段——全仓库文件的**路径 + 内容哈希**，**不带 git `HEAD`**（只提交不改内容不变，改内容无论是否提交都过期）。只排除仓库根下的 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`，任意层 `__pycache__/`；嵌套的 `src/research/` 照常计入。测试通过后再改项目代码，旧记录 ⚠️ 过期，必须重跑；排除根下 `gates/` 是为了不让 `check` 回写台账把别的闸打成过期。`preflight` / `spec` / `contract` 等前期清单闸与研究闸不带仓库指纹，只按输入指纹过期。
+- **`flow record` 只接受手工闸**：有自动命令的闸（`spec` / `contract` / `testplan` / `release` / `selftest` 等）调用 `flow record` 一律拒绝（返回 2），必须 `flow run` 真跑；不能靠手写 `--out` 绕过。
 - **usage / overfit 可声明不适用**：`workbench_config.json` 加 `waivers` 字段，理由 ≥10 字才算数；声明后该闸降为非必过，`status` 显「➖ 不适用」而不是 ✅，必过集合不含它。只有 `usage` / `overfit` 可 waive；`spec` / `contract` / `testplan` / `release` / `selftest` 等硬闸写 waiver 会被忽略并提示，仍按必过处理。理由过短仍按必过处理并提示。适用于「本次不调参、不选模型、不引入新方法」的小改。
 - **engineering-lite 短路径**：小改动不必套全套 7 闸——默认两段（S0 实现 / S1 交付）、两道必过闸：`testplan`（真跑）+ `release --lite` 简版（变更说明 / 影响面 / 验证证据 / 回滚，不要求发布后检查与复盘）。
 - **默认阶段名按 profile**：`engineering` 默认 S0 需求 / S1 实现 / S2 验证 / S3 交付，`engineering-lite` 默认 S0 实现 / S1 交付；任务类工作流与闸门线不再共用「检索 / 成稿」这套研究叫法。
