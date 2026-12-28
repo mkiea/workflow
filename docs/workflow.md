@@ -548,7 +548,7 @@ python workbench/<line>/workbench.py next
 工程线专属的 `spec` / `contract` / `testplan` / `release` 共用一套清单闸：
 
 ```bash
-# 建档案：gates/engineering/<需求|接口|验证|发布>-<线>.json
+# 建档案：gates/engineering/<spec|contract|testplan|release>-<slug>.json
 python gates/cli.py spec init --slug <线>
 python gates/cli.py contract init --slug <线>
 python gates/cli.py testplan init --slug <线>
@@ -583,7 +583,7 @@ python gates/cli.py release check --slug <线> --lite   # 简版（engineering-l
 | S1 | `premise` 承重前提台账 | ★ | 自动 | `python gates/cli.py premise --file <premise>` | `research/premises/<线>.json` |
 | S1 | `usage` 用法闸门（社区基线） | ★ | 自动 | `python gates/cli.py usage check --slug <slug>` | `gates/usage/baseline-<slug>.json` |
 | S1 | `overfit` 过拟合闸门（调参 / 评估分离） | ★ | 自动 | `python gates/cli.py overfit check --slug <slug>` | `gates/overfit/checkup-<slug>.json` |
-| S1 | `model` 换模型 / 训练闸 |  | 手工 | `python gates/cli.py model check --model <名>`；`train` 同 | — |
+| S1 | `model` 换模型 / 训练闸 |  | 手工 | `python gates/cli.py model check --model <名>` | — |
 | S2 | `ready` 精读准入（卡片逐张） | ★ | 自动 | `python gates/cli.py ready <卡片…>` | 卡片目录全部卡片 |
 | S2 | `answer` 答案闸（claims 台账） | ★ | 自动 | `python gates/cli.py answer --file <claims>` | `claims.json` |
 | S2 | `check` 单条用法总闸 |  | 手工 | `python gates/cli.py check --card <卡> --use "<用法>"` | — |

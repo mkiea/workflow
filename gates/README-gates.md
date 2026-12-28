@@ -45,8 +45,6 @@
 | `spec` / `contract` / `testplan` / `release` `init/check/report --slug <线>` | L5 | 工程线四道清单闸：需求与约束 / 接口契约 / 验证矩阵 / 发布与复盘；check 真跑台账里的验证命令 | 2 硬失败 ⇒ 不许宣称该段收口；0 可收口 |
 | `msg audit/pending` | 消息 | 外界消息与链接 | 未收录 ⇒ 先问，不当证据 |
 | `model check --model …` | 模型 | 换模型/装环境 | fail ⇒ 不许装、不许训 |
-| `train` | 训练 | 量具与数据集适用性 | 不过 ⇒ 不许开训 |
-| `mainline check` | 流程 | 离主线预算/计数 | 超预算 ⇒ 停 |
 | `council prepare/verify/drift/audit/explore` | 纠偏 | 问题框架、过拟合、停止规则 | 🟡 线索，不阻塞 |
 | `oppose --claim "…"` | 纠偏 | 常驻反对票 | 不阻塞、不改退出码，只强制回应 |
 | `policy` / `clue` | 视图 | 四级用途路由 / 线索台账 | — |
@@ -500,7 +498,7 @@ python gates/cli.py paper --file manuscript.md --structure-only
 | 阶段 | 回答的问题 | 入口 | 通过判据 | 不过怎么办 |
 |---|---|---|---|---|
 | S0 选题 / 检索 | 值不值得做 | `preflight` → `search` → `下载闸门` → `pipeline` → `status` | 不撞车；全文 ≥20000 字符；缺口/覆盖率有记录 | 换题或缩范围，不许先写稿 |
-| S1 研究 / 实验 | 结论硬不硬 | `premise` → `usage` → `overfit` → `model check` / `train` → 实验 | 承重前提无 ⛔；社区基线 ≥2 条独立来源；调参与评估分离；有负控制 | 回设计，补实验；不许用措辞绕过 |
+| S1 研究 / 实验 | 结论硬不硬 | `premise` → `usage` → `overfit` → `model check` → 实验 | 承重前提无 ⛔；社区基线 ≥2 条独立来源；调参与评估分离；有负控制 | 回设计，补实验；不许用措辞绕过 |
 | S2 回溯 / 审计 | 敢不敢写 | `deepread` → `ready` → `check` → `arith`/`values` → `answer` / `rag` / `entail` → `council` / `oppose` | 关键断言 exit 0；审计记录可复现；反对票逐条回应 | 回 S1；删断言、降范围或补证据 |
 | S3 成稿 | 有没有粉饰 | `paper --file 稿件 --claims draft.json` | exit 0；提醒清零 | 改稿，不改判据 |
 
@@ -1097,7 +1095,7 @@ margin < 0.10（随时可能翻）的样本：**2/15 = 13.3%**
 | 结论是"全面/最好/因果/SOTA" | `check`（零假设检查）+ `council explore`（零假设族） | 自动降 🟡，或强制保留零假设候选 |
 | 连续失败 ≥3 次 / 想开新方向 | `council prepare --card …` | 五视角必须写反对意见、替代解释、最便宜测试、杀死标准 |
 | 两个实验结论打架 / 怀疑前提不一致 / 结论被写大了 | `premise --file research/premises/<线>.json` | ⛔ 停；🟡 逐条回应 |
-| 想开新实验 | `preflight <slug>` + `mainline check` | 撞车或超预算先停 |
+| 想开新实验 | `preflight <slug>` | 撞车先停 |
 | 收到外部消息/链接 | `msg audit` / `download_gate.py fetch <url>` | ASK 先问用户，BLOCK 停 |
 | 换模型/装环境 | `model check --model …` | fail 不许装、不许训 |
 | 改完闸门代码 | `selftest` + 对应 `--selftest` | 贴真实输出，不贴文档数字 |
@@ -1140,8 +1138,6 @@ $PY2 gates/cli.py premise --file research/premises/main.json
 $PY2 gates/cli.py preflight --slug <实验名>
 $PY2 gates/cli.py msg audit doc.md
 $PY2 gates/cli.py model check --model <name>
-$PY2 gates/cli.py train
-$PY2 gates/cli.py mainline check
 $PY2 gates/cli.py policy
 
 # 4) L4 量具：没有 cli.py 子命令，可直接跑；
