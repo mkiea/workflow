@@ -11,7 +11,7 @@
 用法：
     python gates/cli.py ready research/paper_cards/M3-2610.00833.md
     python gates/cli.py ready --all
-返回：全部放行 0；有拒绝 1。
+返回：全部放行 0；有拒绝 1；输入文件不存在 2（输入错误，不算规则拒绝）。
 """
 import sys
 import tempfile
@@ -70,6 +70,11 @@ def main() -> int:
         paths = [p for p in sorted(root.glob("*.md")) if not p.name.startswith("_")]
     else:
         paths = [Path(a) for a in args]
+    missing = [p for p in paths if not p.is_file()]
+    if missing:
+        for p in missing:
+            print(f"⛔ 输入不存在：{p}")
+        return 2
     bad = 0
     for p in paths:
         r = check(p)

@@ -103,15 +103,18 @@ def _has_decl(lines, span=40):
 
 
 def audit(paths, strict=True):
+    """返回：0 通过；2 未收录域名或输入不存在；3 C 级来源；4 无源转述。"""
     tiers = G.load_tiers()
     d = _load_pending()
     rows, bad_c, bad_unknown, bad_unsourced = [], [], [], []
+    missing = [str(p) for p in paths if not Path(p).is_file()]
+    if missing:
+        for m in missing:
+            print(f"⛔ 输入不存在：{m}")
+        return 2
 
     for p in paths:
         p = Path(p)
-        if not p.exists():
-            print(f"（跳过不存在的文件：{p}）")
-            continue
         lines = p.read_text(encoding="utf-8").splitlines()
         declared = _has_decl(lines)
         if declared:

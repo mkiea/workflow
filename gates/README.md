@@ -75,6 +75,8 @@ python gates/download_gate.py approve <host> --note "为什么可信"
 | `flow` | 阶段 × 闸门编排：`status / run / record / advance` |
 | `spec` / `contract` / `testplan` / `release` | 工程线四道清单闸 |
 
+退出码约定：`0` 通过，非 `0` 未通过；各闸内部会细分拒因（如 1/2/3/4），但**输入文件不存在属于输入错误**（返回非 0，不算通过，也不算规则拒绝）。`selftest` 的负例按「预期退出码 + 预期拒绝标记 + 无 Traceback/ImportError」判定，避免把程序没跑起来当成正确拦截。
+
 ## 四、分级（`gates/grading.json`，机器可读）
 
 | 级 | 含义 | 能干什么 |

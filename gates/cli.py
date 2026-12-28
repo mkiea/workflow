@@ -98,17 +98,17 @@ def main() -> int:
         research_checks = [
             ("分级路由（A/B/C/D 自检）", [sys.executable, str(SUB["evidence"]), "--selftest"], True),
             ("证据闸自检（D 级必须被拒）", [sys.executable, str(SUB["evidence"]), "--claims",
-                                            str(ROOT / "gates" / "evidence" / "_fixtures" / "claims_d.json")], False),
+                                            str(ROOT / "gates" / "evidence" / "_fixtures" / "claims_d.json")], 1, "被拦"),
             ("模型闸门自检（文档闸/两级放行/判死）", [sys.executable, str(SUB["model"]), "selftest"], True),
             ("消息闸门自检（未收录应被拦）", [sys.executable, str(SUB["msg"]), "audit",
-                                              str(ROOT / "gates" / "evidence" / "_fixtures" / "msg_gate_probe.md")], False),
+                                              str(ROOT / "gates" / "evidence" / "_fixtures" / "msg_gate_probe.md")], 2, "未通过"),
             # 探针群体：L2 七探针 / 断言多路 / 三态聚合 / 覆盖率
             ("精读卡片探针群（P1–P7）", [sys.executable, str(ROOT / "gates" / "evidence" / "card_audit.py"),
                                           "--selftest"], True),
             ("精读准入（deep-read 放行）", [sys.executable, str(ROOT / "gates" / "evidence" / "readiness.py"),
                                             str(ROOT / "research" / "paper_cards" / "A1-2604.16027.md")], True),
             ("精读准入（AUTO/❓ 必拒）", [sys.executable, str(ROOT / "gates" / "evidence" / "readiness.py"),
-                                          str(ROOT / "research" / "paper_cards" / "AUTO-2610.38691.md")], False),
+                                          str(ROOT / "research" / "paper_cards" / "AUTO-2610.38691.md")], 1, "未过"),
             ("精读准入（无凭证必拒）", [sys.executable, str(ROOT / "gates" / "evidence" / "readiness.py"),
                                         "--selftest"], True),
             ("算术一致性（行/列/百分比）", [sys.executable, str(ROOT / "gates" / "evidence" / "arith_audit.py"),
@@ -169,13 +169,31 @@ def main() -> int:
         if has_evidence:
             checks = research_checks + checks
         ok = True
-        for name, cmdline, expect_zero in checks:
+        crash_markers = ("Traceback (most recent call last)", "ImportError",
+                         "ModuleNotFoundError", "SyntaxError")
+        for entry in checks:
+            name, cmdline, expect = entry[:3]
+            must_have = entry[3] if len(entry) > 3 else ""
             r = subprocess.run(cmdline, capture_output=True, text=True, encoding="utf-8", errors="replace")
-            good = (r.returncode == 0) if expect_zero else (r.returncode != 0)
-            print(f"{'✅' if good else '🔴'} {name}")
+            text = (r.stdout or "") + "\n" + (r.stderr or "")
+            crashed = any(m in text for m in crash_markers)
+            if expect is True:
+                good = r.returncode == 0
+            elif expect is False:
+                good = r.returncode != 0
+            else:
+                good = r.returncode == expect
+            # 负例必须同时满足：预期退出码 + 预期拒绝标记 + 无崩溃痕迹，
+            # 避免「程序没跑起来」被当成为「按规则拒绝」。
+            if must_have and must_have not in text:
+                good = False
+            if crashed:
+                good = False
+            note = "" if good else f"（退出码 {r.returncode}" + ("，疑似异常" if crashed else "") + "）"
+            print(f"{'✅' if good else '🔴'} {name}{note}")
             ok = ok and good
         if has_evidence:
-            print("（D 级自检的「通过」= 被正确拒绝，所以返回码非 0 才算对）")
+            print("（负例自检的「通过」= 按预期拒绝：退出码匹配 + 拒绝标记在 + 无异常痕迹）")
         else:
             print("（只装工程线的项目：研究线证据闸不在安装范围，未自检）")
         return 0 if ok else 1
