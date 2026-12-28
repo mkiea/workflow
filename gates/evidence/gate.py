@@ -49,7 +49,7 @@ r"""tools/lit_hardgate.py —— 硬闸门：**没过闸的断言，不许写成
     $PY tools/lit_hardgate.py --claims research/claims_1115.json --fetch
 
     # 扫一份 md，列出所有 C 级来源
-    $PY tools/lit_hardgate.py --scan-md research/调研-童声参考源与社区做法-2026-11-15.md
+    $PY tools/lit_hardgate.py --scan-md research/note.md
 
     # 自检（三种材料：应当过 / 应当不过）
     $PY tools/lit_hardgate.py --selftest

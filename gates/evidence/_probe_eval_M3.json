@@ -1,5 +1,5 @@
 {
-  "card": "调研/paper_cards/M3-2610.00833.md",
+  "card": "research/paper_cards/M3-2610.00833.md",
   "note": "M3 held-out 泛化集：论文此前未参与闸门调参。正例尽量照抄 §6 措辞；负例为机械突变（改数字/换对象/换主题/关系升级）。仍由作者构造，属 held-out-paper 而非外部基准。",
   "cases": [
     {"id": "m3t1", "kind": "true", "truth": "可信", "use": "mini 的 r=0 claim 存活率是 19.7%", "src": "§6 Table 2"},

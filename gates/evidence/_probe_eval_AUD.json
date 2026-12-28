@@ -1,5 +1,5 @@
 {
-  "card": "调研/paper_cards/AUD-2611.17052.md",
+  "card": "research/paper_cards/AUD-2611.17052.md",
   "note": "新审计论文 2611.17052 held-out 集：正例照抄 §3.1 检出率，负例为改数字/换对象/换主题。该论文只有 AUTO 卡，故只测数值绑定（不跑 card_audit 全链）。",
   "cases": [
     {"id": "aud1", "kind": "true", "truth": "可信", "use": "Skepthical 在 astrophysics 上的总检出率是 70.6%", "src": "§3.1"},

@@ -1,6 +1,6 @@
 {
   "_note": "探针独立性评估集（A3-2609.00565）。每条 use 均由卡片 §3/§6/§7/§9 原文改写；truth 是人工判定的应有判决。kind 用于变质关系分组：true=真用法, number=数字篡改, object=对象错配, relation=关系升级, topic=换主题, rewrite=无害改写。",
-  "card": "调研/paper_cards/A3-2609.00565.md",
+  "card": "research/paper_cards/A3-2609.00565.md",
   "cases": [
     {"id": "t01", "kind": "true", "truth": "可信", "use": "所有微调模型的多样性 Div 都跌破 11.0，而人类参照为 37.9", "src": "§6 第 1 行 / line 219"},
     {"id": "t02", "kind": "true", "truth": "可信", "use": "未微调的 vanilla 基线多样性均高于 17.5", "src": "§6 第 1 行 / line 219"},

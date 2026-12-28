@@ -1,6 +1,6 @@
 {
   "_note": "探针独立性评估集（A1-2604.16027）。每条 use 均由卡片 §6/§7/§9 原文改写；truth 是人工判定的应有判决。kind 用于变质关系分组：true=真用法, number=数字篡改, object=对象错配, relation=关系升级, topic=换主题, rewrite=无害改写。",
-  "card": "调研/paper_cards/A1-2604.16027.md",
+  "card": "research/paper_cards/A1-2604.16027.md",
   "cases": [
     {"id": "t01", "kind": "true", "truth": "可信", "use": "Think-SFT 平均损失 62% 的 Base 多样性", "src": "§6 Table 1"},
     {"id": "t02", "kind": "true", "truth": "可信", "use": "Think-SFT 比 Instruct-SFT 多损失 24 个百分点", "src": "§6 line 122"},
