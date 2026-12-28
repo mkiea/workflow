@@ -15,13 +15,13 @@
 | `gates/message_gate.py`、`gates/model_gate.py`、`gates/download_gate.py` | 消息闸（来源分级）、模型闸（换模型/训练前）、下载闸（下载准入） |
 | `gates/evidence/` | 研究线证据闸全套（精读凭证、准入、算术、答案、RAG、蕴含、论文、前提、群体挑战等）与自检夹具 |
 | `gates/grading.json`、`gates/download_grading.json` | 来源分级、下载准入分级配置 |
-| `gates/model_ledger.json`、`gates/download_ledger.jsonl`、`gates/clue_ledger.md` | 模型/下载/线索台账（主仓库只留空模板，各项目自行记账） |
+| `gates/model_ledger.json`、`gates/download_ledger.jsonl`、`gates/clue_ledger.md` | 模型/下载/线索台账（主仓库只留模板与说明，各项目自行记账） |
 | `gates/README.md` | 闸门入门总览：四条路、下载闸门、子命令、分级、数据目录、模型闸门、消息闸门（详见「详细文档」） |
 | `gates/README-gates.md` | 闸门体系说明（规则详表与实录） |
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
-| `docs/` | 工作流说明、设计原则、两张全景图（详见下节「详细文档」） |
+| `docs/` | 工作流说明、设计原则、工作流全景图与闸门工作流详解图（详见下节「详细文档」） |
 | `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
-| `sync.py` | 把主仓库同步到目标项目；`--migrate-legacy` 迁移旧中文布局，`--selftest` 自检 |
+| `sync.py` | 把主仓库同步到目标项目（`--dry-run` / `--verify`）；`--migrate-legacy` + `--rename-line` / `--remove-legacy` 迁移旧中文布局；`--selftest` 自检 |
 
 ## 详细文档
 
@@ -48,7 +48,7 @@
 ## 同步到项目
 
 ```bash
-# 1. 同步闸门、模板、文档到目标项目（不碰项目自己的 workbench/<line>/ 与 research/ 数据）
+# 1. 同步闸门、模板、文档到目标项目（不覆盖项目自己的 workbench/<line>/ 与已有 research/ 数据）
 python sync.py <项目>/
 
 # 2. 同步并立即在目标项目跑自检
@@ -114,7 +114,7 @@ python gates/cli.py selftest
 
 同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/`、`research/` 数据与 `gates/` 下各台账目录不受影响（台账与 `research/evidence/audits/` 不同步）。
 
-仓库内容指纹（只对 `testplan` / `release`）默认只排除根 `README.md` 与 4 份工作流文档；其余 Markdown（提示词 / 文章 / 样本）与 `docs/` 下的网页改了会让旧记录过期。项目自己不想触发过期的路径写在 `workbench_config.json` 的 `repo_fp_ignore`（如 `["docs/", "*.min.js"]`），临时产物优先放进 `.gitignore`。
+仓库内容指纹（只对 `testplan` / `release`）覆盖仓库运行内容：排除 `.git`、`node_modules`、`research/`、`_tmp/`、`workbench/`、`gates/` 与任意层 `__pycache__`，并遵循 `.gitignore`；默认另外只排除根 `README.md` 与主仓库 4 份工作流文档（`docs/workflow.md`、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`），其余 Markdown（提示词 / 文章 / 样本）与 `docs/` 下的网页（如 `docs/index.html`）改了会让旧记录过期。项目自己不想触发过期的路径写在 `workbench_config.json` 的 `repo_fp_ignore`（如 `["docs/", "*.min.js"]`），临时产物优先放进 `.gitignore`。
 
 ## 许可
 
