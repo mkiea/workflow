@@ -1,20 +1,26 @@
-# 工作流体系（专用仓库）
+# 工作流体系（主仓库）
 
 给项目用的「阶段 × 闸门」工作流：每个改动按阶段推进，每道闸留下带真实命令输出的台账，改完闸门或项目代码后旧记录会标「过期」，必须重跑。
 
-本仓库只放工作流本身（脚本、模板、文档），不放任何具体项目的业务代码；各项目从这里复制一份使用。
+**本仓库是工作流的唯一主仓库**：闸门脚本、配置、模板、文档只在这里改；新项目用 `sync.py` 直接从主仓库长出，不在项目里手改闸门，也不再维护旧的项目副本。仓库只放工作流本身，不放任何具体项目的业务代码。
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `gates/cli.py` | 统一入口：`flow`（阶段推进）、`spec/contract/testplan/release`（工程线四道清单闸）、`usage`、`overfit`、`selftest` |
+| `gates/cli.py` | 统一入口：`flow`（阶段推进）、`spec/contract/testplan/release`（工程线四道清单闸）、`usage`、`overfit`、`msg`、`model`、研究线证据闸、`selftest` |
 | `gates/flow.py` | 阶段 × 闸门编排：`status / run / record / advance`；profile 决定闸门集合 |
 | `gates/engineering_gate.py` | 工程线四道清单闸；`testplan check` / `release check` 会真跑台账里的命令并回填 exit/out/ran_at |
 | `gates/usage_gate.py`、`gates/overfit_gate.py` | 条件闸（不适用可在配置里声明 waivers） |
+| `gates/message_gate.py`、`gates/model_gate.py`、`gates/download_gate.py` | 消息闸（来源分级）、模型闸（换模型/训练前）、下载闸（下载准入） |
+| `gates/evidence/` | 研究线证据闸全套（精读凭证、准入、算术、答案、RAG、蕴含、论文、前提、群体挑战等）与自检夹具 |
+| `gates/grading.json`、`gates/download_grading.json` | 来源分级、下载准入分级配置 |
+| `gates/model_ledger.json`、`gates/download_ledger.jsonl`、`gates/clue_ledger.md` | 模型/下载/线索台账（主仓库只留空模板，各项目自行记账） |
 | `gates/README-gates.md` | 闸门体系说明 |
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
 | `docs/` | 工作流说明、设计原则、两张全景图 |
+| `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
+| `sync.py` | 把主仓库同步到目标项目 |
 
 ## profile（决定闸门集合）
 
@@ -22,22 +28,36 @@
 |---|---|---|---|
 | `engineering-lite` | S0 实现 / S1 交付 | testplan、release --lite | 小改动、文档收尾 |
 | `engineering` | S0 需求 / S1 实现 / S2 验证 / S3 交付 | spec、contract、selftest、testplan、release（usage/overfit 可 waive） | 功能改动 |
-| `research` | S0 检索 / S1 研究 / S2 回溯审计 / S3 成稿 | 研究线证据闸（需另装 `gates/evidence/`） | 论文/证据线 |
+| `research` | S0 检索 / S1 研究 / S2 回溯审计 / S3 成稿 | preflight、premise、usage、overfit、ready、answer、paper | 论文/证据线 |
 
-## 装进一个项目
+## 同步到项目
 
 ```bash
-# 1. 复制脚本、模板、文档到目标项目根目录
-cp -r gates workbench docs <项目>/
+# 1. 同步闸门、模板、文档到目标项目（不碰项目自己的 workbench/<line>/ 与 research/ 数据）
+python sync.py <项目>/
 
-# 2. 目标项目自检（只装工程线时自动跳过研究线证据闸）
-python <项目>/gates/cli.py selftest
+# 2. 同步并立即在目标项目跑自检
+python sync.py <项目>/ --verify
 
-# 3. 起第一条线：复制模板，改 workbench_config.json 的 profile 与 line，改 stage.json 的 line 与 since
+# 只看会改哪些文件
+python sync.py <项目>/ --dry-run
+```
+
+同步会覆盖 `gates/`、`workbench/_template/`、`docs/` 下的同名文件；`research/` 只补缺的文件，不覆盖已有数据。
+
+## 起一条新工作线
+
+```bash
+# 1. 复制模板目录
+cp -r workbench/_template workbench/<line>
+
+# 2. 改 workbench/<line>/workbench_config.json 的 profile 与 line，改 stage.json 的 line 与 since
 #    线名会成为目录名 workbench/<line>/，只用 ASCII（字母/数字/下划线/连字符），不要用中文
-python <项目>/gates/cli.py flow status --line <line>
-python <项目>/gates/cli.py testplan init --slug <line>
-python <项目>/gates/cli.py flow run --line <line>
+
+# 3. 推进
+python gates/cli.py flow status --line <line>
+python gates/cli.py testplan init --slug <line>
+python gates/cli.py flow run --line <line>
 ```
 
 ## 自检
@@ -46,12 +66,10 @@ python <项目>/gates/cli.py flow run --line <line>
 python gates/cli.py selftest
 ```
 
-- 工作流基础自检（任何项目都要过）：工作流编排、工作台守卫、用法闸门、过拟合闸门、工程线四道清单闸。
-- 研究线证据闸：仅当项目里存在 `gates/evidence/` 目录时才一起自检（工程线项目不装，自动跳过）。
+- 共 33 项：研究线证据闸 28 项 + 工作流基础 5 项（工作流编排、工作台守卫、用法闸门、过拟合闸门、工程线四道清单闸）。
+- 自检依赖仓库里的 `research/` 夹具（样例卡片、精读凭证、全文）与 `gates/evidence/_fixtures/`。
+- `gates/evidence/` 被删掉时研究线 28 项自动跳过，只跑基础 5 项（只装工程线的项目）。
 
-## 各项目里的副本
+## 同步后注意
 
-- `Adaptive AI Resource Hub`：研究线 + 工程线都在用（含 `gates/evidence/` 全套证据闸）。
-- `another plan`（地外计划）：只装了工程线（脚本 + 模板 + 文档）。
-
-以后改工作流以本仓库为准，再同步到各项目；同步后项目里已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑。
+同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/` 与 `research/` 数据不受影响。

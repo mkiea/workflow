@@ -1,0 +1,101 @@
+{
+ "_readme": [
+  "来源分级真源。tools/lit_hardgate.py 读这张表判「能不能当证据」。",
+  "A = 一手可核；B = 二手可交叉（须给 cross_checked，且不得当原文引）；C = 一律不可作证据。",
+  "新增域名时必须显式归类；未收录的域名闸门会拒绝，不会默认放过。",
+  "press-release 类是**转述级**：里面的作者引语可用，但不能写成「论文发现」。",
+  "11-15 补：声库条款页归 A（官方条款）；个人创作者条款/wikis 归 B（可交叉但非官方）。",
+  "最后更新：2026-11-22",
+  "11-22 补：新增 D 级（bilibili/douyin/小红书/快手/微博/YouTube/公众号）——这类只能给「实践线索」，一律不得作证据；引用必须登记到 计划/线索台账.md，并写明「怎么验证 / 验没验 / 结果」。"
+ ],
+ "A": {
+  "desc": "一手可核：官方域名 / 期刊 / 数据集官方页 / 论文本体",
+  "domains": [
+   "arxiv.org",
+   "doi.org",
+   "api.crossref.org",
+   "api.openalex.org",
+   "commonvoice.mozilla.org",
+   "mozilladatacollective.com",
+   "data.baai.ac.cn",
+   "bluearchive.jp",
+   "magichub.com",
+   "pubs.aip.org",
+   "sciencedirect.com",
+   "ieeexplore.ieee.org",
+   "aclanthology.org",
+   "openreview.net",
+   "nature.com",
+   "huggingface.co",
+   "hf-mirror.com",
+   "openslr.org",
+   "modelscope.cn",
+   "github.com",
+   "raw.githubusercontent.com",
+   "zunko.jp",
+   "voicevox.hiroshiba.jp",
+   "virvoxproject.com",
+   "zenodo.org"
+  ]
+ },
+ "B": {
+  "desc": "二手可交叉：百科 / 聚合站 / 新闻稿转述（须 cross_checked，不得当原文引）",
+  "domains": [
+   "moegirl.org.cn",
+   "zh.moegirl.org.cn",
+   "moegirl.uk",
+   "wikipedia.org",
+   "hpoi.net",
+   "animegoclub.com",
+   "newswise.com",
+   "scienmag.com",
+   "eurasiareview.com",
+   "eurekalert.org",
+   "animenewsnetwork.com",
+   "ryuune.drayo.eu",
+   "wik-wav.neocities.org",
+   "diffsinger.miraheze.org",
+   "nanahapi.com",
+   "alphaxiv.org",
+   "ai-insight.org"
+  ]
+ },
+ "C": {
+  "desc": "不可作证据：SEO 站 / 厂商软文 / 自述 AIGC 生成 / 失效转述",
+  "domains": [
+   "blog.gitcode.com",
+   "hqwc.cn",
+   "flowpixai.com",
+   "voxbooster.com",
+   "hypeart.ai",
+   "yeyulingfeng.com",
+   "selectdataset.com",
+   "global-datasets.com",
+   "csdn.net",
+   "zhihu.com",
+   "newshunt.io",
+   "vietnam.vn"
+  ]
+ },
+ "D": {
+  "desc": "实践线索：视频/短视频/社交平台 + 公众号。可提供「怎么练」的思路，**永不作证据**",
+  "domains": [
+   "bilibili.com",
+   "douyin.com",
+   "iesdouyin.com",
+   "xiaohongshu.com",
+   "kuaishou.com",
+   "weibo.com",
+   "tieba.baidu.com",
+   "youtube.com",
+   "youtu.be",
+   "tiktok.com",
+   "mp.weixin.qq.com",
+   "x.com",
+   "twitter.com",
+   "shopwind.cn",
+   "yourmusic.fun",
+   "developer.baidu.com"
+  ]
+ }
+}

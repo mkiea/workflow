@@ -1,0 +1,9 @@
+{
+ "_readme": [
+  "模型闸门台账（2026-11-23 建）。用法：python gates/model_gate.py status | check --model X [--stage install|train]",
+  "状态只能是 pass / fail / unknown / waived。unknown 一律不许放行；waived 只能由用户给，且在 notes 写明理由。",
+  "证据要求：代码级 ⇒ 文件:行号 + 原文；权重 ⇒ 直链 + HTTP 状态 + 字节数；算力/音色 ⇒ 我们的实测数字。",
+  "『听说有』不算证据 —— 见犯错墙 W-2026-11-22-11（v4 emo_ref 是社区传言，代码零命中）。"
+ ],
+ "models": {}
+}

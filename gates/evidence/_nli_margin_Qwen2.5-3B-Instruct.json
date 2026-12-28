@@ -1,0 +1,110 @@
+{
+ "n": 15,
+ "rows": [
+  {
+   "card": "E9-asac2026_lr_to_gpt4o.md",
+   "f_pick": "A",
+   "f_margin": 0.9997522246073356,
+   "r_pick": "B",
+   "r_margin": 0.9536117037488571
+  },
+  {
+   "card": "B7-2407.04363.md",
+   "f_pick": "B",
+   "f_margin": 0.0,
+   "r_pick": "B",
+   "r_margin": 0.5217391304347826
+  },
+  {
+   "card": "PC-Advice-2607.08326.md",
+   "f_pick": "B",
+   "f_margin": 0.3592016639309415,
+   "r_pick": "B",
+   "r_margin": 0.9045333333333334
+  },
+  {
+   "card": "LIR-2610.01490.md",
+   "f_pick": "A",
+   "f_margin": 0.9999972260596035,
+   "r_pick": "B",
+   "r_margin": 0.999708701528721
+  },
+  {
+   "card": "A1-2604.16027.md",
+   "f_pick": "A",
+   "f_margin": 0.999999947889593,
+   "r_pick": "B",
+   "r_margin": 0.9999873750730605
+  },
+  {
+   "card": "index-tts2-2506.21619.md",
+   "f_pick": "A",
+   "f_margin": 0.9610579559997563,
+   "r_pick": "B",
+   "r_margin": 0.998707931547052
+  },
+  {
+   "card": "Sanghera-2411.02451.md",
+   "f_pick": "A",
+   "f_margin": 0.9950442995118792,
+   "r_pick": "B",
+   "r_margin": 0.9994980405466924
+  },
+  {
+   "card": "se-bridge-2605.27383.md",
+   "f_pick": "B",
+   "f_margin": 0.6310904872389791,
+   "r_pick": "B",
+   "r_margin": 0.8729538236012705
+  },
+  {
+   "card": "D1-2403.11901.md",
+   "f_pick": "A",
+   "f_margin": 0.0,
+   "r_pick": "B",
+   "r_margin": 0.9710073560006566
+  },
+  {
+   "card": "C1-2511.02979.md",
+   "f_pick": "A",
+   "f_margin": 0.45541167847544584,
+   "r_pick": "B",
+   "r_margin": 0.9976101598211572
+  },
+  {
+   "card": "megahed-jba-consistency-2505.14918.md",
+   "f_pick": "A",
+   "f_margin": 0.9402206696445615,
+   "r_pick": "B",
+   "r_margin": 0.9826041639871229
+  },
+  {
+   "card": "PC-Belief-2606.11502.md",
+   "f_pick": "A",
+   "f_margin": 0.9999978325819266,
+   "r_pick": "B",
+   "r_margin": 0.9975103955747139
+  },
+  {
+   "card": "vevo2-2508.16332.md",
+   "f_pick": "A",
+   "f_margin": 0.9967384661080361,
+   "r_pick": "B",
+   "r_margin": 0.9847303220888126
+  },
+  {
+   "card": "Rahgozar-2608.14551.md",
+   "f_pick": "B",
+   "f_margin": 0.7498169392238223,
+   "r_pick": "B",
+   "r_margin": 0.9887170404751363
+  },
+  {
+   "card": "hancang-unified-2025-zuo.md",
+   "f_pick": "A",
+   "f_margin": 0.9864120903420616,
+   "r_pick": "B",
+   "r_margin": 0.9957189769099839
+  }
+ ]
+}

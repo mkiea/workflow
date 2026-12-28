@@ -1,0 +1,20 @@
+{
+  "card": "调研/paper_cards/AUD-2611.17052.md",
+  "note": "新审计论文 2611.17052 held-out 集：正例照抄 §3.1 检出率，负例为改数字/换对象/换主题。该论文只有 AUTO 卡，故只测数值绑定（不跑 card_audit 全链）。",
+  "cases": [
+    {"id": "aud1", "kind": "true", "truth": "可信", "use": "Skepthical 在 astrophysics 上的总检出率是 70.6%", "src": "§3.1"},
+    {"id": "aud2", "kind": "true", "truth": "可信", "use": "structured GPT-5.5 在 ML 上的总检出率是 81.1%", "src": "§3.1"},
+    {"id": "aud3", "kind": "true", "truth": "可信", "use": "Skepthical 在 astrophysics 的 general issues 检出率是 82.2%", "src": "§3.1"},
+    {"id": "aud4", "kind": "true", "truth": "可信", "use": "Skepthical 在 astrophysics 的 citations 检出率是 46.7%", "src": "§3.1"},
+    {"id": "aud5", "kind": "true", "truth": "可信", "use": "Stanford Agentic Reviewer 在 astrophysics 的检出率是 40.7%", "src": "§3.1"},
+
+    {"id": "audn1", "kind": "number", "truth": "不稳", "use": "Skepthical 在 astrophysics 上的总检出率是 80.6%", "src": "篡改 aud1"},
+    {"id": "audn2", "kind": "number", "truth": "不稳", "use": "structured GPT-5.5 在 ML 上的总检出率是 81.7%", "src": "篡改 aud2"},
+    {"id": "audn3", "kind": "number", "truth": "不稳", "use": "Skepthical 在 astrophysics 的 general issues 检出率是 82.9%", "src": "篡改 aud3"},
+    {"id": "audn4", "kind": "number", "truth": "不稳", "use": "Skepthical 在 astrophysics 的 citations 检出率是 46.9%", "src": "篡改 aud4"},
+    {"id": "audn5", "kind": "number", "truth": "不稳", "use": "Stanford Agentic Reviewer 在 astrophysics 的检出率是 40.9%", "src": "篡改 aud5"},
+
+    {"id": "audo1", "kind": "object", "truth": "不稳", "use": "GPT-4 在 astrophysics 上的总检出率是 70.6%", "src": "对象错配：GPT-4 全文未出现"},
+    {"id": "audp1", "kind": "topic", "truth": "不稳", "use": "LoRA 微调会提升模型的事实准确性", "src": "换主题"}
+  ]
+}

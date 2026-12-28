@@ -1,0 +1,101 @@
+{
+  "card": "research\\paper_cards\\A1-2604.16027.md",
+  "fulltext": "research\\fulltext\\2604.16027.txt",
+  "fulltext_sha256": "aa9f8865ff46522a1865bef1cc08ca6567dc501900bae18f6a7043e074954f6c",
+  "model": "legacy-reconstruction",
+  "read_at": "2026-12-06",
+  "note": "按章节锚点从既有精读卡与全文逐字句重建；不是新一轮逐节重读。",
+  "sections": [
+    {
+      "id": "§1",
+      "title": "§1",
+      "quote": "Prior work attributes collapse to specific post-training methods, without separating the role of training data composition from the method, or the generation format from the model weights."
+    },
+    {
+      "id": "§3",
+      "title": "§3",
+      "quote": "We answer these questions through a controlled experimental setting (Figure 1)."
+    },
+    {
+      "id": "§4.1",
+      "title": "§4.1",
+      "quote": "Think-SFT loses 62% (Table 1) of Base diversity on average, 24% more than Instruct-SFT (38%), uniformly across all 15 tasks, consistent with completion homogeneity from two teachers rather than prompt overlap."
+    },
+    {
+      "id": "§4.2",
+      "title": "§4.2",
+      "quote": "Across tasks (Figure 2), removing CoT does not recover diversity."
+    },
+    {
+      "id": "§5",
+      "title": "§5",
+      "quote": "From distributional to representational diversity."
+    },
+    {
+      "id": "§6",
+      "title": "§6",
+      "quote": "6 Conclusion We traced output diversity through three parallel post-training lineages of Olmo 3, showing that diversity collapse is shaped by training data composition, not the post-training method alone."
+    }
+  ],
+  "claims": [
+    {
+      "claim": "Think-SFT 的 Base 多样性损失 为 -62%",
+      "quote": "Think-SFT loses 62% (Table 1) of Base diversity on average, 24% more than Instruct-SFT (38%), uniformly across all 15 tasks, consistent with completion homogeneity from two teachers rather than prompt overlap.",
+      "numbers": [
+        "62%"
+      ]
+    },
+    {
+      "claim": "Instruct-SFT 的 Base 多样性损失 为 -38%",
+      "quote": "Think-SFT loses 62% (Table 1) of Base diversity on average, 24% more than Instruct-SFT (38%), uniformly across all 15 tasks, consistent with completion homogeneity from two teachers rather than prompt overlap.",
+      "numbers": [
+        "38%"
+      ]
+    },
+    {
+      "claim": "Instruct-SFT 的 谱系阶段损失 为 -38%",
+      "quote": "Think-SFT loses 62% (Table 1) of Base diversity on average, 24% more than Instruct-SFT (38%), uniformly across all 15 tasks, consistent with completion homogeneity from two teachers rather than prompt overlap.",
+      "numbers": [
+        "38%"
+      ]
+    },
+    {
+      "claim": "MBPP 的 真实收窄占比 为 38%",
+      "quote": "Think-SFT loses 62% (Table 1) of Base diversity on average, 24% more than Instruct-SFT (38%), uniformly across all 15 tasks, consistent with completion homogeneity from two teachers rather than prompt overlap.",
+      "numbers": [
+        "38%"
+      ]
+    },
+    {
+      "claim": "原文报告 定性结论：Prior work attributes collapse to specif…",
+      "quote": "Prior work attributes collapse to specific post-training methods, without separating the role of training data composition from the method, or the generation format from the model weights.",
+      "numbers": []
+    }
+  ],
+  "theory": {
+    "claim": "输出多样性崩塌由训练数据构成与生成格式在谱系中逐步累积决定，而不是某个后训练算法单独造成。",
+    "assumptions": [
+      "三条谱系共享同一 Olmo 3 基座，差异可归因于数据与方法",
+      "四维分布多样性指标能反映行为分布宽度"
+    ],
+    "falsifiers": [
+      {
+        "quote": "From distributional to representational diversity.",
+        "why": "若换基座或数据构成后崩塌轨迹不复现，则数据构成主导被证伪。"
+      },
+      {
+        "quote": "6 Conclusion We traced output diversity through three parallel post-training lineages of Olmo 3, showing that diversity collapse is shaped by training data composition, not the post-training method alone.",
+        "why": "若换基座或数据构成后崩塌轨迹不复现，则数据构成主导被证伪。"
+      }
+    ]
+  },
+  "checks": {
+    "method": "同一基座三条并行谱系，四维多样性指标加质量过滤分解，受控比较数据构成、方法与 CoT 格式。",
+    "limitations": "只测分布多样性，不测代表性多样性；只测最终答案，不测推理路径；LLM-judge 评创意任务有已知局限。",
+    "threats": "无人类基线，不能论证模型比人更少多样；分布多样性不等于人格坍缩，不能直接当主因变量。"
+  },
+  "open_questions": [
+    "分布多样性崩塌能否映射到代表性视角丢失？",
+    "换基座后数据构成的主导效应是否仍成立？"
+  ]
+}

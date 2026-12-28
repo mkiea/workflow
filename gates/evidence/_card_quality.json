@@ -1,0 +1,1545 @@
+[
+ {
+  "card": "_A_summary.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "_C_summary.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "A1-2604.16027.md",
+  "has_s6": true,
+  "n_pct_numbers": 18,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 18 个百分比但没报 ±/CI/n）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A3-2609.00565.md",
+  "has_s6": true,
+  "n_pct_numbers": 6,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A4-2604.13006.md",
+  "has_s6": true,
+  "n_pct_numbers": 15,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A5-2607.28818.md",
+  "has_s6": true,
+  "n_pct_numbers": 3,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 3 个百分比但没报 ±/CI/n）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A6-2608.15844.md",
+  "has_s6": true,
+  "n_pct_numbers": 3,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 3 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A7-2605.17044.md",
+  "has_s6": true,
+  "n_pct_numbers": 4,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 4 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A8-2512.07092.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "A9-2604.01980.md",
+  "has_s6": true,
+  "n_pct_numbers": 7,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 7 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "affective-elusive-2603.23017.md",
+  "has_s6": true,
+  "n_pct_numbers": 3,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "all-but-the-top-1702.01417.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AssistantAxis-2601.10387.md",
+  "has_s6": true,
+  "n_pct_numbers": 5,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "AUTO-10.1002_wcs.133.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-10.1037_emo0000762.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-10.1121_10.0044475.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-10.3390_bs7040066.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2403.03100.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2405.18027.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2406.02430.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2409.00750.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2410.06885.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2411.02625.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2412.10117.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-2603.23017.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "AUTO-PMC2346562.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "B10-2603.19312.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "B11-2504.13643.md",
+  "has_s6": true,
+  "n_pct_numbers": 8,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 8 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "B12-2502.17189.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "B3-2406.03689.md",
+  "has_s6": true,
+  "n_pct_numbers": 15,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "B6-2106.09608.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "B7-2407.04363.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "bert-flow-2011.05864.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "BFI-Adapt-2608.06485.md",
+  "has_s6": true,
+  "n_pct_numbers": 28,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "C1-2511.02979.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "C2-2606.18263.md",
+  "has_s6": true,
+  "n_pct_numbers": 19,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 19 个百分比但没报 ±/CI/n）"
+  ]
+ },
+ {
+  "card": "C3-2510.11734.md",
+  "has_s6": true,
+  "n_pct_numbers": 2,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "C4-2605.25693.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "C5-2605.19351.md",
+  "has_s6": true,
+  "n_pct_numbers": 3,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "Chameleon-2604.24698.md",
+  "has_s6": true,
+  "n_pct_numbers": 15,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "Chen-2507.21509.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "CMA-2601.09913.md",
+  "has_s6": true,
+  "n_pct_numbers": 2,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "CoALA-2309.02427.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "cosyvoice2-2412.10117.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "cosyvoice3-2505.17589.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "D1-2403.11901.md",
+  "has_s6": true,
+  "n_pct_numbers": 12,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "dice-roll-method-v1-rs-8980233.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "dice-roll-method-v2-2609.04047.md",
+  "has_s6": true,
+  "n_pct_numbers": 6,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "duochidu-2023-sjcj.md",
+  "has_s6": true,
+  "n_pct_numbers": 8,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 8 个百分比但没报 ±/CI/n）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "Dusek-P16-2008.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "E1-CharacterEval.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "E2-RoleEval.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": []
+ },
+ {
+  "card": "E3-CharacterGLM.md",
+  "has_s6": true,
+  "n_pct_numbers": 6,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 6 个百分比但没报 ±/CI/n）"
+  ]
+ },
+ {
+  "card": "E4-AlignBench.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "E9-asac2026_lr_to_gpt4o.md",
+  "has_s6": true,
+  "n_pct_numbers": 5,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "Eliav-2607.19257.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "emosphere2-2411.02625.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "f5tts-2410.06885.md",
+  "has_s6": true,
+  "n_pct_numbers": 2,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "FraileNavarro-2610.01490.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "FRONT-2408.04568.md",
+  "has_s6": true,
+  "n_pct_numbers": 7,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "效果弱/无统计检验（有 7 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "fs2-2006.04558.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "Geng-2502.15851.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "hancang-unified-2025-zuo.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "InCharge-2510.01228.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "index-tts2-2506.21619.md",
+  "has_s6": true,
+  "n_pct_numbers": 4,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "johnson-1993-未精读.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "JSpace-2607.15495.md",
+  "has_s6": true,
+  "n_pct_numbers": 7,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "JuzekWard-2412.11385.md",
+  "has_s6": true,
+  "n_pct_numbers": 2,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "Khraisha-2310.17526.md",
+  "has_s6": true,
+  "n_pct_numbers": 5,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 5 个百分比但没报 ±/CI/n）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "LIR-2610.01490.md",
+  "has_s6": true,
+  "n_pct_numbers": 6,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "LLMModulo-2402.01817.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "LUMEN-2606.28362.md",
+  "has_s6": true,
+  "n_pct_numbers": 5,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "ManyAreMyNames-2608.07852.md",
+  "has_s6": true,
+  "n_pct_numbers": 6,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "maskgct-2409.00750.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "megahed-jba-consistency-2505.14918.md",
+  "has_s6": true,
+  "n_pct_numbers": 4,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 4 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "MockCivility-mock_politeness_2026.md",
+  "has_s6": true,
+  "n_pct_numbers": 3,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 3 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "MWM-2607.27201.md",
+  "has_s6": true,
+  "n_pct_numbers": 3,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 3 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "naturalspeech3-2403.03100.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "Oblivion-2604.00131.md",
+  "has_s6": true,
+  "n_pct_numbers": 2,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "PC-Advice-2607.08326.md",
+  "has_s6": true,
+  "n_pct_numbers": 50,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 50 个百分比但没报 ±/CI/n）",
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "PC-Belief-2606.11502.md",
+  "has_s6": true,
+  "n_pct_numbers": 27,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "PCM-LLM-2608.20975.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "PersonaHierarchy-2610.09384.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "Piggyback-2606.06667.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "query-lang-sentiment-2607.13304.md",
+  "has_s6": true,
+  "n_pct_numbers": 35,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "QuoteTuning-2404.03862.md",
+  "has_s6": true,
+  "n_pct_numbers": 8,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 8 个百分比但没报 ±/CI/n）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "Rahgozar-2608.14551.md",
+  "has_s6": true,
+  "n_pct_numbers": 18,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "s2s-10.1186_s13636-025-00400-x.md",
+  "has_s6": true,
+  "n_pct_numbers": 4,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": true,
+  "issues": [
+   "效果弱/无统计检验（有 4 个百分比但没报 ±/CI/n）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "Sanghera-2411.02451.md",
+  "has_s6": true,
+  "n_pct_numbers": 1,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": []
+ },
+ {
+  "card": "SCL-2511.17673.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "SCL前身-2507.16184.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "se-bridge-2605.27383.md",
+  "has_s6": true,
+  "n_pct_numbers": 41,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "seedtts-2406.02430.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "TheaterOfMind-2604.08206.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "TherapistDyn-2602.12450.md",
+  "has_s6": true,
+  "n_pct_numbers": 2,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": true,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）"
+  ]
+ },
+ {
+  "card": "vendi-score-2210.02410.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "vevo2-2508.16332.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": true,
+  "baseline": true,
+  "delta": false,
+  "limitation": true,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "vits-2106.06103.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": true,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "Wang-2409.13733.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "wang2023-2303.01508.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": true,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "zh-expressive-emotion-surveys.md",
+  "has_s6": true,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": true,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）"
+  ]
+ },
+ {
+  "card": "Zhang-2502.08745.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "Zhong-2606.26161.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": true,
+  "delta": false,
+  "limitation": false,
+  "repro": true,
+  "spotcheck": false,
+  "issues": [
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ },
+ {
+  "card": "zwaan-radvansky-1998.md",
+  "has_s6": false,
+  "n_pct_numbers": 0,
+  "uncertainty": false,
+  "baseline": false,
+  "delta": false,
+  "limitation": false,
+  "repro": false,
+  "spotcheck": false,
+  "issues": [
+   "评估不全（没写 baseline/对比）",
+   "贡献定位缺失（§9 没说与最接近工作的差异）",
+   "局限未记"
+  ]
+ }
+]

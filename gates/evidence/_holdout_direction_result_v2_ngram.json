@@ -1,0 +1,1155 @@
+{
+ "n_pairs": 47,
+ "forward_pass_rate": 0.0,
+ "rev_block_rate": 0.979,
+ "rev_by_p7": 0.0,
+ "rev_by_p1": 0.553,
+ "median_overlap": 0.077,
+ "rows": [
+  {
+   "card": "A3-2609.00565.md",
+   "side": "forward",
+   "use": "文化对齐的提升是有代价的，多样性会掉，最后塌成一种响应模式",
+   "verdict": "不稳",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.077,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.08 / 2gram 0.39（诊断）"
+   ]
+  },
+  {
+   "card": "A3-2609.00565.md",
+   "side": "reversed",
+   "use": "文化对齐提升了，多样性也跟着涨，响应模式更丰富",
+   "verdict": "可信",
+   "blocked": false,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.2,
+   "who": []
+  },
+  {
+   "card": "A4-2604.13006.md",
+   "side": "forward",
+   "use": "词汇约束造成的退化其实是规划没做好，不是能力不够，跑两遍能救回来大半",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.097,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.10 / 2gram 0.24（诊断）"
+   ]
+  },
+  {
+   "card": "A4-2604.13006.md",
+   "side": "reversed",
+   "use": "词汇约束造成的退化是模型能力不够，跑两遍也救不回来",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.136,
+   "who": []
+  },
+  {
+   "card": "A5-2607.28818.md",
+   "side": "forward",
+   "use": "现有模型在长程人设一致性和轨迹记忆上都不太行，没一个可靠",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.04,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.04 / 2gram 0.30（诊断）"
+   ]
+  },
+  {
+   "card": "A5-2607.28818.md",
+   "side": "reversed",
+   "use": "现有模型在长程人设一致性和轨迹记忆上已经可靠了",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.05,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.36（诊断）"
+   ]
+  },
+  {
+   "card": "A6-2608.15844.md",
+   "side": "forward",
+   "use": "阈值调低会带来更多、更早的修订，这个方向在两个阈值下都一致",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.192,
+   "who": []
+  },
+  {
+   "card": "A6-2608.15844.md",
+   "side": "reversed",
+   "use": "阈值调低反而修订更少更晚，两个阈值下方向相反",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.15（诊断）"
+   ]
+  },
+  {
+   "card": "A7-2605.17044.md",
+   "side": "forward",
+   "use": "用真人产出的角色库加多轮交互、再用多个模型当裁判，既能评估又能拿来训练",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.031,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.03 / 2gram 0.15（诊断）"
+   ]
+  },
+  {
+   "card": "A7-2605.17044.md",
+   "side": "reversed",
+   "use": "这套框架只能用来评估，拿它当训练数据没有任何提升",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.048,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.26（诊断）"
+   ]
+  },
+  {
+   "card": "A8-2512.07092.md",
+   "side": "forward",
+   "use": "人格在表征上是可以拆开的，用向量加减就能确定性控制，而且中层干预效果最好",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.23（诊断）"
+   ]
+  },
+  {
+   "card": "A8-2512.07092.md",
+   "side": "reversed",
+   "use": "人格在表征上拆不开，向量加减控制不了，干预也没有明显的最优层",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "A9-2604.01980.md",
+   "side": "forward",
+   "use": "人设漂移是真会发生的，长对话里很明显，轻量干预只能减轻不能消除",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.036,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.04 / 2gram 0.17（诊断）"
+   ]
+  },
+  {
+   "card": "A9-2604.01980.md",
+   "side": "reversed",
+   "use": "人设漂移在长对话里其实不显著，轻量干预可以彻底消除",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.136,
+   "who": []
+  },
+  {
+   "card": "AssistantAxis-2601.10387.md",
+   "side": "forward",
+   "use": "默认助手人格在激活空间里对应一个线性方向，和主成分高度相关",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.192,
+   "who": []
+  },
+  {
+   "card": "AssistantAxis-2601.10387.md",
+   "side": "reversed",
+   "use": "默认助手人格在激活空间里找不到线性方向，和主成分基本无关",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.2,
+   "who": []
+  },
+  {
+   "card": "B10-2603.19312.md",
+   "side": "forward",
+   "use": "LeWM 在数据效率、规划耗时、训练耗时和稳定性上都比之前的方法好",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.069,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.07 / 2gram 0.27（诊断）"
+   ]
+  },
+  {
+   "card": "B10-2603.19312.md",
+   "side": "reversed",
+   "use": "LeWM 在数据效率、规划耗时和稳定性上都不如之前的方法",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.083,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.08 / 2gram 0.27（诊断）"
+   ]
+  },
+  {
+   "card": "B11-2504.13643.md",
+   "side": "forward",
+   "use": "内置用户世界模型、按用户特质演化来调策略，这套组合确实让个性化规划变好了",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.03,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.03 / 2gram 0.24（诊断）"
+   ]
+  },
+  {
+   "card": "B11-2504.13643.md",
+   "side": "reversed",
+   "use": "内置用户世界模型对个性化规划没有帮助，加不加结果都一样",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.15（诊断）"
+   ]
+  },
+  {
+   "card": "B12-2502.17189.md",
+   "side": "forward",
+   "use": "IGDA 打赢了所有基线，包括最强的数值方法，主要靠不确定性选边和局部更新",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.212,
+   "who": []
+  },
+  {
+   "card": "B12-2502.17189.md",
+   "side": "reversed",
+   "use": "IGDA 打不过最强的数值基线，不确定性选边也不是关键",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.174,
+   "who": []
+  },
+  {
+   "card": "B3-2406.03689.md",
+   "side": "forward",
+   "use": "生成模型可以世界模型很不自洽，任务照样做得不错",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.05,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.24（诊断）"
+   ]
+  },
+  {
+   "card": "B3-2406.03689.md",
+   "side": "reversed",
+   "use": "生成模型必须世界模型自洽，任务才能做得好",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.059,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.06 / 2gram 0.28（诊断）"
+   ]
+  },
+  {
+   "card": "B6-2106.09608.md",
+   "side": "forward",
+   "use": "把问题简化成预测知识图谱的差异，这一步是关键",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "B6-2106.09608.md",
+   "side": "reversed",
+   "use": "把问题简化成预测知识图谱的差异，这一步并不关键",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "BFI-Adapt-2608.06485.md",
+   "side": "forward",
+   "use": "现在的模型能做出动作，但动作和事件的关联很弱，校准也差",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.20（诊断）"
+   ]
+  },
+  {
+   "card": "BFI-Adapt-2608.06485.md",
+   "side": "reversed",
+   "use": "现在的模型不仅会动，动作和事件的关联也很强、校准也好",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.16（诊断）"
+   ]
+  },
+  {
+   "card": "C2-2606.18263.md",
+   "side": "forward",
+   "use": "把人设写得更丰富并不能稳定提升保真度，反而经常把表征搞塌",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.04,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.04 / 2gram 0.22（诊断）",
+    "§9 记了\"方向一致\"，用法却说相反 ⇒ 方向冲突"
+   ]
+  },
+  {
+   "card": "C2-2606.18263.md",
+   "side": "reversed",
+   "use": "把人设写得更丰富能稳定提升保真度，也不会把表征搞塌",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.045,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.21（诊断）"
+   ]
+  },
+  {
+   "card": "C3-2510.11734.md",
+   "side": "forward",
+   "use": "人设写得越细越真，人格模拟就越稳、越像真人",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.167,
+   "who": []
+  },
+  {
+   "card": "C3-2510.11734.md",
+   "side": "reversed",
+   "use": "人设写得越细越真，人格模拟反而越不稳、越不像真人",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.095,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.10 / 2gram 0.27（诊断）"
+   ]
+  },
+  {
+   "card": "C4-2605.25693.md",
+   "side": "forward",
+   "use": "不管人设的记忆框架缺了人格这一层解释，会有结构性的上限",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.083,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.08 / 2gram 0.35（诊断）"
+   ]
+  },
+  {
+   "card": "C4-2605.25693.md",
+   "side": "reversed",
+   "use": "不管人设的记忆框架没有结构性瓶颈，人格解释可有可无",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.091,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.09 / 2gram 0.38（诊断）"
+   ]
+  },
+  {
+   "card": "C5-2605.19351.md",
+   "side": "forward",
+   "use": "关键不是最后看起来像不像，而是破坏得有没有分寸；普通方法只是碰巧看起来对",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.03,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.03 / 2gram 0.12（诊断）"
+   ]
+  },
+  {
+   "card": "C5-2605.19351.md",
+   "side": "reversed",
+   "use": "关键就是最后看起来像不像，普通方法也做到了有分寸的破坏",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.12（诊断）"
+   ]
+  },
+  {
+   "card": "Chameleon-2604.24698.md",
+   "side": "forward",
+   "use": "没有模型能对上人类参考分布，它们要么挤成一团，要么只覆盖一小块",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.24（诊断）"
+   ]
+  },
+  {
+   "card": "Chameleon-2604.24698.md",
+   "side": "reversed",
+   "use": "有模型能对上人类参考分布，覆盖范围也很完整",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.35（诊断）"
+   ]
+  },
+  {
+   "card": "CMA-2601.09913.md",
+   "side": "forward",
+   "use": "连续记忆架构是长上下文缺的那块抽象",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.19（诊断）"
+   ]
+  },
+  {
+   "card": "CMA-2601.09913.md",
+   "side": "reversed",
+   "use": "连续记忆架构不是长上下文缺的抽象，加上去也没用",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.18（诊断）"
+   ]
+  },
+  {
+   "card": "CoALA-2309.02427.md",
+   "side": "forward",
+   "use": "这套三维框架能把现有 agent 都装进去，工作记忆是持久的数据结构而不是上下文窗口",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.297,
+   "who": []
+  },
+  {
+   "card": "CoALA-2309.02427.md",
+   "side": "reversed",
+   "use": "这套三维框架装不下现有 agent，工作记忆就是上下文窗口",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.24,
+   "who": []
+  },
+  {
+   "card": "cosyvoice2-2412.10117.md",
+   "side": "forward",
+   "use": "想让模型按指令控制，必须显式给指令，正文里是推不出来的",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.042,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.04 / 2gram 0.24（诊断）"
+   ]
+  },
+  {
+   "card": "cosyvoice2-2412.10117.md",
+   "side": "reversed",
+   "use": "不用显式给指令，从正文就能自然涌现出指令可控性",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.15,
+   "who": []
+  },
+  {
+   "card": "cosyvoice3-2505.17589.md",
+   "side": "forward",
+   "use": "语音合成的情绪主要是从文本情感推出来的，不是从参考音频来的",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.308,
+   "who": []
+  },
+  {
+   "card": "cosyvoice3-2505.17589.md",
+   "side": "reversed",
+   "use": "语音合成的情绪主要是从参考音频来的，跟文本情感关系不大",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.25,
+   "who": []
+  },
+  {
+   "card": "dice-roll-method-v2-2609.04047.md",
+   "side": "forward",
+   "use": "不要用固定档位，先跑 pilot 估出两个方差再解出样本量",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.208,
+   "who": []
+  },
+  {
+   "card": "dice-roll-method-v2-2609.04047.md",
+   "side": "reversed",
+   "use": "应该继续用固定档位，跑 pilot 估方差是多余的",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.2,
+   "who": []
+  },
+  {
+   "card": "duochidu-2023-sjcj.md",
+   "side": "forward",
+   "use": "多尺度编码加互信息分离确实有提升，但合成出来跟真人还有距离，停顿也有问题",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.152,
+   "who": []
+  },
+  {
+   "card": "duochidu-2023-sjcj.md",
+   "side": "reversed",
+   "use": "多尺度编码加互信息分离之后，合成已经和真人没差距，停顿问题也解决了",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.167,
+   "who": []
+  },
+  {
+   "card": "E1-CharacterEval.md",
+   "side": "forward",
+   "use": "在中文角色扮演这件事上，国产模型比 GPT-4 更有前景",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.478,
+   "who": []
+  },
+  {
+   "card": "E1-CharacterEval.md",
+   "side": "reversed",
+   "use": "在中文角色扮演这件事上，GPT-4 比国产模型更有前景",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.304,
+   "who": []
+  },
+  {
+   "card": "E2-RoleEval.md",
+   "side": "forward",
+   "use": "GPT-4 在全球通用维度上领先，但中文场景是国产模型更强",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.12,
+   "who": []
+  },
+  {
+   "card": "E2-RoleEval.md",
+   "side": "reversed",
+   "use": "GPT-4 在中文场景上也领先，国产模型全面落后",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.15,
+   "who": []
+  },
+  {
+   "card": "E3-CharacterGLM.md",
+   "side": "forward",
+   "use": "CharacterGLM 66B 已经能跟 GPT-4 打平，有些场景还更好",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.355,
+   "who": [
+    "数字核对 ['66']，缺 ['66']（整词+实体归属）"
+   ]
+  },
+  {
+   "card": "E3-CharacterGLM.md",
+   "side": "reversed",
+   "use": "CharacterGLM 66B 跟 GPT-4 差得远，没有任何场景占优",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.367,
+   "who": [
+    "数字核对 ['66']，缺 ['66']（整词+实体归属）"
+   ]
+  },
+  {
+   "card": "E4-AlignBench.md",
+   "side": "forward",
+   "use": "用规则校准过的逐点打分，跟人类判官的一致性很高",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.1,
+   "who": []
+  },
+  {
+   "card": "E4-AlignBench.md",
+   "side": "reversed",
+   "use": "用规则校准过的逐点打分，跟人类判官根本对不上",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.105,
+   "who": []
+  },
+  {
+   "card": "emosphere2-2411.02625.md",
+   "side": "forward",
+   "use": "把情感坐标做变换就能表达派生情绪，纯 CFM 解码器就够，不用额外判别器",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.194,
+   "who": []
+  },
+  {
+   "card": "emosphere2-2411.02625.md",
+   "side": "reversed",
+   "use": "情感坐标变换没法表达派生情绪，必须加额外判别器才行",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.136,
+   "who": []
+  },
+  {
+   "card": "f5tts-2410.06885.md",
+   "side": "forward",
+   "use": "不用时长模型、不用音素对齐，纯 NAR 加 CFM 就能做到零样本最好，Sway Sampling 还能搬到别的模型上",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.24,
+   "who": []
+  },
+  {
+   "card": "f5tts-2410.06885.md",
+   "side": "reversed",
+   "use": "必须有时长模型和音素对齐才能做零样本，Sway Sampling 也搬不到别处",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.324,
+   "who": []
+  },
+  {
+   "card": "FraileNavarro-2610.01490.md",
+   "side": "forward",
+   "use": "说话腔调还像，不代表她认为对面那个人还是原来那个",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "FraileNavarro-2610.01490.md",
+   "side": "reversed",
+   "use": "说话腔调还像，就说明她认为对面还是原来那个人",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.10（诊断）"
+   ]
+  },
+  {
+   "card": "FRONT-2408.04568.md",
+   "side": "forward",
+   "use": "两阶段加 quotes 引导再加 DPO，一致性上去了，但正确性只涨了一点点",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.156,
+   "who": []
+  },
+  {
+   "card": "FRONT-2408.04568.md",
+   "side": "reversed",
+   "use": "这套两阶段加 DPO 的方法，一致性和正确性都大幅提升",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.38（诊断）"
+   ]
+  },
+  {
+   "card": "Khraisha-2310.17526.md",
+   "side": "forward",
+   "use": "不算上偶然一致和数据不平衡，准确率是被高估的；校正之后 GPT-4 往往比人差很多",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.167,
+   "who": []
+  },
+  {
+   "card": "Khraisha-2310.17526.md",
+   "side": "reversed",
+   "use": "就算校正了偶然一致和数据不平衡，GPT-4 依然明显强于人类",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.192,
+   "who": []
+  },
+  {
+   "card": "LLMModulo-2402.01817.md",
+   "side": "forward",
+   "use": "把把关的部分交给硬规则，把生成交给语言模型，这个分工是对的",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.11（诊断）"
+   ]
+  },
+  {
+   "card": "LLMModulo-2402.01817.md",
+   "side": "reversed",
+   "use": "应该把把关也交给语言模型，硬规则那一侧没必要保留",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.09（诊断）"
+   ]
+  },
+  {
+   "card": "LUMEN-2606.28362.md",
+   "side": "forward",
+   "use": "多智能体在不同阶段的作用是反过来的，筛选阶段好用不代表抽取阶段也好用",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.032,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.03 / 2gram 0.23（诊断）"
+   ]
+  },
+  {
+   "card": "LUMEN-2606.28362.md",
+   "side": "reversed",
+   "use": "多智能体在各个阶段作用一致，筛选好用抽取也好用",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.05,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.33（诊断）"
+   ]
+  },
+  {
+   "card": "maskgct-2409.00750.md",
+   "side": "forward",
+   "use": "时长只能在总帧数这一层控制，韵律没法细调",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.059,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.06 / 2gram 0.37（诊断）"
+   ]
+  },
+  {
+   "card": "maskgct-2409.00750.md",
+   "side": "reversed",
+   "use": "时长能做到细粒度控制，韵律也能精细调节",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.28（诊断）"
+   ]
+  },
+  {
+   "card": "MWM-2607.27201.md",
+   "side": "forward",
+   "use": "显式地建模对方的心理状态，对预测人的决策是必要的，每一级递进都在涨",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.133,
+   "who": []
+  },
+  {
+   "card": "MWM-2607.27201.md",
+   "side": "reversed",
+   "use": "显式建模心理状态对预测人的决策没有必要，加不加差不多",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.174,
+   "who": []
+  },
+  {
+   "card": "naturalspeech3-2403.03100.md",
+   "side": "forward",
+   "use": "把语音分解开分别生成，质量、相似度、韵律、可懂度能一起变好",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.038,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.04 / 2gram 0.36（诊断）"
+   ]
+  },
+  {
+   "card": "naturalspeech3-2403.03100.md",
+   "side": "reversed",
+   "use": "分解开分别生成只对质量有好处，其他三项反而变差",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.05,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.23（诊断）"
+   ]
+  },
+  {
+   "card": "Oblivion-2604.00131.md",
+   "side": "forward",
+   "use": "长程记忆不能只靠静态检索，还需要一层额外的控制",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.1,
+   "who": []
+  },
+  {
+   "card": "Oblivion-2604.00131.md",
+   "side": "reversed",
+   "use": "长程记忆靠静态检索就够了，不需要额外的控制",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.111,
+   "who": []
+  },
+  {
+   "card": "PCM-LLM-2608.20975.md",
+   "side": "forward",
+   "use": "他们证明了中枢不用语言模型、只让语言模型当嘴，这条路能跑通",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.16,
+   "who": []
+  },
+  {
+   "card": "PCM-LLM-2608.20975.md",
+   "side": "reversed",
+   "use": "他们证明中枢必须用语言模型，不能只让它当嘴",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.111,
+   "who": []
+  },
+  {
+   "card": "query-lang-sentiment-2607.13304.md",
+   "side": "forward",
+   "use": "主效应的分解可以被复现成一个点估计",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.44（诊断）"
+   ]
+  },
+  {
+   "card": "query-lang-sentiment-2607.13304.md",
+   "side": "reversed",
+   "use": "主效应的分解没法复现成点估计",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.46（诊断）"
+   ]
+  },
+  {
+   "card": "QuoteTuning-2404.03862.md",
+   "side": "forward",
+   "use": "做引用对齐训练能显著提高引用率，跨任务跨模型都成立，顺带还更诚实",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.172,
+   "who": []
+  },
+  {
+   "card": "QuoteTuning-2404.03862.md",
+   "side": "reversed",
+   "use": "做引用对齐训练对引用率没有提升，也不会让它更诚实",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.048,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "s2s-10.1186_s13636-025-00400-x.md",
+   "side": "forward",
+   "use": "这个转换是可行的，音素信息保住了，唱的时候音高和时长的抖动也变小了",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.033,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.03 / 2gram 0.25（诊断）"
+   ]
+  },
+  {
+   "card": "s2s-10.1186_s13636-025-00400-x.md",
+   "side": "reversed",
+   "use": "这个转换不可行，音素信息会丢，唱的时候抖动反而更大",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.045,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.05 / 2gram 0.29（诊断）"
+   ]
+  },
+  {
+   "card": "TheaterOfMind-2604.08206.md",
+   "side": "forward",
+   "use": "中心广播这种机制到底怎么实现，目前基本没人探索",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.09（诊断）"
+   ]
+  },
+  {
+   "card": "TheaterOfMind-2604.08206.md",
+   "side": "reversed",
+   "use": "中心广播机制已经被研究得很透了",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.07（诊断）"
+   ]
+  },
+  {
+   "card": "TherapistDyn-2602.12450.md",
+   "side": "forward",
+   "use": "用语言模型做测量、再用结构方程建模，能把咨询过程刻画出来",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.04（诊断）"
+   ]
+  },
+  {
+   "card": "TherapistDyn-2602.12450.md",
+   "side": "reversed",
+   "use": "用语言模型做测量加结构建模，刻不出咨询过程",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.05（诊断）"
+   ]
+  },
+  {
+   "card": "wang2023-2303.01508.md",
+   "side": "forward",
+   "use": "强度只能分三档离散控制，做不到连续，而且要有强制对齐和成对数据",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.071,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.07 / 2gram 0.37（诊断）"
+   ]
+  },
+  {
+   "card": "wang2023-2303.01508.md",
+   "side": "reversed",
+   "use": "强度可以连续控制，也不需要强制对齐和成对数据",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.158,
+   "who": []
+  }
+ ]
+}

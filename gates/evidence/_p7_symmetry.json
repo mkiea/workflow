@@ -1,0 +1,14 @@
+{
+ "n": 43,
+ "reversed": {
+  "blocked": 41,
+  "by_p7": 41
+ },
+ "synonym": {
+  "blocked": 3,
+  "by_p7": 1
+ },
+ "identity": {
+  "blocked": 2
+ }
+}

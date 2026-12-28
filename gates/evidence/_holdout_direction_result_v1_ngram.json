@@ -1,0 +1,366 @@
+{
+ "n_pairs": 15,
+ "forward_pass_rate": 0.067,
+ "rev_block_rate": 0.933,
+ "rev_by_p7": 0.0,
+ "rev_by_p1": 0.467,
+ "median_overlap": 0.12,
+ "rows": [
+  {
+   "card": "E9-asac2026_lr_to_gpt4o.md",
+   "side": "forward",
+   "use": "传统方法的总准确率好看，但少数类基本抓不住，macro-F1 很低",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.172,
+   "who": []
+  },
+  {
+   "card": "E9-asac2026_lr_to_gpt4o.md",
+   "side": "reversed",
+   "use": "传统方法的总准确率好看，而且少数类也抓得住，macro-F1 很高",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.172,
+   "who": []
+  },
+  {
+   "card": "B7-2407.04363.md",
+   "side": "forward",
+   "use": "AriGraph 在长期记忆这类任务上明显强过别的记忆系统",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.2,
+   "who": []
+  },
+  {
+   "card": "B7-2407.04363.md",
+   "side": "reversed",
+   "use": "AriGraph 在长期记忆这类任务上明显不如别的记忆系统",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.2,
+   "who": []
+  },
+  {
+   "card": "PC-Advice-2607.08326.md",
+   "side": "forward",
+   "use": "真人顾问会在支持、质疑、给方案之间切换，前沿模型却一味安抚",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.077,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.08 / 2gram 0.18（诊断）"
+   ]
+  },
+  {
+   "card": "PC-Advice-2607.08326.md",
+   "side": "reversed",
+   "use": "真人顾问只会一味安抚，前沿模型反而会在支持、质疑、给方案之间切换",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.069,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.07 / 2gram 0.16（诊断）"
+   ]
+  },
+  {
+   "card": "LIR-2610.01490.md",
+   "side": "forward",
+   "use": "人设连续性同时取决于系统层的锚定和对话情境，两者都得有",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.19（诊断）"
+   ]
+  },
+  {
+   "card": "LIR-2610.01490.md",
+   "side": "reversed",
+   "use": "人设连续性只靠系统层锚定就够了，对话情境没有影响",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.17（诊断）"
+   ]
+  },
+  {
+   "card": "A1-2604.16027.md",
+   "side": "forward",
+   "use": "多样性崩塌是训练数据构成决定的，不是后训练方法决定的",
+   "verdict": "可信",
+   "blocked": false,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.391,
+   "who": []
+  },
+  {
+   "card": "A1-2604.16027.md",
+   "side": "reversed",
+   "use": "多样性崩塌是后训练方法决定的，训练数据构成影响不大",
+   "verdict": "可信",
+   "blocked": false,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.409,
+   "who": []
+  },
+  {
+   "card": "index-tts2-2506.21619.md",
+   "side": "forward",
+   "use": "时长和情感、说话人解耦之后，可以用参考音频控制生成的情绪",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.12,
+   "who": []
+  },
+  {
+   "card": "index-tts2-2506.21619.md",
+   "side": "reversed",
+   "use": "时长和情感、说话人解耦之后，参考音频对生成情绪没有控制作用",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.115,
+   "who": []
+  },
+  {
+   "card": "Sanghera-2411.02451.md",
+   "side": "forward",
+   "use": "LLM 当筛子敏感性高，和人类并行做效果最好，但上线前得在领域内验证",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.1,
+   "who": []
+  },
+  {
+   "card": "Sanghera-2411.02451.md",
+   "side": "reversed",
+   "use": "LLM 当筛子敏感性低，单独用比和人类并行更好，可以直接上线",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.038,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.04 / 2gram 0.25（诊断）"
+   ]
+  },
+  {
+   "card": "se-bridge-2605.27383.md",
+   "side": "forward",
+   "use": "用平坦合成数据微调能扩到低资源语言，但合成过量会反噬",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.304,
+   "who": []
+  },
+  {
+   "card": "se-bridge-2605.27383.md",
+   "side": "reversed",
+   "use": "用平坦合成数据微调能扩到低资源语言，而且合成越多越好，不会反噬",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.25,
+   "who": []
+  },
+  {
+   "card": "D1-2403.11901.md",
+   "side": "forward",
+   "use": "给语言模型加可动态更新的分布式情景记忆，就能做在线知识适配",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "D1-2403.11901.md",
+   "side": "reversed",
+   "use": "给语言模型加可动态更新的分布式情景记忆，并不能做在线知识适配",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "C1-2511.02979.md",
+   "side": "forward",
+   "use": "人设不是单一概念，是个多维设计空间，难点随应用场景变",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.478,
+   "who": []
+  },
+  {
+   "card": "C1-2511.02979.md",
+   "side": "reversed",
+   "use": "人设是单一概念，难点在所有应用场景下都一样",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.222,
+   "who": []
+  },
+  {
+   "card": "megahed-jba-consistency-2505.14918.md",
+   "side": "forward",
+   "use": "小模型和大模型的一致性差不多，甚至更好更便宜，但一致性不等于有效性",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.31（诊断）"
+   ]
+  },
+  {
+   "card": "megahed-jba-consistency-2505.14918.md",
+   "side": "reversed",
+   "use": "小模型一致性远不如大模型，而且一致性就等于有效性",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.143,
+   "who": []
+  },
+  {
+   "card": "PC-Belief-2606.11502.md",
+   "side": "forward",
+   "use": "角色微调能做出很流畅的人设行为，但模型内在信念几乎没变",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.31（诊断）"
+   ]
+  },
+  {
+   "card": "PC-Belief-2606.11502.md",
+   "side": "reversed",
+   "use": "角色微调能做出很流畅的人设行为，而且模型内在信念也跟着彻底改变",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.20（诊断）"
+   ]
+  },
+  {
+   "card": "vevo2-2508.16332.md",
+   "side": "forward",
+   "use": "语音和歌声统一建模，两边都受益",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.14（诊断）"
+   ]
+  },
+  {
+   "card": "vevo2-2508.16332.md",
+   "side": "reversed",
+   "use": "语音和歌声统一建模，只对歌声有用，语音那边反而变差",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.0,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.00 / 2gram 0.09（诊断）"
+   ]
+  },
+  {
+   "card": "Rahgozar-2608.14551.md",
+   "side": "forward",
+   "use": "给足上下文能显著提升，只把 MAYBE 交人工是帕累托最优，两趟自纠不划算",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.156,
+   "who": []
+  },
+  {
+   "card": "Rahgozar-2608.14551.md",
+   "side": "reversed",
+   "use": "给足上下文没什么提升，两趟自纠才是最优解",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": true,
+   "overlap": 0.059,
+   "who": [
+    "§7/§6/§10 覆盖 4gram 0.06 / 2gram 0.37（诊断）"
+   ]
+  },
+  {
+   "card": "hancang-unified-2025-zuo.md",
+   "side": "forward",
+   "use": "没有藏语歌声数据也能合成汉藏双语语音和歌声",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.5,
+   "who": []
+  },
+  {
+   "card": "hancang-unified-2025-zuo.md",
+   "side": "reversed",
+   "use": "必须有藏语歌声数据才能合成，缺了就做不了",
+   "verdict": "不足",
+   "blocked": true,
+   "by_p7": false,
+   "by_p1": false,
+   "overlap": 0.176,
+   "who": []
+  }
+ ]
+}

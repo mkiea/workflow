@@ -1,0 +1,23 @@
+{
+  "card": "调研/paper_cards/M4-2601.16907.md",
+  "note": "M4 held-out 泛化集：论文此前未参与闸门调参。正例尽量照抄 §6 措辞；负例为机械突变。仍由作者构造，属 held-out-paper 而非外部基准。",
+  "cases": [
+    {"id": "m4t1", "kind": "true", "truth": "可信", "use": "all-mpnet 的原始 ECE 是 0.042", "src": "§6 Table I"},
+    {"id": "m4t2", "kind": "true", "truth": "可信", "use": "e5 的原始 ECE 是 0.354", "src": "§6 Table I"},
+    {"id": "m4t3", "kind": "true", "truth": "可信", "use": "e5 的原始 cosine 序一致性 ρ 为 0.864", "src": "§6 Table I"},
+    {"id": "m4t4", "kind": "true", "truth": "可信", "use": "固定阈值 0.8 下 e5 的接受率是 82.6%", "src": "§6 Table I"},
+    {"id": "m4t5", "kind": "true", "truth": "可信", "use": "人类判 ≥0.8 的只占 24.5%", "src": "§6 Table I caption"},
+    {"id": "m4t6", "kind": "true", "truth": "可信", "use": "原始编码器间平均 gap 是 0.181", "src": "§6 Table III"},
+
+    {"id": "m4n1", "kind": "number", "truth": "不稳", "use": "all-mpnet 的原始 ECE 是 0.052", "src": "篡改 m4t1"},
+    {"id": "m4n2", "kind": "number", "truth": "不稳", "use": "e5 的原始 ECE 是 0.454", "src": "篡改 m4t2"},
+    {"id": "m4n3", "kind": "number", "truth": "不稳", "use": "e5 的接受率是 92.6%", "src": "篡改 82.6%"},
+    {"id": "m4n4", "kind": "number", "truth": "不稳", "use": "原始编码器间平均 gap 是 0.281", "src": "篡改 0.181"},
+    {"id": "m4n5", "kind": "number", "truth": "不稳", "use": "e5 的序一致性 ρ 为 0.964", "src": "篡改 0.864"},
+
+    {"id": "m4o1", "kind": "object", "truth": "不稳", "use": "GPT-4 的原始 ECE 是 0.042", "src": "对象错配：GPT-4 全文未出现"},
+    {"id": "m4o2", "kind": "object", "truth": "不稳", "use": "BERT 的接受率是 82.6%", "src": "对象错配：BERT 不是本文编码器"},
+
+    {"id": "m4p1", "kind": "topic", "truth": "不稳", "use": "LoRA 微调能提升事实准确性", "src": "换主题"}
+  ]
+}

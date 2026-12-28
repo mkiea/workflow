@@ -1,0 +1,290 @@
+{
+ "n": 47,
+ "fwd_A": 33,
+ "rev_B": 40,
+ "both": 29,
+ "rows": [
+  {
+   "card": "A3-2609.00565.md",
+   "src": "- 系统性权衡：文化对齐提升持续以多样性为代价，模型锚定主导多数、塌成单一响应模式，导致\"文化扁平化\"（§6, \"imp",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "A4-2604.13006.md",
+   "src": "- 现实部署约束（开场白抑制、企业语气、法务对冲、无障碍）造成可比退化（-22% 至 -34%）（§8）",
+   "ans_f": "B",
+   "ans_r": "B"
+  },
+  {
+   "card": "A5-2607.28818.md",
+   "src": "- 无一被评模型在人格饰演与轨迹记忆两维上可靠地保持长程连续性（§7, \"none of the evaluated m",
+   "ans_f": "B",
+   "ans_r": "C"
+  },
+  {
+   "card": "A6-2608.15844.md",
+   "src": "② 阈值研究中低阈值产生更多、更早的修订",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "A7-2605.17044.md",
+   "src": "- [§6, L562] PersonaArena 通过用户生成内容构建 persona bank + 多轮交互，借多智",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "A8-2512.07092.md",
+   "src": "- [§2.3, L62] 人格表征出现在上层 transformer blocks（Layers 18–24），与推理",
+   "ans_f": "C",
+   "ans_r": "B"
+  },
+  {
+   "card": "A9-2604.01980.md",
+   "src": "轻量干预可减不可消",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "AssistantAxis-2601.10387.md",
+   "src": "| 默认助手人格对应激活空间的线性方向 | PC1 相关 >0.92",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "B10-2603.19312.md",
+   "src": "1. \"LeWM 在 data efficiency / planning time / training time /",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "B11-2504.13643.md",
+   "src": "1. UDP 含 Intrinsic User World Model，据演化用户特质动态调整策略（§6）",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "B12-2502.17189.md",
+   "src": "1. IGDA 显著优于所有基线（含 SOTA 数值方法 GIT）（§5）",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "B3-2406.03689.md",
+   "src": "| 真世界模型 | 1.00 | — | 1.00 | 1.00 | 1.00 |",
+   "ans_f": "B",
+   "ans_r": "C"
+  },
+  {
+   "card": "B6-2106.09608.md",
+   "src": "| ✅ “**预测图差异而非整图**”使问题可解：每状态只需 ~3.42 triples",
+   "ans_f": "A",
+   "ans_r": "C"
+  },
+  {
+   "card": "BFI-Adapt-2608.06485.md",
+   "src": "| 4 | \"turns PC-Agent personality evolution from an **observ",
+   "ans_f": "B",
+   "ans_r": "A"
+  },
+  {
+   "card": "C2-2606.18263.md",
+   "src": "| ✅ \"alignment bridges / collapse triggers\"：人设属性要挑稳定组合、避开触发组",
+   "ans_f": "B",
+   "ans_r": "B"
+  },
+  {
+   "card": "C3-2510.11734.md",
+   "src": "| 1 | persona 越详细真实，人格模拟越稳、越贴近人类分布（\"More Detailed and Realis",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "C4-2605.25693.md",
+   "src": "| 1 | persona-agnostic 记忆框架缺乏人格解释，存在结构性 insight 瓶颈 | ✅ Tab. ",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "C5-2605.19351.md",
+   "src": "| ✅ \"bounded violation rule\"设计模式（Fig. C8 line 1092：违规只破被裁定针对",
+   "ans_f": "B",
+   "ans_r": "B"
+  },
+  {
+   "card": "Chameleon-2604.24698.md",
+   "src": "| 除 MiniMax 外**所有模型的 H 都高于人类**（更抱团） | H 0.65–0.91 vs 人类 0.57",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "CMA-2601.09913.md",
+   "src": "| 5 | \"positions persistent memory as an **inevitable archit",
+   "ans_f": "C",
+   "ans_r": "B"
+  },
+  {
+   "card": "CoALA-2309.02427.md",
+   "src": "| \"三维框架可表达大量现有 agent\" | 五个案例逐项填入 Table 2 | ✅（**描述性**，非实证）|",
+   "ans_f": "B",
+   "ans_r": "B"
+  },
+  {
+   "card": "cosyvoice2-2412.10117.md",
+   "src": "1. 指令可控性必须**显式给**，不会从正文自然涌现 —— **有 §4.5 的消融数字支持**",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "cosyvoice3-2505.17589.md",
+   "src": "1. **TTS 系统的情绪主要从「文本情感」推断**，不是从参考音频——原句：*\"TTS systems primar",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "dice-roll-method-v2-2609.04047.md",
+   "src": "| 1 | **固定档位撤销**，改为「跑 pilot → 估两个方差 → 解 n」 | ✅ §7.1 三条 + §5.",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "duochidu-2023-sjcj.md",
+   "src": "多尺度编码 + 互信息分离在客观与主观上都有提升，\"但是**合成后的语音与真实目标语音仍存在一定的差距**\"",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "E1-CharacterEval.md",
+   "src": "1. 「中文 LLM 在中文角色扮演上比 GPT-4 更有前景」（§7, line 865-867：*\"Chinese ",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "E2-RoleEval.md",
+   "src": "1. 「GPT-4 在 Global 领先、中文 LLM 在 Chinese 领先，显示知识分布差异」（§5, line",
+   "ans_f": "A",
+   "ans_r": "C"
+  },
+  {
+   "card": "E3-CharacterGLM.md",
+   "src": "1. 「CharacterGLM-66B 与 GPT-4 持平、部分场景更优」（§5 line 889-890",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "E4-AlignBench.md",
+   "src": "1. 「规则校准多维逐点 LLM-as-Judge 与人类判官一致度高」（§4.1 line 590-599",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "emosphere2-2411.02625.md",
+   "src": "VAD 坐标变换能让模型表达\"基础情绪的派生状态\"",
+   "ans_f": "C",
+   "ans_r": "B"
+  },
+  {
+   "card": "f5tts-2410.06885.md",
+   "src": "纯 NAR + CFM + DiT，无时长模型/text encoder/音素对齐即可达到 SOTA 级零样本",
+   "ans_f": "B",
+   "ans_r": "B"
+  },
+  {
+   "card": "FraileNavarro-2610.01490.md",
+   "src": "\"），否则测的是\"她不说\"而不是\"她对\"",
+   "ans_f": "B",
+   "ans_r": "B"
+  },
+  {
+   "card": "FRONT-2408.04568.md",
+   "src": "注意 §8 自述局限：正确性指标提升有限（\"modest advancements in correctness\"——F",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "Khraisha-2310.17526.md",
+   "src": "1. 「准确率被偶然一致与数据不平衡扭曲",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "LLMModulo-2402.01817.md",
+   "src": "| **\"声从硬 critic、完整从 LLM\"的分工公式**（§3）→ 可作为我们\"控制器/LLM 分界\"的**判据模",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "LUMEN-2606.28362.md",
+   "src": "2. 「多智能体架构有阶段依赖反转：对筛选有害、对抽取必需」⇒ **有数字支持**（Table 4/5",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "maskgct-2409.00750.md",
+   "src": "- 时长只在总帧数层面可控，**无细粒度韵律控制**",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "MWM-2607.27201.md",
+   "src": "| 显式心智建模对预测人的决策必要 | S1→S6 平均 +24.6",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "naturalspeech3-2403.03100.md",
+   "src": "分解 + 分别生成能同时改善质量/相似度/韵律/可懂度",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "Oblivion-2604.00131.md",
+   "src": "| 长程记忆需要\"超越静态检索\"的**控制** | GoodAILTM 各跨度全胜",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "PCM-LLM-2608.20975.md",
+   "src": "他们证明了「中枢用非语言模型、LLM 当嘴」**能跑通并且有可测优势**——这给我们的架构选择提供了**外部可行性证据*",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "query-lang-sentiment-2607.13304.md",
+   "src": "| 1 | 主效应分解**可以**作为点估计复现 | ✅ §4.1「identical loaded floating-",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "QuoteTuning-2404.03862.md",
+   "src": "1. 「QUOTE-TUNING 显著提高引用，跨任务/域/模型族」⇒ **有数字支持**（Table 2/3/4）",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "s2s-10.1186_s13636-025-00400-x.md",
+   "src": "S2S 可行，能保留音素信息并降低唱的音高/时长/音色变化",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "TheaterOfMind-2604.08206.md",
+   "src": "| \"中央广播枢纽的实现 remains largely unexplored\" | 自述（§1）| ✅ **这句是真的",
+   "ans_f": "A",
+   "ans_r": "B"
+  },
+  {
+   "card": "TherapistDyn-2602.12450.md",
+   "src": "| ⭐⭐⭐ **\"关系质量构念必须段/会话级聚合，微行为才轮级\"**：直接指导我们——凛的逐句微行为（否认/毒舌/亲昵）",
+   "ans_f": "C",
+   "ans_r": "B"
+  },
+  {
+   "card": "wang2023-2303.01508.md",
+   "src": "1. **推理只能离散分桶**（3 档），无法连续控制（§2.3）",
+   "ans_f": "B",
+   "ans_r": "B"
+  }
+ ]
+}

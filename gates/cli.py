@@ -10,8 +10,6 @@
     preflight  开论文/开实验前的撞车检查                ← gates/evidence/preflight.py
     msg        外界消息闸门（URL 分级 / 无源转述 / 未收录先问）← gates/message_gate.py
     model      换模型前的闸门（许可/通道/权重/算力/音色/复用）← gates/model_gate.py
-    train      训练前闸门（量具/数据集适用性）          ← tools/train_gate.py
-    mainline   离主线闸门（分支预算/计数）              ← tools/mainline_gate.py
     usage      用法闸门（动手前先认社区基线；五问未答不许开实验）← gates/usage_gate.py
     overfit    过拟合闸门（调参/评估重叠、未预注册、样本数与措辞不符 ⇒ 拦）← gates/overfit_gate.py
     policy     打印四级用途路由（含 D 级合法用法）
@@ -73,8 +71,6 @@ SUB = {
     "preflight": ROOT / "gates" / "evidence" / "preflight.py",
     "msg": ROOT / "gates" / "message_gate.py",
     "model": ROOT / "gates" / "model_gate.py",
-    "train": ROOT / "tools" / "train_gate.py",
-    "mainline": ROOT / "tools" / "mainline_gate.py",
     "usage": ROOT / "gates" / "usage_gate.py",
     "overfit": ROOT / "gates" / "overfit_gate.py",
     "spec": ROOT / "gates" / "engineering_gate.py",
@@ -102,10 +98,10 @@ def main() -> int:
         research_checks = [
             ("分级路由（A/B/C/D 自检）", [sys.executable, str(SUB["evidence"]), "--selftest"], True),
             ("证据闸自检（D 级必须被拒）", [sys.executable, str(SUB["evidence"]), "--claims",
-                                            str(ROOT / "_tmp" / "claims_d.json")], False),
+                                            str(ROOT / "gates" / "evidence" / "_fixtures" / "claims_d.json")], False),
             ("模型闸门自检（文档闸/两级放行/判死）", [sys.executable, str(SUB["model"]), "selftest"], True),
             ("消息闸门自检（未收录应被拦）", [sys.executable, str(SUB["msg"]), "audit",
-                                              str(ROOT / "_tmp" / "msg_gate_probe.md")], False),
+                                              str(ROOT / "gates" / "evidence" / "_fixtures" / "msg_gate_probe.md")], False),
             # 探针群体：L2 七探针 / 断言多路 / 三态聚合 / 覆盖率
             ("精读卡片探针群（P1–P7）", [sys.executable, str(ROOT / "gates" / "evidence" / "card_audit.py"),
                                           "--selftest"], True),

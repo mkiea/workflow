@@ -1,0 +1,26 @@
+{
+ "num": {
+  "n": 83,
+  "stale_label": 1,
+  "true_miss": 1,
+  "correct_reject": 81,
+  "bad": [
+   {
+    "type": "num",
+    "card": "AUD-2606.21848.md",
+    "changed": [
+     "67%"
+    ],
+    "in_card": false,
+    "alert": "一致"
+   }
+  ]
+ },
+ "obj": {
+  "n": 103,
+  "stale_label": 3,
+  "true_miss": 0,
+  "correct_reject": 100,
+  "bad": []
+ }
+}

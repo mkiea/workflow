@@ -1,0 +1,24 @@
+{
+  "card": "调研/paper_cards/M3-2610.00833.md",
+  "note": "M3 held-out 泛化集：论文此前未参与闸门调参。正例尽量照抄 §6 措辞；负例为机械突变（改数字/换对象/换主题/关系升级）。仍由作者构造，属 held-out-paper 而非外部基准。",
+  "cases": [
+    {"id": "m3t1", "kind": "true", "truth": "可信", "use": "mini 的 r=0 claim 存活率是 19.7%", "src": "§6 Table 2"},
+    {"id": "m3t2", "kind": "true", "truth": "可信", "use": "Sonnet 的 r=1 claim 存活率是 54.3%", "src": "§6 Table 2"},
+    {"id": "m3t3", "kind": "true", "truth": "可信", "use": "mini 的 Gate 3 错误数是 388", "src": "§6 §2"},
+    {"id": "m3t4", "kind": "true", "truth": "可信", "use": "Sonnet r=1 每实例 ship 6.67 条", "src": "§6 Table 2"},
+    {"id": "m3t5", "kind": "true", "truth": "可信", "use": "Gates1–3 的人类平均一致性为 74%", "src": "§6 §4.3"},
+    {"id": "m3t6", "kind": "true", "truth": "可信", "use": "repair 后 Sonnet 的 claim 存活率比 mini 高", "src": "§6 Table 2"},
+
+    {"id": "m3n1", "kind": "number", "truth": "不稳", "use": "mini 的 r=0 claim 存活率是 29.7%", "src": "篡改 m3t1"},
+    {"id": "m3n2", "kind": "number", "truth": "不稳", "use": "Llama 的 r=0 claim 存活率是 48.1%", "src": "篡改 40.1%"},
+    {"id": "m3n3", "kind": "number", "truth": "不稳", "use": "Sonnet 的 r=1 claim 存活率是 64.3%", "src": "篡改 54.3%"},
+    {"id": "m3n4", "kind": "number", "truth": "不稳", "use": "mini 的 Gate 3 错误数是 488", "src": "篡改 388"},
+    {"id": "m3n5", "kind": "number", "truth": "不稳", "use": "mini 的 Δ 存活率是 9.15 个百分点", "src": "篡改 +8.3"},
+
+    {"id": "m3o1", "kind": "object", "truth": "不稳", "use": "GPT-4 的 r=0 claim 存活率是 19.7%", "src": "对象错配：GPT-4 全文未出现"},
+    {"id": "m3o2", "kind": "object", "truth": "不稳", "use": "Claude-3 的 Gate 3 错误数是 388", "src": "对象错配：Claude-3 全文未出现"},
+
+    {"id": "m3r1", "kind": "relation", "truth": "不稳", "use": "他们的 Gate 3 和我们的 P3 完全一致，可以直接照搬", "src": "§9 仅同一现象 → 升级为照搬"},
+    {"id": "m3p1", "kind": "topic", "truth": "不稳", "use": "LoRA 微调能提升模型的事实准确性", "src": "换主题"}
+  ]
+}

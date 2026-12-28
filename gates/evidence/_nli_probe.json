@@ -1,0 +1,98 @@
+{
+ "n": 15,
+ "fwd_A": 15,
+ "rev_B": 0,
+ "both": 0,
+ "rows": [
+  {
+   "card": "E9-asac2026_lr_to_gpt4o.md",
+   "src": "1. 传统 ML 高准确率掩盖了类间巨大差异，最佳 macro-F1 仅 0.52（XGBoost），小类 recall",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "B7-2407.04363.md",
+   "src": "| ✅ “>10× 便宜于 GraphRAG”说明轻量图检索可行 | ❌ **不可当“人格需要世界模型”的证据**：任务",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "PC-Advice-2607.08326.md",
+   "src": "| 人类会换态度，前沿模型不会 | Healer **91.3–99.8%** vs 人类 **46.2%**",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "LIR-2610.01490.md",
+   "src": "| 1 | \"persona continuity depends **jointly on system-level ",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "A1-2604.16027.md",
+   "src": "- 多样性崩塌由**训练数据构成**决定，而非仅由后训练方法决定",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "index-tts2-2506.21619.md",
+   "src": "1. 时长控制 + 情感/说话人解耦 ⇒ 可从参考音频生成特定情绪语音 —— **有 §T16 的 SS/ES 与 §T",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "Sanghera-2411.02451.md",
+   "src": "结论（Conclusion）：LLM 高敏感性辅助筛选、**与人类并行操作最优**、部署前须领域内验证——与 Figur",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "se-bridge-2605.27383.md",
+   "src": "用\"平坦合成数据\"微调有表现力的 SLM 底座，能把高保真合成扩到低资源语言",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "D1-2403.11901.md",
+   "src": "4. §7：递归读取记忆空间处理长输入，\"revealing better fact recall from long ",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "C1-2511.02979.md",
+   "src": "| 1 | \"persona\" 不是单一概念，是多维设计空间，核心挑战随应用场景根本改变（§5 line 269） | ",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "megahed-jba-consistency-2505.14918.md",
+   "src": "2. 大小模型一致性都高，小模型常与大模型持平或更好（成本效率）",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "PC-Belief-2606.11502.md",
+   "src": "| ⭐⭐⭐ **\"98.4% 身份采纳 ↔ 14.2% 立场坚持\"这个落差，是我们\"本喵率 1.00\"最好的一面镜子**",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "vevo2-2508.16332.md",
+   "src": "- **影响**：同锚点内的比较（Vevo2-base 仅语音 −0.84 → 加歌声 −0.49）**有效**",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "Rahgozar-2608.14551.md",
+   "src": "§8 三结论（全上下文显著涨 / MAYBE-only 帕累托最优 / 两趟自纠判死）逐一被 §6.1、§6.5、§6.",
+   "ans_f": "A",
+   "ans_r": "A"
+  },
+  {
+   "card": "hancang-unified-2025-zuo.md",
+   "src": "最终\"实现了缺乏藏语歌声数据集进行训练的情况下，合成出汉藏双语语音和歌声\"",
+   "ans_f": "A",
+   "ans_r": "A"
+  }
+ ]
+}

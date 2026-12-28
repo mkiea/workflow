@@ -488,7 +488,7 @@ def gates_for(cfg: dict, line: str) -> list[dict]:
           [] if overfit.is_file() else ["缺台账：overfit init --slug %s 并填完" % slug],
           inputs=[overfit]),
         g("model", "S1", "换模型 / 训练闸", False, None,
-          hint="python gates/cli.py model check --model <名>；train 同"),
+          hint="python gates/cli.py model check --model <名>"),
         # ---- S2 回溯 / 审计
         g("ready", "S2", "精读准入（卡片逐张）", True,
           [CHECK, "ready"] + [str(c) for c in cards],

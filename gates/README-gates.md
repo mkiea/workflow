@@ -381,7 +381,7 @@ python gates/cli.py council explore --candidates cands.json --scores scores.json
 结论错很多时候不是算错，是**前提不一致**：两个实验默认了不同的「人格长在哪」，或 S0 换了判据口径却没同步。数据都真，结论却不可比。这一层把前提变成可机核的台账：
 
 ```bash
-python gates/cli.py premise --file research/premises/主线-人格控制器.json
+python gates/cli.py premise --file research/premises/main.json
 python gates/cli.py premise --template --out research/premises/_TEMPLATE.json
 ```
 
@@ -1042,11 +1042,11 @@ margin < 0.10（随时可能翻）的样本：**2/15 = 13.3%**
 | 总闸·宽断言（2026-12-07） | 2/2 🔴 exit 2：2611「**所有**模型对掉幅 <15%」、2607「**单一**稳定性分数可概括」 | 同上 | 拦对了；探针只给否决权 |
 | 答案闸（2026-12-07） | 1 条 evidence + 1 条 lead 通过，回执 `b461a9434f405e89` | `cli.py answer --file _tmp/ans_2611.json` | 有效；lead 渲染为 🟡 未核 |
 | RAG 片段闸（2026-12-09） | 自检 **10/10**；真实 5 问 / 6 claim：**3 条证据 + 1 条 🟡 待核**（Q3a 相似度 0.34）+ 1 条拒（模型把引文翻成中文）；PDF 重复修复后 Q1 通过 | `cli.py rag --selftest`、`rag --chunks _tmp/rag_real_chunks.jsonl --file _tmp/rag_support_demo.json` | 有效；结论数字也绑定 quote；支持度 <0.35 降为 🟡，`--strict-support` exit 2 |
-| 论文闸门（2026-12-13） | 自检 **8/8**；真实文档 `附属论文/README.md` 结构模式正常出提醒（exit 3），未误报硬伤 | `paper --selftest`、`paper --file 附属论文/README.md --structure-only` | 有效；正文角标需 Markdown 文本形式，docx 上标会退化为提醒 |
+| 论文闸门（2026-12-13） | 自检 **8/8**；真实文档 `manuscript.md` 结构模式正常出提醒（exit 3），未误报硬伤 | `paper --selftest`、`paper --file manuscript.md --structure-only` | 有效；正文角标需 Markdown 文本形式，docx 上标会退化为提醒 |
 | 语义蕴含审计（2026-12-09） | 自检 **10/10**；4 claim：Q2/Q3a NOT_ENTAILED，Q3b/Q5 ENTAILED；7 条真实结论 **6/1/0**，硬误杀 0/7；50 条精读 claim **38/7/5**，引文口径硬误杀 **0/50**；按论文真值 **3/50=6%（95% CI 2–16%）** 是引文不足；警告误报 **6/50=12%** | `entail --file _tmp/real50.json --fast`、`answer --file _tmp/real_use_draft.json --entail` | 有效但 warning 噪声大；6/7 PARTIAL 是直译/截断/重复数字；不能当硬闸 |
 | 数值台账渲染（2026-12-07） | 19 张有台账的卡：§13.1 不一致 **0**（19 张均未展示 §13.1） | `cli.py values --all --check` | 有效；`--write` 已用临时卡验证过改写/复检闭环 |
-| 前提闸（2026-12-07） | 主线台账 6 条前提：⛔ 0 / 🟡 5（P1–P5 均为 assumed 且承重） | `cli.py premise --file research/premises/主线-人格控制器.json` | 有效；P6 已标 refuted 且不再承重 |
-| 前提/范围闸·实录（2026-12-07） | 跨歌手台账：⛔ 0 / 🟡 1，命中「语速不重要」范围超出「同歌手/相位声码器/8% 压缩」 | `cli.py premise --file research/premises/声线-跨歌手.json` | 有效；V1/V2 已标 refuted 并停止承重 |
+| 前提闸（2026-12-07） | 示例台账 6 条前提：⛔ 0 / 🟡 5（P1–P5 均为 assumed 且承重） | `cli.py premise --file research/premises/main.json` | 有效；P6 已标 refuted 且不再承重 |
+| 前提/范围闸·实录（2026-12-07） | 示例台账：⛔ 0 / 🟡 1，命中「语速不重要」范围超出「同歌手/相位声码器/8% 压缩」 | `cli.py premise --file research/premises/voice-cross.json` | 有效；V1/V2 已标 refuted 并停止承重 |
 
 ---
 
@@ -1136,7 +1136,7 @@ $PY2 gates/cli.py oppose --claim "……" --seed 7
 # 3) 其他入口
 $PY2 gates/cli.py evidence --claims research/claims_1115.json
 $PY2 gates/cli.py arith research/evidence/<卡名>-values.json
-$PY2 gates/cli.py premise --file research/premises/主线-人格控制器.json
+$PY2 gates/cli.py premise --file research/premises/main.json
 $PY2 gates/cli.py preflight --slug <实验名>
 $PY2 gates/cli.py msg audit doc.md
 $PY2 gates/cli.py model check --model <name>

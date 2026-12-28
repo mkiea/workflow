@@ -1,0 +1,12 @@
+{
+ "n": 48,
+ "thresh": 0.1,
+ "rev_plain": 43,
+ "rev_cut70": 43,
+ "rev_drop": 43,
+ "rev_both": 44,
+ "syn_plain": 43,
+ "syn_cut70": 43,
+ "ov_plain": 0.831,
+ "ov_both": 0.673
+}

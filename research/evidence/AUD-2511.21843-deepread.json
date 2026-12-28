@@ -1,0 +1,120 @@
+{
+  "card": "research\\paper_cards\\AUD-2511.21843.md",
+  "fulltext": "research\\fulltext\\2511.21843.txt",
+  "fulltext_sha256": "db69fd8b2dfd82f55fd273a972b634ae1e47a4aaa7fe03d7bd7c16cc534b025b",
+  "model": "deep-read-2026-12-06",
+  "read_at": "2026-12-06",
+  "sections": [
+    {
+      "id": "§1",
+      "title": "§1",
+      "quote": "In this work, we introduce Fault Localization Across Writing in Science (FLAWS), an automated benchmark consisting of 713 paper-error pairs designed to evaluate how effectively LLMs detect errors that undermine key claims in research papers."
+    },
+    {
+      "id": "§3",
+      "title": "§3",
+      "quote": "To satisfy these criteria, we selected papers accepted to the 2025 International Conference on Machine Learning (ICML), and which were first posted on arXiv after January 2025."
+    },
+    {
+      "id": "§3.2",
+      "title": "§3.2",
+      "quote": "In practice, some models, particularly those with stricter safety guardrails, occasionally refuse to generate erroneous scientific content, citing policy restrictions."
+    },
+    {
+      "id": "§4.1",
+      "title": "§4.1",
+      "quote": "Each model may return at most 10 excerpts, ranked by importance, with the most significant first."
+    },
+    {
+      "id": "§5.1",
+      "title": "§5.1",
+      "quote": "We find that 53/59 (90%) of the Gemini 2.5 Pro-inserted errors and 57/59 (97%) of the GPT 5-inserted errors are judged to be valid scientific errors."
+    },
+    {
+      "id": "§5.2",
+      "title": "§5.2",
+      "quote": "Over the whole benchmark, GPT 5 has the best performance, achieving an identification accuracy of 39.1% at k=10k=10."
+    },
+    {
+      "id": "§6",
+      "title": "§6",
+      "quote": "Current frontier LLMs have an accuracy of no more than 39.1% in identifying the errors presented in FLAWS when allowed to output 10 error text candidates."
+    }
+  ],
+  "claims": [
+    {
+      "claim": "FLAWS 有 713 个 paper-error 对",
+      "quote": "In this work, we introduce Fault Localization Across Writing in Science (FLAWS), an automated benchmark consisting of 713 paper-error pairs designed to evaluate how effectively LLMs detect errors that undermine key claims in research papers.",
+      "numbers": [
+        "713"
+      ]
+    },
+    {
+      "claim": "GPT 5 在 k=10 时识别准确率 39.1%",
+      "quote": "Over the whole benchmark, GPT 5 has the best performance, achieving an identification accuracy of 39.1% at k=10k=10.",
+      "numbers": [
+        "39.1%"
+      ]
+    },
+    {
+      "claim": "Gemini 注入错误 53/59（90%）有效，GPT 5 57/59（97%）有效",
+      "quote": "We find that 53/59 (90%) of the Gemini 2.5 Pro-inserted errors and 57/59 (97%) of the GPT 5-inserted errors are judged to be valid scientific errors.",
+      "numbers": [
+        "53/59",
+        "90%",
+        "57/59",
+        "97%"
+      ]
+    },
+    {
+      "claim": "internal identification 后 Gemini 剩 39%、GPT 5 剩 7%",
+      "quote": "After this internal identification step, only 39% of the Gemini 2.5 Pro-generated errors remain while only 7% of the GPT 5-generated errors remain.",
+      "numbers": [
+        "39%",
+        "7%"
+      ]
+    },
+    {
+      "claim": "285 次人工识别中 32（11%）分歧、253 一致",
+      "quote": "Across 28×5+29×5=28528\\times 5+29\\times 5=285 error identifications, we find that there were 32 (11%) disagreements, leaving 253 cases where the annotators agreed (refer to Appendix D for a more detailed breakdown of agreement).",
+      "numbers": [
+        "32",
+        "11%",
+        "253"
+      ]
+    },
+    {
+      "claim": "只有约 5% 的 GPT 5 生成错误活到基准",
+      "quote": "However, this process remains resource-intensive and requires extensive filtering: only about 5% of GPT 5-generated errors survive the multi-step filtering process (see Section 3.2.2 for details).",
+      "numbers": [
+        "5%"
+      ]
+    }
+  ],
+  "theory": {
+    "claim": "用 LLM 自动注入「使核心断言失效」的错误，可以在不预设错误类型的前提下批量构造可定位的错误基准；前沿模型允许 10 个候选时也只能定位不到四成。",
+    "assumptions": [
+      "注入的错误能从论文文本本身判定为错误",
+      "把错误锚定到核心断言而非固定类型，能覆盖更广的错误形态"
+    ],
+    "falsifiers": [
+      {
+        "quote": "In our manual annotations (Section 5.1), we found that 1 out of 58 errors (1.7%) was invalid, as it could not be directly identified from the contents of the paper alone, a criterion explicitly imposed during error generation.",
+        "why": "若大量注入错误无法仅凭论文判定，基准的有效性前提不成立"
+      },
+      {
+        "quote": "However, this process remains resource-intensive and requires extensive filtering: only about 5% of GPT 5-generated errors survive the multi-step filtering process (see Section 3.2.2 for details).",
+        "why": "若存活率过低，自动构建的规模与成本优势不成立"
+      }
+    ]
+  },
+  "checks": {
+    "method": "从 ICML 2025 论文抽可证伪断言，按断言注入错误，再经无效过滤、简单过滤、internal identification 和编译筛选，最后用词级编辑相似度加 LLM judge 评识别。",
+    "limitations": "只覆盖 ICML/ML；静态基准会过时；过滤只跑一次；GPT 5 生成错误只有约 5% 存活，构建成本高；1.7% 错误仍无效。",
+    "threats": "注入与识别同源可能抬高分数；Levenshtein 阈值 0.5 与替换阈值 0.9 是人工校准；两个注入模型难度不同，子集不能直接混比。"
+  },
+  "open_questions": [
+    "非 ML 领域能否保持同样的错误有效性？",
+    "更大的 k 是否还能带来线性增益？"
+  ]
+}
