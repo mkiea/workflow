@@ -361,6 +361,8 @@
 
 理由 ≥10 字才算数：声明后该闸降为非必过，`status` 显「➖ 不适用」而不是 ✅；理由过短仍按必过处理并提示。脚本只把关「写没写清为什么」，判断本身交给人。
 
+`waivers` 只对 `usage` / `overfit` 生效；`spec` / `contract` / `testplan` / `release` / `selftest` 等硬闸写 waiver 会被忽略并提示，仍按必过处理（C0 类约束不可绕过）。
+
 #### 短路径 `profile = engineering-lite`
 
 小改动（修配置、改文案、动一个函数）不必套全套 7 闸：默认两段、两道必过闸。
@@ -535,7 +537,7 @@ python workbench/<line>/workbench.py next
 |---|---|
 | `profile` | `research`（默认）/ `engineering` / `engineering-lite` / `hybrid` |
 | `phase_profile` | hybrid 时逐段指定，如 `{"S1": "engineering"}` |
-| `waivers` | 不适用声明：`{"usage": "理由（≥10 字）"}`；声明后该闸降为非必过、显「➖ 不适用」 |
+| `waivers` | 不适用声明：只对 `usage` / `overfit` 生效，`{"usage": "理由（≥10 字）"}`；声明后该闸降为非必过、显「➖ 不适用」；其它闸写 waiver 被忽略并提示 |
 | `line` | 线名 |
 | `stages` | 阶段表；模板省略，按 profile 取默认（研究线 检索/研究/回溯审计/成稿；工程线 需求/实现/验证/交付；lite 实现/交付）；显式写则以配置为准 |
 | `final_stage` | 末段，默认 `S3` |
@@ -565,7 +567,7 @@ python gates/cli.py release check --slug <线>
 python gates/cli.py release check --slug <线> --lite   # 简版（engineering-lite 用）
 ```
 
-- `spec`：问题 / 需求 / 约束 / 验收判据 / 非目标
+- `spec`：问题 / 需求 / 约束 / 验收判据 / 非目标；约束每条以 `[C0]`/`[C1]`/`[C2]` 开头，至少一条 `C0`（确无硬约束写 `[C0] 无`）
 - `contract`：接口 / 调用方 / 兼容迁移
 - `testplan`：验收判据 → 一条命令（check 真跑并回填 `exit` / `out` / `ran_at`）
 - `release`：影响面 / 验证证据（真跑）/ 回滚 / 发布后检查 / 复盘；`--lite` 简版不要求发布后检查与复盘

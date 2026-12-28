@@ -9,7 +9,7 @@
 手填的退出码不算数（audit 查 ran_at）。单条命令超时按 --timeout（默认 600s）
 中止，记 exit 124。
 
-  spec      需求与约束：问题 / 需求 / 约束 / 验收判据 / 非目标
+  spec      需求与约束：问题 / 需求 / 约束（每条标 C0/C1/C2，至少一条 C0）/ 验收判据 / 非目标
   contract  接口契约：接口清单（名称/形状/调用方）/ 兼容与迁移策略
   testplan  验证矩阵：每条验收判据 → 一条命令（check 真跑并回填结果）
   release   发布闸：影响面 / 验证证据（check 真跑）/ 回滚 / 发布后检查 / 复盘；
@@ -30,6 +30,7 @@
 import argparse
 import datetime as dt
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -44,6 +45,9 @@ MIN_TEXT = 10      # 问题 / 复盘 / 兼容策略的最少字数（归一化�
 MIN_OUT = 5        # 验证输出摘要的最少字数
 MIN_STEP = 4       # 回滚步骤 / 需求条目的最少字数
 DEFAULT_TIMEOUT = 600   # 单条验证命令超时秒数（超时记 exit 124）
+
+# 约束条目等级标注：每条以 [C0]/[C1]/[C2] 开头（容忍 C0: / 【C0】 / (C0) 等写法）
+C_LEVEL_RE = re.compile(r"^[\[【(（]?C([012])(?![0-9])")
 
 KINDS = {
     "spec": {"label": "需求与约束闸", "prefix": "spec"},
@@ -72,7 +76,8 @@ def template(slug: str, kind: str = "release") -> dict:
             "_help": {
                 "problem": "要解决的问题（≥10 字）。",
                 "requirements": "需求条目（每条 ≥4 字）。",
-                "constraints": "约束：不可变条件 / 上限 / 依赖限制。",
+                "constraints": "约束条目：每条以 [C0]/[C1]/[C2] 开头（C0 硬约束不可绕过；"
+                               "C1 受控约束；C2 软约束）。至少一条 C0；确无硬约束写「[C0] 无」。",
                 "acceptance": "验收判据：可观察、可执行（不写「体验好」）。",
                 "non_goals": "非目标：这次明确不做什么（防范围蔓延）。",
             },
@@ -168,8 +173,27 @@ def _audit_spec(d: dict) -> tuple[list[str], list[str]]:
         hard.append("requirements 空：没列需求")
     elif any(len(x) < MIN_STEP for x in reqs):
         hard.append(f"requirements 有条目过短（<{MIN_STEP} 字）")
-    if not _clean_list(d.get("constraints")):
-        hard.append("constraints 空：没写约束（不可变条件/上限/依赖限制）")
+    cons = _clean_list(d.get("constraints"))
+    if not cons:
+        hard.append("constraints 空：没写约束（每条以 [C0]/[C1]/[C2] 开头，至少一条 C0）")
+    else:
+        levels, bad_tag, empty_text = [], [], []
+        for x in cons:
+            m = C_LEVEL_RE.match(x.upper())
+            if not m:
+                bad_tag.append(x)
+                continue
+            levels.append(m.group(1))
+            if not x[m.end():].strip(":：-—[]【】()（） "):
+                empty_text.append(x)
+        if bad_tag:
+            hard.append("constraints 有条目没标等级（每条以 [C0]/[C1]/[C2] 开头）：%s"
+                        % "；".join(y[:20] for y in bad_tag[:3]))
+        if empty_text:
+            hard.append("constraints 有条目只写了等级没写内容：%s"
+                        % "；".join(y[:20] for y in empty_text[:3]))
+        if "0" not in levels:
+            hard.append("constraints 缺 C0 硬约束：至少写一条 [C0]；确无硬约束写「[C0] 无」")
     if not _clean_list(d.get("acceptance")):
         hard.append("acceptance 空：没写验收判据（可观察、可执行）")
     if not _clean_list(d.get("non_goals")):
@@ -460,7 +484,8 @@ def _selftest() -> int:
             d.update({
                 "problem": "工程线缺少阶段门槛，工作流只覆盖研究线",
                 "requirements": ["S0 有需求与约束清单", "S1 有接口契约清单"],
-                "constraints": ["不新增研究专属闸", "台账只写 JSON"],
+                "constraints": ["[C0] 不得伪造验证输出",
+                                "[C1] 沿用 Python 标准库，改动需说明理由与验证"],
                 "acceptance": ["flow status 显示工程线各段必过闸", "release check exit 0"],
                 "non_goals": ["不自动判断方案好坏"],
             })
@@ -509,6 +534,14 @@ def _selftest() -> int:
     case("没有需求条目 → 拒", bad, "spec", False)
     bad = good_of("spec"); bad["constraints"] = []
     case("没写约束 → 拒", bad, "spec", False)
+    bad = good_of("spec"); bad["constraints"] = ["不新增研究专属闸"]
+    case("约束没标等级 → 拒", bad, "spec", False)
+    bad = good_of("spec"); bad["constraints"] = ["[C1] 沿用 Python 标准库", "[C2] 台账暂存 JSON"]
+    case("没有 C0 硬约束 → 拒", bad, "spec", False)
+    bad = good_of("spec"); bad["constraints"] = ["[C0] "]
+    case("只写等级没写内容 → 拒", bad, "spec", False)
+    d_none = good_of("spec"); d_none["constraints"] = ["[C0] 无", "[C2] 台账暂存 JSON"]
+    case("显式 [C0] 无 → 放行", d_none, "spec", True)
     bad = good_of("spec"); bad["acceptance"] = []
     case("没写验收判据 → 拒", bad, "spec", False)
     bad = good_of("spec"); bad["non_goals"] = []

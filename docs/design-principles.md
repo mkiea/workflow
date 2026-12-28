@@ -154,7 +154,7 @@
 | 适配原则、特化记录 | 工作线 `workbench_config.json` 的 `specialization`（来源、变更与原因）；工作台模板 README 的「模板适配与特化」 |
 | 项目级特化 | 已有的 `profile` / `stages` / `waivers` / `phase_profile` / `final_*` 配置项（`workflow.md` §4.7） |
 | 文档规模自适应 | 本文的评估维度与拆分要求；不设行数硬阈值 |
-| 约束分级与工作模式 | 写进任务/方案的约束标注（C0/C1/C2）与阶段对应的开放程度；闸门只审 C0 与已确认的 C1 |
+| 约束分级与工作模式 | 写进任务/方案的约束标注（C0/C1/C2）与阶段对应的开放程度；闸门只审 C0 与已确认的 C1。工程线 `spec` 的 `constraints` 每条标等级且至少一条 `C0`；`waivers` 只对条件闸 `usage` / `overfit` 生效，硬闸不可声明不适用 |
 
 ---
 

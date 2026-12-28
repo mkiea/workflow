@@ -30,7 +30,8 @@ profile（workbench_config.json 的 profile 字段）：
     check 会真跑台账里的命令）/ release（发布与复盘）；研究专属闸
     （preflight / ready / answer / paper）不搬过来——工程线不做文献撞车检查；
     末段默认不要求稿件与 claims；
-    usage / overfit 可在配置的 waivers 里声明本线不适用（理由 ≥10 字），
+    usage / overfit 可在配置的 waivers 里声明本线不适用（理由 ≥10 字）；
+    其它闸写 waiver 会被忽略并提示（硬闸不可绕过），
     声明后降为非必过，状态显「➖ 不适用」；
   * engineering-lite：小改动短路径——默认两段（S0 实现 / S1 交付），
     必过只有 testplan（真跑）+ release 简版（--lite：变更说明/影响面/回滚）；
@@ -518,9 +519,16 @@ def gates_for(cfg: dict, line: str) -> list[dict]:
     return _apply_waivers(_by_profile(cfg, research, slug, eng_ledgers), cfg)
 
 
+# 只有条件闸可声明「不适用」；硬闸（spec / contract / testplan / release / selftest
+# 等）与其它闸写 waiver 一律忽略并提示，C0 类约束不可绕过。
+WAIVABLE_GATES = {"usage", "overfit"}
+
+
 def _apply_waivers(gates: list[dict], cfg: dict) -> list[dict]:
     """不适用声明（workbench_config.json 的 waivers）：给了 ≥10 字理由 → 该闸降为非必过。
 
+    只有条件闸（usage / overfit）可声明不适用；其它闸写 waiver 会被忽略并提示，
+    仍按必过处理（C0 类约束不可绕过）。
     status 显示「➖ 不适用」而不是 ✅；必过集合不含它，advance 不再等它。
     理由不足 10 字视为没声明，照旧必过（status 里给提示）。
     用法：\"waivers\": {\"usage\": \"本次不调参、不选模型、不引入新方法\", ...}
@@ -532,6 +540,10 @@ def _apply_waivers(gates: list[dict], cfg: dict) -> list[dict]:
             w = w.get("reason")
         w = str(w or "").strip()
         if not w:
+            continue
+        if g["id"] not in WAIVABLE_GATES:
+            g["waive_note"] = ("该闸不可声明不适用（只有 usage / overfit 可 waive），"
+                               "仍按必过处理：%s" % w)
             continue
         if len(w) < 10:
             g["waive_note"] = "不适用声明过短（<10 字），仍按必过处理：%s" % w
@@ -699,6 +711,21 @@ def _clip(out: str, limit: int = 1200) -> str:
     return s if len(s) <= limit else s[:limit] + "…（截断）"
 
 
+def status_hint(stage: str, ids: list[str], pending: list, no_req: list[str],
+                profile: str) -> str:
+    """cmd_status 末尾的推进提示（单独成函数便于自检）。"""
+    if pending:
+        return "本段必过闸未完成：%s" % "，".join(
+            "%s(%s)" % (g["id"], v) for g, v in pending)
+    if stage in no_req:
+        return ("⚠ 本段 %s 在 profile=%s 下没有必过闸：空集合不算通过，flow advance 会拦"
+                "（先定门槛或换 profile）。" % (stage, profile))
+    if stage == ids[-1]:
+        return ("末段必过闸已全部 exit 0：本线在 %s 收口，没有下一段可进（回退放行）。"
+                % stage)
+    return "本段必过闸已全部 exit 0；可 flow advance 进下一段。"
+
+
 def cmd_status(cfg: dict, line: str) -> int:
     if not line_dir(line).is_dir():
         print("❌ 没有这条线：%s（先把 workbench/_template 复制成 workbench/%s）"
@@ -744,20 +771,14 @@ def cmd_status(cfg: dict, line: str) -> int:
             if last and last[-1].get("log"):
                 print("        └ 日志：%s" % last[-1]["log"])
     no_req = [s["id"] for s in cfg["stages"] if not required_in_stage(s["id"], gates)]
-    if no_req:
+    other_no_req = [sid for sid in no_req if sid != st["stage"]]
+    if other_no_req:
         print("")
         print("⚠ 以下段在 profile=%s 下没有必过闸：%s（空集合不算通过，advance 会拦）"
-              % (prof, "，".join(no_req)))
+              % (prof, "，".join(other_no_req)))
     pending = required_pending(st["stage"], gates, st["gate_records"].get(st["stage"], []))
     print("")
-    if pending:
-        print("本段必过闸未完成：%s"
-              % "，".join("%s(%s)" % (g["id"], v) for g, v in pending))
-    elif st["stage"] == ids[-1]:
-        print("末段必过闸已全部 exit 0：本线在 %s 收口，没有下一段可进（回退放行）。"
-              % st["stage"])
-    else:
-        print("本段必过闸已全部 exit 0；可 flow advance 进下一段。")
+    print(status_hint(st["stage"], ids, pending, no_req, prof))
     gaps = [i for i in ids[:ids.index(st["stage"])]
             if not (st["gate_records"].get(i) or [])]
     if gaps:
@@ -1074,6 +1095,28 @@ def _selftest() -> int:
        ["contract", "overfit"])
     ok("理由过短 → 仍必过", o["required"], True)
     ok("理由过短 → 有提示", bool(o.get("waive_note")), True)
+    # 硬闸不可 waive：spec / contract / testplan / release / selftest 写 waiver 一律忽略
+    cfg_w2 = dict(cfg, profile="engineering",
+                  waivers={"spec": "本次没有硬约束，需求台账先跳过",
+                           "testplan": "没有要跑的验证命令先跳过",
+                           "selftest": "这次不自检了先跳过"})
+    g_w2 = gates_for(cfg_w2, "_selftest_不存在")
+    for gid in ("spec", "testplan", "selftest"):
+        hg = [g for g in g_w2 if g["id"] == gid][0]
+        ok("硬闸 %s 写 waiver → 仍必过且未标不适用" % gid,
+           (hg["required"], bool(hg.get("waived"))), (True, False))
+        ok("硬闸 %s 写 waiver → 有忽略提示" % gid, bool(hg.get("waive_note")), True)
+
+    # 空必过闸集合：status 提示不得说「可 flow advance 进下一段」
+    hint_empty = status_hint("S0", ["S0", "S1", "S2", "S3"], [], ["S0"], "engineering")
+    ok("空必过闸：提示空集合不算通过",
+       "空集合" in hint_empty and "可 flow advance" not in hint_empty, True)
+    ok("正常段：仍提示可 advance",
+       "可 flow advance" in status_hint("S0", ["S0", "S1", "S2", "S3"], [], [], "engineering"),
+       True)
+    ok("末段：提示收口",
+       "收口" in status_hint("S3", ["S0", "S1", "S2", "S3"], [], [], "research"),
+       True)
 
     # ---- 仓库状态指纹（只给真跑命令的工程闸：testplan / release）
     ok("仓库指纹只给 testplan / release",
