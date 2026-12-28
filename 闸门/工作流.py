@@ -1,0 +1,1199 @@
+# -*- coding: utf-8 -*-
+"""研究工作流 · 阶段 × 闸门编排（2026-12-14）。
+
+把「闸门（python 闸门/查验.py 子命令）」与「工作台（阶段守卫）」接成一条流程：
+S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿（见 README-闸门体系 §3.18）。
+
+本脚本只做编排与记账，四件事：
+
+    status    看：当前阶段、库存、各段闸门状态（通过/不足/拒绝/未跑/缺输入/手工）
+    run       跑：按顺序执行本段可自动化的闸门，真实记账（命令 + 退出码 + 输出尾）
+    record    记：手工闸（如 check --card --use、model check）由人把命令与真实输出写进台账
+    advance   进：复用工作台的 stage_guard，且本段必过闸门全部 exit 0 才放行
+
+边界（与工作台同一条）：
+
+  * 不替代任何闸门，不判断研究价值、不判断结论对错；
+  * gate_records 只允许两种来源：本脚本真实执行的结果，或人写的命令与输出；
+  * exit 2（拒绝）/ exit 3（不足）都不算收口；--force 只放行阶段，不伪造闸门结果；
+  * 记录带指纹（闸门代码 + 输入文件 sha256；真跑命令的工程闸 testplan / release
+    另加仓库状态指纹：git HEAD + 未提交改动的路径与内容哈希，无 git 降级全库哈希）：
+    代码、输入或仓库状态变了，旧记录标「过期」，不算通过；
+    前期清单闸（preflight / spec / contract 等）不带仓库指纹，免得代码一改满屏过期；
+    完整输出落盘 调研/evidence/audits/，台账里只存摘要。
+
+profile（工作台配置.json 的 profile 字段）：
+
+  * research（默认）：现行 15 条研究/证据闸；
+  * engineering：复用两类都成立的 3 条（usage / overfit / selftest）
+    加工程专属四道清单闸：spec（需求）/ contract（接口）/ testplan（验证，
+    check 会真跑台账里的命令）/ release（发布与复盘）；研究专属闸
+    （preflight / ready / answer / paper）不搬过来——工程线不做文献撞车检查；
+    末段默认不要求稿件与 claims；
+    usage / overfit 可在配置的 waivers 里声明本线不适用（理由 ≥10 字），
+    声明后降为非必过，状态显「➖ 不适用」；
+  * engineering-lite：小改动短路径——默认两段（S0 实现 / S1 交付），
+    必过只有 testplan（真跑）+ release 简版（--lite：变更说明/影响面/回滚）；
+  * hybrid：按 phase_profile 逐段取 research 或 engineering（按阶段切，不按项目切）。
+  阶段名默认值：research 检索/研究/回溯审计/成稿；engineering 需求/实现/验证/交付；
+  engineering-lite 实现/交付。显式写 stages 时以配置为准。
+  任何一段必过闸集合为空时，advance 拒绝放行（空集合 ≠ 通过）。
+
+用法：
+    python 闸门/查验.py flow status  --line 附属论文
+    python 闸门/查验.py flow run     --line 附属论文 [--stage S1]
+    python 闸门/查验.py flow record  --line 附属论文 --gate check --exit 0 --out "命令与输出摘要"
+    python 闸门/查验.py flow advance --line 附属论文 --to S1 --note "S0 收口：..."
+    python 闸门/工作流.py --selftest
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CHECK = HERE / "查验.py"
+DEFAULT_LINE = "附属论文"
+
+ICON = {"通过": "✅", "不足": "🟡", "拒绝": "🔴", "过期": "⚠️",
+        "未判定": "❔", "未跑": "⬜", "缺输入": "⛔", "手工": "✋",
+        "不适用": "➖"}
+
+# research：证据线（现行 15 条闸门）；engineering：工程线；engineering-lite：短路径；
+# hybrid：同一项目按阶段切换
+PROFILE_CHOICES = ("research", "engineering", "engineering-lite", "hybrid")
+
+
+# ---------------------------------------------------------------- 工作台复用
+
+_WB = None
+
+
+def _load_wb():
+    """复用模板的 stage_guard（纯函数），不复制一份守卫逻辑。"""
+    global _WB
+    if _WB is not None:
+        return _WB
+    p = ROOT / "工作台" / "_模板" / "工作台.py"
+    if not p.is_file():
+        raise SystemExit("找不到 %s：flow 借它做阶段守卫，缺了不许跑" % p)
+    spec = importlib.util.spec_from_file_location("_wb_template", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    _WB = m
+    return m
+
+
+def line_dir(line: str) -> Path:
+    return ROOT / "工作台" / line
+
+
+def _final_profile(cfg: dict) -> str:
+    """末段走哪套门槛：工程系 profile（engineering / engineering-lite）或
+    hybrid 里把末段划给工程线时返回 engineering。"""
+    prof = str(cfg.get("profile") or "research").strip()
+    if prof in ("engineering", "engineering-lite"):
+        return "engineering"
+    if prof == "hybrid":
+        ids = [s["id"] for s in cfg.get("stages") or []]
+        final = cfg.get("final_stage") or (ids[-1] if ids else "")
+        pp = cfg.get("phase_profile") or {}
+        if str(pp.get(final) or "").strip() == "engineering":
+            return "engineering"
+    return "research"
+
+
+def load_cfg(line: str) -> dict:
+    wb = _load_wb()
+    cfg = json.loads(json.dumps(wb.DEFAULT_CFG, ensure_ascii=False))
+    raw = {}
+    p = line_dir(line) / "工作台配置.json"
+    if p.is_file():
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            cfg = wb._deep(cfg, raw)
+        except Exception as e:
+            print("[警告] %s 解析失败，按默认配置跑：%s" % (p, e))
+    # 「稿件 + evidence claims」是研究线末段的门槛；工程线末段（发布与复盘）
+    # 没这两样东西；默认阶段名也按 profile 切（需求/实现/验证/交付 等）。
+    # 这些默认统一放在模板的 apply_profile_defaults() 里，两条入口共用。
+    cfg = wb.apply_profile_defaults(cfg, raw)
+    cfg["line"] = line
+    return cfg
+
+
+def _resolve(spec, line: str) -> Path:
+    """与工作台同规则：./x 或裸名 → 线目录；其余 → 仓库根。"""
+    s = str(spec or "").replace("\\", "/")
+    if not s:
+        return line_dir(line)
+    if s.startswith("./"):
+        return line_dir(line) / s[2:]
+    if "/" not in s:
+        return line_dir(line) / s
+    return ROOT / s
+
+
+def _count(spec, pattern: str, prefix: str | None = None,
+           recursive: bool = False, line: str = DEFAULT_LINE) -> int:
+    if not spec:
+        return 0
+    d = _resolve(spec, line)
+    if not d.is_dir():
+        return 0
+    it = d.rglob(pattern) if recursive else d.glob(pattern)
+    return sum(1 for f in it
+               if f.is_file() and not (prefix and f.name.startswith(prefix)))
+
+
+def inventory(cfg: dict, line: str) -> dict:
+    inv = cfg.get("inventory") or {}
+    cards, cred = inv.get("cards") or {}, inv.get("credentials") or {}
+    cl = inv.get("claims") or {}
+    n_claims = n_ev = 0
+    p = _resolve(cl.get("path"), line) if cl.get("path") else None
+    if p and p.is_file():
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            items = doc.get("claims") if isinstance(doc, dict) else doc
+            if isinstance(items, list):
+                n_claims = len(items)
+                n_ev = sum(1 for c in items
+                           if isinstance(c, dict)
+                           and str(c.get(cl.get("level_field", "level"), ""))
+                           == cl.get("evidence_value", "evidence"))
+        except Exception:
+            pass
+    ms = next((q for q in (_resolve(c, line) for c in (inv.get("manuscript") or []))
+               if q.is_file()), None)
+    return {
+        "cards": _count(cards.get("dir"), cards.get("pattern", "*.md"),
+                        cards.get("exclude_prefix"), cards.get("recursive", False), line),
+        "credentials": _count(cred.get("dir"), cred.get("pattern", "*-deepread.json"),
+                              None, cred.get("recursive", True), line),
+        "claims": n_claims,
+        "evidence_claims": n_ev,
+        "manuscript": bool(ms),
+        "manuscript_path": str(ms) if ms else "",
+    }
+
+
+def normalize_records(v) -> list[dict]:
+    """旧 阶段.json 的 gate_records 是空字符串；统一成列表，不丢人写的内容。"""
+    if isinstance(v, list):
+        return [r for r in v if isinstance(r, dict)]
+    if v is None or v == "":
+        return []
+    if isinstance(v, str):
+        return [{"gate": "legacy", "exit": None, "ok": None, "auto": False, "out": v}]
+    if isinstance(v, dict):
+        return [v]
+    return []
+
+
+def load_stage(cfg: dict, line: str) -> tuple[dict, bool]:
+    ids = [s["id"] for s in cfg["stages"]]
+    base = {"line": cfg.get("line", ""), "stage": ids[0], "since": "",
+            "gate_records": {i: [] for i in ids}, "manuscript": "", "note": ""}
+    p = line_dir(line) / "阶段.json"
+    if not p.is_file():
+        return base, False
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:
+        print("[警告] %s 解析失败，按默认跑：%s" % (p, e))
+        return base, False
+    raw = doc.get("gate_records") or {}
+    base.update({k: v for k, v in doc.items() if k != "gate_records"})
+    base["gate_records"] = {i: normalize_records(raw.get(i)) for i in ids}
+    if base.get("stage") not in ids:
+        base["stage"] = ids[0]
+    return base, True
+
+
+def save_stage(cfg: dict, line: str, st: dict) -> None:
+    p = line_dir(line) / "阶段.json"
+    if not p.parent.is_dir():
+        raise SystemExit("线目录不存在：%s（先按 工作台/_模板/README.md 复制模板）" % p.parent)
+    p.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 指纹 / 日志
+
+def _sha_file(p: Path) -> str:
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+    except Exception:
+        return ""
+
+
+_CODE_FP = None
+
+
+def _code_fp() -> str:
+    """闸门代码指纹：闸门/ 下所有 .py 按路径排序后整体哈希。
+
+    记录只在「当时那套闸门代码」下成立；代码一改，旧记录标过期，必须重跑。
+    """
+    global _CODE_FP
+    if _CODE_FP is None:
+        h = hashlib.sha256()
+        for p in sorted(HERE.rglob("*.py"),
+                        key=lambda q: str(q).replace("\\", "/").lower()):
+            try:
+                h.update(str(p.relative_to(ROOT)).replace("\\", "/").encode("utf-8"))
+                h.update(b"\0")
+                h.update(p.read_bytes())
+            except Exception:
+                continue
+        _CODE_FP = h.hexdigest()[:16]
+    return _CODE_FP
+
+
+# 仓库状态指纹要排除的路径：.git 元数据、依赖、证据日志与临时目录、
+# 工作台自身（阶段.json / 阶段记录.jsonl 在记账时会被本脚本写，不能自指过期）、
+# 闸门自身（闸门/工程/*.json 台账会被 check 回写 exit/out/ran_at，代码另由代码指纹覆盖）
+_REPO_SKIP = {".git", "node_modules", "调研", "_tmp", "工作台", "闸门", "__pycache__"}
+
+_REPO_FP = None
+
+
+def _git_state(root: Path | None = None) -> str | None:
+    """git 可用时返回「HEAD + 未提交改动（路径 + 内容哈希）」；不可用返回 None。
+
+    不能只看 `git status --porcelain` 的清单：那只有文件名和状态码，
+    带着未提交的 a.py 跑完测试再改 a.py，清单不变，旧记录不会过期。
+    这里对每个改动/未跟踪文件再算一次内容 sha256，且 `-uall` 展开未跟踪目录。
+    """
+    base = Path(root) if root is not None else ROOT
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=base,
+                             capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=15)
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=base,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=15)
+        st = subprocess.run(["git", "status", "--porcelain", "-z",
+                             "--untracked-files=all"], cwd=base,
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=15)
+    except Exception:
+        return None
+    if top.returncode != 0 or head.returncode != 0 or st.returncode != 0:
+        return None
+    root = Path(top.stdout.strip()) if top.stdout.strip() else base
+    parts = st.stdout.split("\0")
+    items = []
+    i = 0
+    while i < len(parts):
+        entry = parts[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        code, rel = entry[:2], entry[3:].replace("\\", "/")
+        # -z 下重命名 / 复制是 `XY new\0old\0`：多跳一个原路径
+        if "R" in code or "C" in code:
+            i += 1
+        if any(p in _REPO_SKIP for p in rel.split("/")):
+            continue
+        p = root / rel
+        try:
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()[:16] if p.is_file() else "missing"
+        except Exception:
+            digest = "unreadable"
+        items.append("%s %s %s" % (code, rel, digest))
+    return head.stdout.strip() + "\n" + "\n".join(sorted(items))
+
+
+def _hash_tree(root: Path | None = None) -> str:
+    """无 git 时的降级：跳过排除目录后，对全仓库文件（路径+内容）整体哈希。"""
+    base = Path(root) if root is not None else ROOT
+    h = hashlib.sha256()
+
+    def walk(d: Path, rel: str) -> None:
+        for p in sorted(d.iterdir(), key=lambda q: q.name):
+            r = (rel + "/" + p.name) if rel else p.name
+            if p.is_dir():
+                if p.name in _REPO_SKIP:
+                    continue
+                walk(p, r)
+            elif p.is_file():
+                h.update(r.replace("\\", "/").encode("utf-8"))
+                h.update(b"\0")
+                try:
+                    h.update(p.read_bytes())
+                except Exception:
+                    continue
+
+    walk(base, "")
+    return h.hexdigest()[:16]
+
+
+def repo_fp(root: Path | None = None) -> str:
+    """仓库代码状态指纹：git HEAD + 未提交改动（路径+内容），无 git 降级全库哈希。
+
+    解决「测试通过后再改项目代码，旧通过记录仍显示 ✅」：真跑命令的工程闸
+    （testplan / release）记账时连仓库状态一起记下；之后任何代码改动
+    （提交与否、改了再改都算）都会让旧记录过期。
+    """
+    global _REPO_FP
+    if root is not None and Path(root) != ROOT:
+        gs = _git_state(root)
+        src = gs if gs is not None else _hash_tree(root)
+        return hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
+    if _REPO_FP is None:
+        gs = _git_state()
+        src = gs if gs is not None else _hash_tree()
+        _REPO_FP = hashlib.sha256(src.encode("utf-8")).hexdigest()[:16]
+    return _REPO_FP
+
+
+def _rel_key(p: Path) -> str:
+    try:
+        return str(p.resolve().relative_to(ROOT)).replace("\\", "/")
+    except ValueError:
+        return str(p.resolve())
+
+
+def gate_fp(gate: dict) -> dict:
+    """记账时把闸门代码 + 关键输入文件的 sha256 一并写进记录。
+
+    真跑命令的工程闸（gate 带 repo_fp 标记，仅 testplan / release）另加仓库状态
+    指纹 repo；前期清单闸与研究闸不加——精读卡片、稿件、前期台账天天在动，
+    加进去会把记录天天打成过期。
+    """
+    inputs = {}
+    for x in gate.get("inputs") or []:
+        p = Path(str(x))
+        if p.is_file():
+            inputs[_rel_key(p)] = _sha_file(p)
+    fp = {"code": _code_fp(), "inputs": inputs}
+    if gate.get("repo_fp"):
+        fp["repo"] = repo_fp()
+    return fp
+
+
+def is_stale(rec: dict) -> bool:
+    """记录里的指纹与当前不一致 = 过期（不算通过，也不算拒绝）。
+
+    - 老记录没有 fp：不判过期（当时没这个机制），但不能假装它现在仍成立；
+    - 代码、任一输入、或仓库状态（testplan / release）被改/删/换：判过期，必须重跑该闸门再记账。
+    """
+    fp = rec.get("fp")
+    if not isinstance(fp, dict):
+        return False
+    if fp.get("code") and fp["code"] != _code_fp():
+        return True
+    if "repo" in fp and fp["repo"] != repo_fp():
+        return True
+    for key, sha in (fp.get("inputs") or {}).items():
+        q = Path(key)
+        if not q.is_absolute():
+            q = ROOT / key
+        if not q.is_file() or _sha_file(q) != sha:
+            return True
+    return False
+
+
+def _write_log(line: str, gid: str, text: str) -> str:
+    """原始输出落盘（台账只存摘要），返回相对仓库根的路径。"""
+    now = dt.datetime.now()
+    d = ROOT / "调研" / "evidence" / "audits" / line / now.strftime("%Y-%m-%d")
+    d.mkdir(parents=True, exist_ok=True)
+    stamp = now.strftime("%H%M%S")
+    p = d / ("%s-%s.log" % (gid, stamp))
+    n = 1
+    while p.exists():
+        n += 1
+        p = d / ("%s-%s-%d.log" % (gid, stamp, n))
+    p.write_text(text or "", encoding="utf-8")
+    return _rel_key(p)
+
+
+# ---------------------------------------------------------------- 闸门清单
+
+def gates_for(cfg: dict, line: str) -> list[dict]:
+    """把 §3.18 的五段闸落成可执行清单。
+
+    每条闸门：id / stage / name / required / cmd（None=手工）/ missing（缺输入原因）。
+    cmd 只在输入齐备时才会被 run 执行；required 的闸门全部 exit 0 才允许 advance。
+    """
+    slug = str(cfg.get("slug") or line)
+    inv = cfg.get("inventory") or {}
+    cards_cfg = inv.get("cards") or {}
+    claims = _resolve((inv.get("claims") or {}).get("path"), line)
+    cdir = _resolve(cards_cfg.get("dir"), line)
+    pat = cards_cfg.get("pattern", "*.md")
+    excl = cards_cfg.get("exclude_prefix")
+    cards = sorted(p for p in cdir.glob(pat)
+                   if p.is_file() and not (excl and p.name.startswith(excl))) \
+        if cdir.is_dir() else []
+    ms = next((q for q in (_resolve(c, line) for c in (inv.get("manuscript") or []))
+               if q.is_file()), None)
+    pre = ROOT / "调研" / "_litcheck" / "preflight" / ("%s.md" % slug)
+    plan = ROOT / "调研" / "swarm" / ("%s-S0.plan.json" % line)
+    merged = ROOT / "调研" / "swarm" / ("%s-S0.merged.json" % line)
+    premise = ROOT / "调研" / "premises" / ("%s.json" % line)
+    # 文件名以两个闸门的 path_of() 为准：用法写 基线-<slug>.json，过拟合写 体检-<slug>.json
+    usage = ROOT / "闸门" / "用法" / ("基线-%s.json" % slug)
+    overfit = ROOT / "闸门" / "过拟合" / ("体检-%s.json" % slug)
+    # 工程线四道清单闸：文件名以 工程闸门.py 的 path_of() 为准（需求/接口/验证/发布）
+    eng_dir = ROOT / "闸门" / "工程"
+    eng_ledgers = {k: eng_dir / ("%s-%s.json" % (p, slug))
+                   for k, p in (("spec", "需求"), ("contract", "接口"),
+                                ("testplan", "验证"), ("release", "发布"))}
+
+    def g(gid, stage, name, required=False, cmd=None, missing=None,
+          hint="", inputs=None):
+        return {"id": gid, "stage": stage, "name": name, "required": required,
+                "cmd": cmd, "missing": list(missing or []), "hint": hint,
+                "inputs": [str(x) for x in (inputs or [])]}
+
+    research = [
+        # ---- S0 选题 / 检索
+        g("preflight", "S0", "开题撞车检查", True,
+          [CHECK, "preflight", "--slug", slug],
+          [] if pre.is_file() else ["缺 %s（先 preflight --slug %s --init）" % (pre, slug)],
+          inputs=[pre]),
+        g("status", "S0", "精读状态视图", False, [CHECK, "status"]),
+        g("swarm", "S0", "群体检索查全（线索）", False,
+          [CHECK, "swarm", "report", "--plan", plan, "--merged", merged],
+          [s for s, q in (("缺 %s" % plan, plan), ("缺 %s" % merged, merged))
+           if not q.is_file()],
+          "python 闸门/查验.py swarm plan --file stmt.json → merge → report",
+          inputs=[plan, merged]),
+        g("pipeline", "S0", "论文入库 / 精读", False, None,
+          hint="python 闸门/查验.py pipeline <DOI/arXiv/PMC>；全文 <20000 字符标摘要级"),
+        # ---- S1 研究 / 实验
+        g("premise", "S1", "承重前提台账", True,
+          [CHECK, "premise", "--file", premise],
+          [] if premise.is_file() else ["缺 %s（先 premise --template 建台账）" % premise],
+          inputs=[premise]),
+        g("usage", "S1", "用法闸门（社区基线）", True,
+          [CHECK, "usage", "check", "--slug", slug],
+          [] if usage.is_file() else ["缺台账：usage init --slug %s 并填完" % slug],
+          inputs=[usage]),
+        g("overfit", "S1", "过拟合闸门（调参/评估分离）", True,
+          [CHECK, "overfit", "check", "--slug", slug],
+          [] if overfit.is_file() else ["缺台账：overfit init --slug %s 并填完" % slug],
+          inputs=[overfit]),
+        g("model", "S1", "换模型 / 训练闸", False, None,
+          hint="python 闸门/查验.py model check --model <名>；train 同"),
+        # ---- S2 回溯 / 审计
+        g("ready", "S2", "精读准入（卡片逐张）", True,
+          [CHECK, "ready"] + [str(c) for c in cards],
+          [] if cards else ["卡片目录 0 张：先 pipeline 入库并精读"],
+          inputs=cards),
+        g("answer", "S2", "答案闸（claims 台账）", True,
+          [CHECK, "answer", "--file", claims],
+          [] if claims.is_file() else ["缺 %s：把要引用的断言逐条登记" % claims],
+          inputs=[claims]),
+        g("check", "S2", "单条用法总闸", False, None,
+          hint="python 闸门/查验.py check --card <卡> --use \"<用法>\"；exit 0 才写「可信」"),
+        g("arith", "S2", "算术一致性", False, None,
+          hint="python 闸门/查验.py arith <卡或表>"),
+        g("entail", "S2", "语义蕴含审计（范围/因果）", False, None,
+          hint="python 闸门/查验.py entail --file <草稿.json>"),
+        g("council", "S2", "群体挑战 / 反对票", False, None,
+          hint="python 闸门/查验.py council verify / oppose --claim \"...\""),
+        # ---- S3 成稿
+        g("paper", "S3", "论文闸（引用闭环/数字/结构）", True,
+          [CHECK, "paper", "--file", ms]
+          + (["--claims", str(claims)] if claims.is_file() else []),
+          [] if ms else ["还没有稿件（候选：%s）"
+                         % ", ".join(str(_resolve(c, line))
+                                     for c in (inv.get("manuscript") or ["稿件.md"]))],
+          inputs=[ms] + ([claims] if claims.is_file() else [])),
+    ]
+    return _apply_waivers(_by_profile(cfg, research, slug, eng_ledgers), cfg)
+
+
+def _apply_waivers(gates: list[dict], cfg: dict) -> list[dict]:
+    """不适用声明（工作台配置.json 的 waivers）：给了 ≥10 字理由 → 该闸降为非必过。
+
+    status 显示「➖ 不适用」而不是 ✅；必过集合不含它，advance 不再等它。
+    理由不足 10 字视为没声明，照旧必过（status 里给提示）。
+    用法：\"waivers\": {\"usage\": \"本次不调参、不选模型、不引入新方法\", ...}
+    """
+    wv = cfg.get("waivers") or {}
+    for g in gates:
+        w = wv.get(g["id"])
+        if isinstance(w, dict):
+            w = w.get("reason")
+        w = str(w or "").strip()
+        if not w:
+            continue
+        if len(w) < 10:
+            g["waive_note"] = "不适用声明过短（<10 字），仍按必过处理：%s" % w
+            continue
+        g["required"] = False
+        g["waived"] = w
+    return gates
+
+
+# engineering 侧复用两类都成立的门槛（用法基线 / 过拟合 / 自检），
+# 加工程专属的四道清单闸：需求（S0）/ 接口（S1）/ 验证（S2）/ 发布（S3）。
+# 撞车检查 preflight 是研究线闸，工程线不设（工程需求由 spec 台账把关）。
+# 仓库指纹只给真跑命令的闸（testplan / release）：改了项目代码，验证与发布记录
+# 自然过期；spec / contract / usage / overfit / selftest 这类前期清单闸不跟
+# 项目代码一起过期，免得未结事项一直吵（它们的台账改了仍按输入指纹过期）。
+ENGINEERING_STAGE = {
+    "usage": "S1",       # 实现与集成：动手前认社区基线
+    "overfit": "S1",     # 实现与集成：别在同一批数据上自洽
+    "selftest": "S2",    # 测试与验证：闸门自检全绿
+}
+
+ENGINEERING_EXTRA = [
+    ("spec", "S0", "需求与约束闸（需求/约束/验收/非目标）"),
+    ("contract", "S1", "接口契约闸（接口/调用方/兼容）"),
+    ("testplan", "S2", "验证矩阵闸（判据→命令真跑+退出码）"),
+    ("release", "S3", "发布闸（影响面/回滚/复盘）"),
+]
+
+# 只有这两个闸真跑命令（台账里的命令由 check 执行），仓库状态变了它们的记录才该过期
+REPO_GATES = {"testplan", "release"}
+
+# engineering-lite（小改动短路径）：两段两闸。testplan 真跑是底线，
+# release 用 --lite 简版（变更说明/影响面/回滚），不要求发布后检查与复盘。
+LITE_GATES = [
+    ("testplan", "S0", "验证矩阵闸（命令真跑，全部 exit 0）"),
+    ("release", "S1", "发布闸（简版：变更说明/影响面/回滚）"),
+]
+
+
+def _ledger_gate(gid: str, slug: str, stage: str, name: str,
+                 ledgers: dict, extra: list | None = None) -> dict:
+    ledger = ledgers[gid]
+    return {
+        "id": gid, "stage": stage, "name": name, "required": True,
+        "repo_fp": gid in REPO_GATES,
+        "cmd": [CHECK, gid, "check", "--slug", slug] + (extra or []),
+        "missing": [] if ledger.is_file()
+        else ["缺台账：%s init --slug %s 并填完" % (gid, slug)],
+        "hint": "python 闸门/查验.py %s init --slug %s" % (gid, slug),
+        "inputs": [str(ledger)],
+    }
+
+
+def _engineering_gates(research: list[dict], slug: str,
+                       ledgers: dict) -> list[dict]:
+    out = [dict(g, stage=ENGINEERING_STAGE[g["id"]], required=True)
+           for g in research if g["id"] in ENGINEERING_STAGE]
+    out.append({
+        "id": "selftest", "stage": "S2", "name": "闸门自检（全绿才算验证过）",
+        "required": True,
+        "cmd": [CHECK, "selftest"], "missing": [],
+        "hint": "python 闸门/查验.py selftest：任一项红先停",
+        "inputs": [],
+    })
+    for gid, stage, name in ENGINEERING_EXTRA:
+        out.append(_ledger_gate(gid, slug, stage, name, ledgers))
+    return out
+
+
+def _lite_gates(slug: str, ledgers: dict) -> list[dict]:
+    return [_ledger_gate(gid, slug, stage, name, ledgers,
+                         ["--lite"] if gid == "release" else None)
+            for gid, stage, name in LITE_GATES]
+
+
+def _by_profile(cfg: dict, research: list[dict], slug: str,
+                ledgers: dict) -> list[dict]:
+    """按 profile 选闸门集合；hybrid 由 phase_profile 逐段切换（按阶段，不按项目）。
+
+    默认 research：返回结果与拆分前完全一致。
+    """
+    profile = str(cfg.get("profile") or "research").strip()
+    if profile not in PROFILE_CHOICES:
+        raise SystemExit("未知 profile：%s（可选：%s）"
+                         % (profile, "/".join(PROFILE_CHOICES)))
+    if profile == "research":
+        return research
+    if profile == "engineering":
+        return _engineering_gates(research, slug, ledgers)
+    if profile == "engineering-lite":
+        return _lite_gates(slug, ledgers)
+    pp = cfg.get("phase_profile") or {}
+    eng = _engineering_gates(research, slug, ledgers)
+    out = []
+    for sid in (s["id"] for s in cfg["stages"]):
+        pick = "engineering" if str(pp.get(sid) or "").strip() == "engineering" \
+            else "research"
+        pool = eng if pick == "engineering" else research
+        out.extend(g for g in pool if g["stage"] == sid)
+    return out
+
+
+def gate_state(gate: dict, recs: list[dict]) -> str:
+    hits = [r for r in recs if r.get("gate") == gate["id"]]
+    if not hits:
+        return "未跑"
+    last = hits[-1]
+    if is_stale(last):
+        return "过期"
+    return {0: "通过", 1: "拒绝", 2: "拒绝", 3: "不足"}.get(last.get("exit"), "未判定")
+
+
+def gate_view(gate: dict, recs: list[dict]) -> str:
+    """状态优先级：真实记录 > 缺输入 > 手工/未跑；声明不适用且没跑过 → 不适用。
+
+    记录是「当时确实执行过」的凭证；输入后来被挪走不应把已通过的闸门洗成缺输入。
+    """
+    state = gate_state(gate, recs)
+    if state != "未跑":
+        return state
+    if gate.get("waived"):
+        return "不适用"
+    if gate.get("missing"):
+        return "缺输入"
+    if gate.get("cmd") is None:
+        return "手工"
+    return "未跑"
+
+
+def required_in_stage(stage: str, gates: list[dict]) -> list[dict]:
+    return [g for g in gates if g["stage"] == stage and g["required"]]
+
+
+def required_pending(stage: str, gates: list[dict],
+                     recs: list[dict]) -> list[tuple[dict, str]]:
+    out = []
+    for g in required_in_stage(stage, gates):
+        v = gate_view(g, recs)
+        if v != "通过":
+            out.append((g, v))
+    return out
+
+
+# ---------------------------------------------------------------- 展示
+
+def _human(cmd: list) -> str:
+    parts = []
+    for x in cmd:
+        s = str(x)
+        try:
+            s = str(Path(s).relative_to(ROOT)).replace("\\", "/")
+        except ValueError:
+            pass
+        parts.append('"%s"' % s if " " in s else s)
+    return "python " + " ".join(parts)
+
+
+def _tail(out: str, n: int) -> list[str]:
+    lines = [ln for ln in (out or "").splitlines() if ln.strip()]
+    return lines[-n:] if n > 0 else []
+
+
+def _clip(out: str, limit: int = 1200) -> str:
+    s = (out or "").strip()
+    return s if len(s) <= limit else s[:limit] + "…（截断）"
+
+
+def cmd_status(cfg: dict, line: str) -> int:
+    if not line_dir(line).is_dir():
+        print("❌ 没有这条线：%s（先把 工作台/_模板 复制成 工作台/%s）"
+              % (line_dir(line), line))
+        return 2
+    inv = inventory(cfg, line)
+    st, exists = load_stage(cfg, line)
+    ids = [s["id"] for s in cfg["stages"]]
+    gates = gates_for(cfg, line)
+    print("线：%s（%s）" % (line, line_dir(line)))
+    prof = str(cfg.get("profile") or "research")
+    extra = ""
+    if prof == "hybrid":
+        pp = cfg.get("phase_profile") or {}
+        extra = "  ｜ 分段：" + "，".join(
+            "%s=%s" % (s["id"], pp.get(s["id"]) or "research") for s in cfg["stages"])
+    print("profile：%s（闸门集合来源）%s" % (prof, extra))
+    print("阶段：%s（自 %s）%s" % (st["stage"], st.get("since") or "未记",
+                                "" if exists else "  [阶段.json 缺失，按默认跑]"))
+    print("库存：卡片 %d ｜ 精读凭证 %d ｜ claims %d（evidence %d）｜ 稿件 %s"
+          % (inv["cards"], inv["credentials"], inv["claims"],
+             inv["evidence_claims"], "有" if inv["manuscript"] else "无"))
+    print("")
+    for s in cfg["stages"]:
+        sid = s["id"]
+        recs = st["gate_records"].get(sid, [])
+        mark = "  ← 当前" if sid == st["stage"] else ""
+        print("%s %s（%s）%s" % (sid, s["name"], "%d 条记录" % len(recs), mark))
+        for g in (x for x in gates if x["stage"] == sid):
+            v = gate_view(g, recs)
+            star = "*" if g["required"] else " "
+            print("   %s%s %-16s %-8s %s"
+                  % (star, ICON.get(v, "?"), g["id"], v, g["name"]))
+            if v == "缺输入":
+                print("        └ %s" % g["missing"][0])
+            if v == "过期":
+                print("        └ 过期：闸门代码、输入或仓库状态与记账时不一致，重跑后再记账")
+            if v == "不适用":
+                print("        └ 声明：%s" % g.get("waived", ""))
+            if g.get("waive_note"):
+                print("        └ ⚠ %s" % g["waive_note"])
+            last = [r for r in recs if r.get("gate") == g["id"]]
+            if last and last[-1].get("log"):
+                print("        └ 日志：%s" % last[-1]["log"])
+    no_req = [s["id"] for s in cfg["stages"] if not required_in_stage(s["id"], gates)]
+    if no_req:
+        print("")
+        print("⚠ 以下段在 profile=%s 下没有必过闸：%s（空集合不算通过，advance 会拦）"
+              % (prof, "，".join(no_req)))
+    pending = required_pending(st["stage"], gates, st["gate_records"].get(st["stage"], []))
+    print("")
+    if pending:
+        print("本段必过闸未完成：%s"
+              % "，".join("%s(%s)" % (g["id"], v) for g, v in pending))
+    elif st["stage"] == ids[-1]:
+        print("末段必过闸已全部 exit 0：本线在 %s 收口，没有下一段可进（回退放行）。"
+              % st["stage"])
+    else:
+        print("本段必过闸已全部 exit 0；可 flow advance 进下一段。")
+    gaps = [i for i in ids[:ids.index(st["stage"])]
+            if not (st["gate_records"].get(i) or [])]
+    if gaps:
+        print("⚠ 历史越段：%s 没有收口记录；不得把历史阶段写成已收口。" % ", ".join(gaps))
+    issues = []
+    for g in gates:
+        v = gate_view(g, st["gate_records"].get(g["stage"], []))
+        if v in ("不足", "拒绝", "过期"):
+            issues.append("%s %s（%s，%s，%s）"
+                          % (ICON.get(v, "?"), g["id"], g["stage"], v,
+                             "必过" if g["required"] else "非必过"))
+    if issues:
+        print("未结事项（不算收口，逐条回应或重跑）：")
+        for s in issues:
+            print("   " + s)
+    else:
+        print("未结事项：无（已记录的闸门均 exit 0）")
+    print("（* = 必过闸；⬜未跑 ⛔缺输入 ✋手工 ✅通过 🟡不足 🔴拒绝 ⚠️过期 ➖不适用）")
+    return 0
+
+
+# ---------------------------------------------------------------- 执行 / 记账
+
+def cmd_run(cfg: dict, line: str, stage: str | None, tail: int) -> int:
+    ids = [s["id"] for s in cfg["stages"]]
+    st, _ = load_stage(cfg, line)
+    target = stage or st["stage"]
+    if target not in ids:
+        print("❌ 未知阶段 %s（可选：%s）" % (target, "/".join(ids)))
+        return 2
+    gates = [x for x in gates_for(cfg, line) if x["stage"] == target]
+    recs = st["gate_records"].setdefault(target, [])
+    print("线：%s ｜ 阶段：%s ｜ 闸门 %d 条" % (line, target, len(gates)))
+    runs, fails, skipped = 0, [], []
+    for g in gates:
+        if g["cmd"] is None:
+            continue
+        if g["missing"]:
+            skipped.append(g["id"])
+            print("%s %-16s 缺输入：%s" % (ICON["缺输入"], g["id"], g["missing"][0]))
+            continue
+        cmd = [sys.executable] + [str(x) for x in g["cmd"]]
+        human = _human(g["cmd"])
+        r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        out = (r.stdout or "") + (r.stderr or "")
+        log = _write_log(line, g["id"], out)
+        rec = {"at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+               "gate": g["id"], "name": g["name"], "cmd": human,
+               "exit": r.returncode, "auto": True,
+               "ok": r.returncode == 0, "out": _clip(out),
+               "log": log, "fp": gate_fp(g)}
+        recs.append(rec)
+        runs += 1
+        print("%s %-16s exit %d  %s"
+              % (ICON.get(gate_state(g, [rec]), "?"), g["id"], r.returncode, human))
+        print("     └ 日志：%s" % log)
+        for ln in _tail(out, tail):
+            print("     " + ln)
+        if g["required"] and r.returncode != 0:
+            fails.append((g["id"], r.returncode))
+    if runs:
+        save_stage(cfg, line, st)
+    print("")
+    print("执行 %d 条，缺输入 %d 条，记录已写入 阶段.json" % (runs, len(skipped)))
+    if fails:
+        worst = max(e for _, e in fails)
+        print("❌ 必过闸未通过：%s" % "，".join("%s(exit %d)" % f for f in fails))
+        return 2 if worst == 2 else 3
+    req_missing = [g for g in gates if g["required"] and g["missing"]]
+    if req_missing:
+        print("⛔ 必过闸缺输入：%s —— 补输入后重跑；不许靠换措辞绕过"
+              % "，".join(g["id"] for g in req_missing))
+        return 3
+    if not required_in_stage(target, gates):
+        print("⚠ 本段在 profile=%s 下没有必过闸：空集合不算通过，advance 会拦"
+              % (cfg.get("profile") or "research"))
+        return 0
+    print("✅ 本段可自动化的必过闸全部 exit 0")
+    return 0
+
+
+def cmd_record(cfg: dict, line: str, gid: str, code: int, out: str) -> int:
+    gates = {g["id"]: g for g in gates_for(cfg, line)}
+    g = gates.get(gid)
+    if not g:
+        print("❌ 未知闸门 %s（可选：%s）" % (gid, "/".join(gates)))
+        return 2
+    if not out.strip():
+        print("❌ --out 必填：写命令与真实输出摘要，不许只写「已通过」")
+        return 2
+    st, _ = load_stage(cfg, line)
+    recs = st["gate_records"].setdefault(g["stage"], [])
+    rec = {"at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+           "gate": gid, "name": g["name"],
+           "cmd": _human(g["cmd"]) if g.get("cmd") else (g.get("hint") or gid),
+           "exit": code, "auto": False,
+           "ok": code == 0, "out": _clip(out),
+           "log": _write_log(line, gid, out), "fp": gate_fp(g)}
+    recs.append(rec)
+    save_stage(cfg, line, st)
+    print("✅ 已记账：%s → %s exit %d（%s）"
+          % (gid, g["stage"], code, gate_state(g, [rec])))
+    print("   └ 日志：%s" % rec["log"])
+    return 0
+
+
+def advance_block(stage: str, gates: list[dict],
+                  recs: list[dict]) -> tuple[str, str]:
+    """本段进下一段前的闸门检查。("", "")=放行；("empty"|"pending", 原因)=拦。"""
+    if not required_in_stage(stage, gates):
+        return "empty", "本段 %s 没有必过闸：空集合不等于通过" % stage
+    pending = required_pending(stage, gates, recs)
+    if pending:
+        return "pending", "必过闸未完成：" + "，".join(
+            "%s(%s)" % (g["id"], v) for g, v in pending)
+    return "", ""
+
+
+def cmd_advance(cfg: dict, line: str, target: str, note: str, force: bool) -> int:
+    wb = _load_wb()
+    ids = [s["id"] for s in cfg["stages"]]
+    if target not in ids:
+        print("❌ 未知阶段 %s（可选：%s）" % (target, "/".join(ids)))
+        return 2
+    st, _ = load_stage(cfg, line)
+    inv = inventory(cfg, line)
+    cur = st["stage"]
+    ok, msg = wb.stage_guard(cur, target, inv, st["gate_records"], cfg, force)
+    if not ok:
+        print("❌ " + msg)
+        return 2
+    if target == cur:
+        print("✅ " + msg)
+        return 0
+    if force and not note.strip():
+        print("❌ --force 必须配 --note 写理由")
+        return 2
+    if ids.index(target) > ids.index(cur) and not force:
+        kind, why = advance_block(cur, gates_for(cfg, line),
+                                  st["gate_records"].get(cur, []))
+        if kind == "pending":
+            print("❌ " + why)
+            print("   （工作台守卫本身放行：%s）" % msg)
+            print("   先 flow run / flow record 补记账；确需强推加 --force --note 写理由")
+            return 2
+        if kind == "empty":
+            print("❌ %s（profile=%s）。" % (why, cfg.get("profile") or "research"))
+            print("   先给这一段定门槛（或换 profile）；确需强推加 --force --note 写理由")
+            return 2
+    print("✅ " + msg)
+    st["stage"] = target
+    st["since"] = dt.date.today().isoformat()
+    st["line"] = line
+    st["manuscript"] = inv["manuscript_path"]
+    st["note"] = note or st.get("note", "")
+    save_stage(cfg, line, st)
+    with (line_dir(line) / "阶段记录.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({
+            "at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "from": cur, "to": target, "note": note,
+        }, ensure_ascii=False) + "\n")
+    print("✅ %s → %s 已写入 阶段.json" % (cur, target))
+    return 0
+
+
+# ---------------------------------------------------------------- 自检
+
+def _selftest() -> int:
+    wb = _load_wb()
+    cfg = json.loads(json.dumps(wb.DEFAULT_CFG, ensure_ascii=False))
+    cases: list[tuple[str, bool, str]] = []
+
+    def ok(name, got, want):
+        cases.append((name, got == want, "%s（期望 %s，实际 %s）" % (name, want, got)))
+
+    g_pre = {"id": "preflight", "stage": "S0", "name": "开题撞车检查",
+             "required": True, "cmd": [CHECK, "preflight", "--slug", "s"],
+             "missing": [], "hint": ""}
+    ok("空串归一为空表", normalize_records(""), [])
+    ok("旧文串保留为一条", len(normalize_records("人写的记录")), 1)
+    ok("无记录=未跑", gate_state(g_pre, []), "未跑")
+    ok("exit0=通过", gate_state(g_pre, [{"gate": "preflight", "exit": 0}]), "通过")
+    ok("exit3=不足", gate_state(g_pre, [{"gate": "preflight", "exit": 3}]), "不足")
+    ok("exit2=拒绝", gate_state(g_pre, [{"gate": "preflight", "exit": 2}]), "拒绝")
+    ok("别的闸记录不算", gate_state(g_pre, [{"gate": "status", "exit": 0}]), "未跑")
+    ok("通过记录优先于缺输入",
+       gate_view(dict(g_pre, missing=["缺 x"]), [{"gate": "preflight", "exit": 0}]),
+       "通过")
+    ok("无记录+缺输入=缺输入",
+       gate_view(dict(g_pre, missing=["缺 x"]), []), "缺输入")
+    ok("缺输入算未完成",
+       [(g["id"], v) for g, v in
+        required_pending("S0", [dict(g_pre, missing=["缺 x"])], [])],
+       [("preflight", "缺输入")])
+    ok("必过已过不再 pending",
+       required_pending("S0", [g_pre], [{"gate": "preflight", "exit": 0}]), [])
+    ok("非必过不计", required_pending("S0", [dict(g_pre, required=False)], []), [])
+
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "input.json"
+        f.write_text("v1", encoding="utf-8")
+        g_in = dict(g_pre, inputs=[str(f)])
+        fp = gate_fp(g_in)
+        ok("指纹：无 fp 不算过期",
+           is_stale({"gate": "preflight", "exit": 0}), False)
+        ok("指纹：一致不过期",
+           is_stale({"gate": "preflight", "exit": 0, "fp": fp}), False)
+        f.write_text("v2", encoding="utf-8")
+        ok("指纹：输入改了=过期",
+           is_stale({"gate": "preflight", "exit": 0, "fp": fp}), True)
+        fp2 = gate_fp(g_in)
+        f.unlink()
+        ok("指纹：输入删了=过期",
+           is_stale({"gate": "preflight", "exit": 0, "fp": fp2}), True)
+        ok("指纹：代码变了=过期",
+           is_stale({"gate": "preflight", "exit": 0,
+                     "fp": {"code": "deadbeefdeadbeef", "inputs": {}}}), True)
+    ok("过期算未完成",
+       [v for _, v in required_pending(
+           "S0", [dict(g_pre, missing=[])],
+           [{"gate": "preflight", "exit": 0,
+             "fp": {"code": "deadbeefdeadbeef", "inputs": {}}}])],
+       ["过期"])
+
+    gates = gates_for(cfg, "_selftest_不存在")
+    ids = [g["id"] for g in gates]
+    ok("闸门 id 唯一", len(ids), len(set(ids)))
+    req = {s: sorted(g["id"] for g in gates if g["stage"] == s and g["required"])
+           for s in ("S0", "S1", "S2", "S3")}
+    ok("S0 必过=preflight", req["S0"], ["preflight"])
+    ok("S1 必过=premise/overfit/usage", req["S1"], ["overfit", "premise", "usage"])
+    ok("S2 必过=answer/ready", req["S2"], ["answer", "ready"])
+    ok("S3 必过=paper", req["S3"], ["paper"])
+    ok("无卡片时 ready 标缺输入",
+       [g for g in gates if g["id"] == "ready"][0]["missing"] != [], True)
+    ok("exit1=拒绝（ready 拒卡不再显示未判定）",
+       gate_state(g_pre, [{"gate": "preflight", "exit": 1}]), "拒绝")
+
+    g_eng = gates_for(dict(cfg, profile="engineering"), "_selftest_不存在")
+    ok("engineering 必过闸 id（不含撞车 preflight）",
+       sorted(g["id"] for g in g_eng if g["required"]),
+       ["contract", "overfit", "release", "selftest",
+        "spec", "testplan", "usage"])
+    ok("engineering 不设撞车闸 preflight",
+       [g["id"] for g in g_eng if g["id"] == "preflight"], [])
+    ok("engineering 不搬研究专属闸",
+       [g["id"] for g in g_eng if g["id"] in ("ready", "answer", "paper")], [])
+    ok("engineering S0 必过=spec",
+       [g["id"] for g in required_in_stage("S0", g_eng)], ["spec"])
+    ok("engineering S1 必过=usage/overfit/contract",
+       sorted(g["id"] for g in required_in_stage("S1", g_eng)),
+       ["contract", "overfit", "usage"])
+    ok("engineering S2=selftest/testplan",
+       [g["id"] for g in g_eng if g["stage"] == "S2"], ["selftest", "testplan"])
+    ok("engineering S3 必过=release",
+       [g["id"] for g in required_in_stage("S3", g_eng)], ["release"])
+    ok("无台账时四道清单闸标缺输入",
+       all([g for g in g_eng if g["id"] == gid][0]["missing"] != []
+           for gid in ("spec", "contract", "testplan", "release")), True)
+    g_hy = gates_for(dict(cfg, profile="hybrid",
+                          phase_profile={"S2": "engineering", "S3": "engineering"}),
+                     "_selftest_不存在")
+    ok("hybrid S2 切到 engineering",
+       [g["id"] for g in g_hy if g["stage"] == "S2"], ["selftest", "testplan"])
+    ok("hybrid S3 用 release 不残留 paper",
+       [g["id"] for g in g_hy if g["stage"] == "S3"], ["release"])
+    ok("hybrid 各闸 id 不重复",
+       len([g["id"] for g in g_hy]), len({g["id"] for g in g_hy}))
+    ok("hybrid 闸数=11", len(g_hy), 11)
+    try:
+        gates_for(dict(cfg, profile="research2"), "_selftest_不存在")
+        bad_profile = ""
+    except SystemExit as e:
+        bad_profile = str(e)
+    ok("未知 profile 直接拒", bad_profile.startswith("未知 profile"), True)
+    ok("advance_block：空必过集合拦", advance_block("S3", [], [])[0], "empty")
+    ok("advance_block：必过未跑拦", advance_block("S0", gates, [])[0], "pending")
+    ok("advance_block：必过全过放行",
+       advance_block("S0", gates, [{"gate": "preflight", "exit": 0}]), ("", ""))
+    ok("末段 profile：engineering",
+       _final_profile(dict(cfg, profile="engineering")), "engineering")
+    ok("末段 profile：hybrid 末段工程",
+       _final_profile(dict(cfg, profile="hybrid",
+                           phase_profile={"S3": "engineering"})), "engineering")
+    ok("末段 profile：hybrid 末段研究",
+       _final_profile(dict(cfg, profile="hybrid",
+                           phase_profile={"S2": "engineering"})), "research")
+
+    # ---- engineering-lite：小改动短路径
+    g_lite = gates_for(dict(cfg, profile="engineering-lite"), "_selftest_不存在")
+    ok("lite 只有 testplan/release",
+       sorted(g["id"] for g in g_lite), ["release", "testplan"])
+    lite_st = {g["id"]: g["stage"] for g in g_lite}
+    ok("lite 阶段：testplan@S0 / release@S1",
+       (lite_st.get("testplan"), lite_st.get("release")), ("S0", "S1"))
+    ok("lite release 用 --lite 简版",
+       [g for g in g_lite if g["id"] == "release"][0]["cmd"][-1], "--lite")
+    ok("lite 两闸都是必过", all(g["required"] for g in g_lite), True)
+    ok("末段 profile：lite 按工程线",
+       _final_profile(dict(cfg, profile="engineering-lite")), "engineering")
+
+    # ---- 不适用声明（waivers）
+    cfg_w = dict(cfg, profile="engineering",
+                 waivers={"usage": "本次为纯文档修复，不调参不选模型不引入新方法",
+                          "overfit": "太短"})
+    g_w = gates_for(cfg_w, "_selftest_不存在")
+    u = [g for g in g_w if g["id"] == "usage"][0]
+    o = [g for g in g_w if g["id"] == "overfit"][0]
+    ok("声明不适用 → 降为非必过", u["required"], False)
+    ok("声明不适用 → 状态「不适用」", gate_view(u, []), "不适用")
+    ok("声明不适用 → 不在必过集合",
+       sorted(g["id"] for g in required_in_stage("S1", g_w)),
+       ["contract", "overfit"])
+    ok("理由过短 → 仍必过", o["required"], True)
+    ok("理由过短 → 有提示", bool(o.get("waive_note")), True)
+
+    # ---- 仓库状态指纹（只给真跑命令的工程闸：testplan / release）
+    ok("仓库指纹只给 testplan / release",
+       sorted(g["id"] for g in g_eng if g.get("repo_fp")), ["release", "testplan"])
+    ok("preflight / spec 等前期闸不带仓库指纹",
+       any(g.get("repo_fp") for g in g_eng if g["id"] in ("spec", "contract", "selftest")),
+       False)
+    ok("研究闸不带仓库指纹",
+       any(g.get("repo_fp") for g in gates), False)
+    ok("研究闸与工程闸里 testplan 之外的都不带仓库指纹",
+       any(g.get("repo_fp") for g in gates + g_eng if g["id"] != "testplan" and g["id"] != "release"),
+       False)
+    fp_eng = gate_fp([g for g in g_eng if g["id"] == "testplan"][0])
+    ok("testplan 记录含 repo 指纹", "repo" in fp_eng, True)
+    ok("spec 记录不含 repo 指纹",
+       "repo" in gate_fp([g for g in g_eng if g["id"] == "spec"][0]), False)
+    ok("repo 指纹一致不过期",
+       is_stale({"gate": "testplan", "exit": 0, "fp": fp_eng}), False)
+    ok("repo 指纹变了 = 过期",
+       is_stale({"gate": "testplan", "exit": 0,
+                 "fp": dict(fp_eng, repo="ffffffffffffffff")}), True)
+
+    # git 已改文件再改一次：清单不变，内容哈希必须让它变
+    gd = tempfile.mkdtemp(prefix="_wf_git_")
+    try:
+        gr = Path(gd)
+        env_run = lambda *a: subprocess.run(
+            ["git"] + list(a), cwd=gr, capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
+        env_run("init", "-q")
+        env_run("config", "user.email", "selftest@local")
+        env_run("config", "user.name", "selftest")
+        (gr / "a.py").write_text("v1\n", encoding="utf-8")
+        env_run("add", "-A")
+        env_run("commit", "-qm", "init")
+        (gr / "a.py").write_text("v2\n", encoding="utf-8")
+        s_a, r_a = _git_state(gr), repo_fp(gr)
+        (gr / "a.py").write_text("v3\n", encoding="utf-8")
+        s_b, r_b = _git_state(gr), repo_fp(gr)
+        ok("git：已改文件再改一次，内容哈希变化 → 指纹变",
+           s_a is not None and s_b is not None and r_a != r_b, True)
+        (gr / "b.py").write_text("new1\n", encoding="utf-8")
+        t_a = _git_state(gr)
+        (gr / "b.py").write_text("new2\n", encoding="utf-8")
+        t_b = _git_state(gr)
+        ok("git：未跟踪文件改了内容，指纹也变", t_a != t_b, True)
+        # 写闸门/工程 台账不改变无 git 指纹（排除 闸门/）
+        (gr / "闸门" / "工程").mkdir(parents=True, exist_ok=True)
+        h0 = _hash_tree(gr)
+        (gr / "闸门" / "工程" / "验证-x.json").write_text("{\"a\":1}", encoding="utf-8")
+        ok("无 git：写 闸门/工程/*.json 台账不改仓库指纹", _hash_tree(gr) == h0, True)
+    finally:
+        import shutil as _sh
+        _sh.rmtree(gd, ignore_errors=True)
+
+    # ---- 默认阶段名按 profile（显式写 stages 以配置为准）
+    cfg_en = json.loads(json.dumps(cfg, ensure_ascii=False))
+    wb.apply_profile_defaults(cfg_en, {"profile": "engineering"})
+    ok("engineering 默认阶段名",
+       [s["name"] for s in cfg_en["stages"]], ["需求", "实现", "验证", "交付"])
+    cfg_en2 = json.loads(json.dumps(cfg, ensure_ascii=False))
+    wb.apply_profile_defaults(cfg_en2, {"profile": "engineering-lite"})
+    ok("lite 默认阶段名（两段）",
+       [(s["id"], s["name"]) for s in cfg_en2["stages"]],
+       [("S0", "实现"), ("S1", "交付")])
+
+    inv0 = {"cards": 0, "credentials": 0, "claims": 0, "evidence_claims": 0,
+            "manuscript": False, "manuscript_path": ""}
+    ok("守卫：前段无记录必拦",
+       wb.stage_guard("S0", "S1", inv0, {"S0": []}, cfg)[0], False)
+    ok("守卫：有记录放行",
+       wb.stage_guard("S0", "S1", inv0,
+                      {"S0": [{"gate": "preflight", "exit": 0}]}, cfg)[0], True)
+    ok("命令可读（相对仓库根）", _human([CHECK, "flow", "status"]),
+       "python 闸门/查验.py flow status")
+
+    bad = [c for c in cases if not c[1]]
+    for name, good, detail in cases:
+        print(("  PASS  " if good else "  FAIL  ") + detail)
+    print("自检 %d/%d 通过" % (len(cases) - len(bad), len(cases)))
+    return 0 if not bad else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="研究工作流：阶段 × 闸门编排")
+    ap.add_argument("cmd", nargs="?", default="status",
+                    choices=["status", "run", "record", "advance"])
+    ap.add_argument("target", nargs="?", help="advance 的目标阶段（等同 --to）")
+    ap.add_argument("--line", default=DEFAULT_LINE)
+    ap.add_argument("--stage", help="run 的阶段，默认当前段")
+    ap.add_argument("--to", help="advance 的目标阶段")
+    ap.add_argument("--gate", help="record 的闸门 id")
+    ap.add_argument("--exit", dest="code", type=int, default=0,
+                    help="record 的退出码（0/2/3）")
+    ap.add_argument("--out", default="", help="record：命令 + 真实输出摘要")
+    ap.add_argument("--note", default="", help="切段理由")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--tail", type=int, default=8, help="run 时每闸打印输出尾行数")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+
+    if a.selftest:
+        return _selftest()
+    cfg = load_cfg(a.line)
+    if a.cmd == "status":
+        return cmd_status(cfg, a.line)
+    if a.cmd == "run":
+        return cmd_run(cfg, a.line, a.stage, a.tail)
+    if a.cmd == "record":
+        if not a.gate:
+            print("❌ record 需要 --gate <id>")
+            return 2
+        return cmd_record(cfg, a.line, a.gate, a.code, a.out)
+    to = a.to or a.target
+    if not to:
+        print("❌ advance 需要目标阶段：advance --to S1 或 advance S1")
+        return 2
+    return cmd_advance(cfg, a.line, to, a.note, a.force)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

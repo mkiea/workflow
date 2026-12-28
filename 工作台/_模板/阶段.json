@@ -1,0 +1,13 @@
+{
+  "line": "（线名）",
+  "stage": "S0",
+  "since": "",
+  "gate_records": {
+    "S0": [],
+    "S1": [],
+    "S2": [],
+    "S3": []
+  },
+  "manuscript": "",
+  "note": "模板：复制后把 line 改成线名、since 改成今天；gate_records 只写命令与真实输出，不写「已通过」三个字。"
+}
