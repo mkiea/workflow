@@ -18,8 +18,8 @@ S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿�
   * gate_records 只允许两种来源：本脚本真实执行的结果，或人写的命令与输出；
   * exit 2（拒绝）/ exit 3（不足）都不算收口；--force 只放行阶段，不伪造闸门结果；
   * 记录带指纹（闸门代码 + 输入文件 sha256；真跑命令的工程闸 testplan / release
-    另加仓库内容指纹：排除根级目录后全仓库文件的内容哈希，不带 git HEAD；
-    git 仓库遵循 .gitignore（忽略产物/日志/依赖目录），无 git 退回目录遍历）：
+    另加仓库内容指纹：排除根级目录、__pycache__ 与 Markdown 文档后的文件内容哈希，
+    不带 git HEAD；git 仓库遵循 .gitignore（忽略产物/日志/依赖目录），无 git 退回目录遍历）：
     代码、输入或仓库状态变了，旧记录标「过期」，不算通过；
     前期清单闸（preflight / spec / contract 等）不带仓库指纹，免得代码一改满屏过期；
     完整输出落盘 research/evidence/audits/，台账里只存摘要。
@@ -268,16 +268,22 @@ def _code_fp() -> str:
 # 照常计入，不能因为某层目录同名就被跳过）；__pycache__ 任意层都排除。
 # 根下排除：.git 元数据、依赖、证据日志与临时目录、工作台自身（stage.json /
 # stage_log.jsonl 在记账时会被本脚本写，不能自指过期）、闸门自身（gates/engineering/*.json
-# 台账会被 check 回写 exit/out/ran_at，代码另由代码指纹覆盖）
-_REPO_SKIP_TOP = {".git", "node_modules", "research", "_tmp", "workbench", "gates"}
+# 台账会被 check 回写 exit/out/ran_at，代码另由代码指纹覆盖）、docs/ 文档目录。
+# 另外所有 Markdown 文档（*.md / *.markdown）不算运行资产：回写 README / docs 不会
+# 让 testplan / release 过期；临时截图等非运行产物请放进 .gitignore（git 仓库自动跳过）。
+_REPO_SKIP_TOP = {".git", "node_modules", "research", "_tmp", "workbench", "gates", "docs"}
 _REPO_SKIP_ANY = {"__pycache__"}
+_REPO_SKIP_SUFFIX = (".md", ".markdown")
 
 _REPO_FP = None
 
 
 def _repo_skip(rel: str) -> bool:
-    """仓库内相对路径是否排除：根级目录按 _REPO_SKIP_TOP，任意层目录按 _REPO_SKIP_ANY。"""
-    parts = rel.replace("\\", "/").split("/")
+    """仓库内相对路径是否排除：根级目录、任意层 __pycache__、Markdown 文档。"""
+    r = rel.replace("\\", "/")
+    parts = r.split("/")
+    if r.lower().endswith(_REPO_SKIP_SUFFIX):
+        return True
     return parts[0] in _REPO_SKIP_TOP or any(p in _REPO_SKIP_ANY for p in parts)
 
 
@@ -347,7 +353,8 @@ def repo_fp(root: Path | None = None) -> str:
     解决「测试通过后再改项目代码，旧通过记录仍显示 ✅」：真跑命令的工程闸
     （testplan / release）记账时连仓库内容一起记下；之后任何内容改动
     （提交与否、改了再改都算）都会让旧记录过期，只提交不改内容不会。
-    git 仓库只算已跟踪 + 未忽略文件（遵循 .gitignore），构建产物 / 日志 / 依赖目录不算。
+    git 仓库只算已跟踪 + 未忽略文件（遵循 .gitignore），构建产物 / 日志 / 依赖目录不算；
+    Markdown 文档与根级 docs/ 不算运行资产，也不让记录过期。
     """
     global _REPO_FP
     if root is not None and Path(root) != ROOT:
@@ -723,6 +730,39 @@ def status_hint(stage: str, ids: list[str], pending: list, no_req: list[str],
     return "本段必过闸已全部 exit 0；可 flow advance 进下一段。"
 
 
+def acceptance_selfcheck_hint(line: str, stage: str = "S1",
+                              spec_dir: Path | None = None,
+                              stage_name: str | None = None) -> str | None:
+    """工程线 S1（实现）收尾自查提示：对照 spec 的 acceptance 逐条确认已实现。
+
+    只提示不拦截：让「实现完 → 进 S2 验证」之间多一次对照验收判据的检查，
+    避免像「复位键恢复默认相机」这类缺口拖到 S2 真跑时才发现。
+    传了 stage_name 时只认名为「实现」的段（engineering-lite 的 S1 是交付，不提示）。
+    """
+    if stage_name is not None:
+        if stage_name != "实现":
+            return None
+    elif stage != "S1":
+        return None
+    d = Path(spec_dir) if spec_dir is not None else (ROOT / "gates" / "engineering")
+    p = d / ("spec-%s.json" % line)
+    if not p.exists():
+        return None
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    acc = [str(x).strip() for x in (doc.get("acceptance") or []) if str(x).strip()]
+    if not acc:
+        return None
+    try:
+        rel = p.relative_to(ROOT).as_posix()
+    except Exception:
+        rel = p.as_posix()
+    return ("✎ 实现收尾自查：对照 %s 的 %d 条 acceptance 逐条确认已实现"
+            "（缺项现在 S1 补齐），再进 S2 真跑验证" % (rel, len(acc)))
+
+
 def cmd_status(cfg: dict, line: str) -> int:
     if not line_dir(line).is_dir():
         print("❌ 没有这条线：%s（先把 workbench/_template 复制成 workbench/%s）"
@@ -776,6 +816,10 @@ def cmd_status(cfg: dict, line: str) -> int:
     pending = required_pending(st["stage"], gates, st["gate_records"].get(st["stage"], []))
     print("")
     print(status_hint(st["stage"], ids, pending, no_req, prof))
+    cur_name = next((s["name"] for s in cfg["stages"] if s["id"] == st["stage"]), "")
+    s1_hint = acceptance_selfcheck_hint(line, st["stage"], stage_name=cur_name)
+    if s1_hint:
+        print(s1_hint)
     gaps = [i for i in ids[:ids.index(st["stage"])]
             if not (st["gate_records"].get(i) or [])]
     if gaps:
@@ -950,6 +994,10 @@ def cmd_advance(cfg: dict, line: str, target: str, note: str, force: bool) -> in
             "from": cur, "to": target, "note": note,
         }, ensure_ascii=False) + "\n")
     print("✅ %s → %s 已写入 stage.json" % (cur, target))
+    cur_name = next((s["name"] for s in cfg["stages"] if s["id"] == cur), "")
+    s1_hint = acceptance_selfcheck_hint(line, cur, stage_name=cur_name)
+    if s1_hint:
+        print(s1_hint)
     return 0
 
 
@@ -1126,6 +1174,21 @@ def _selftest() -> int:
        "收口" in status_hint("S3", ["S0", "S1", "S2", "S3"], [], [], "research"),
        True)
 
+    # S1 收尾自查提示：对照 spec acceptance 逐条确认（只提示不拦截）
+    with tempfile.TemporaryDirectory() as td:
+        sp = Path(td)
+        (sp / "spec-demo.json").write_text(json.dumps(
+            {"slug": "demo",
+             "acceptance": ["复位键恢复默认 3D 相机", "导出截图与基线一致"]},
+            ensure_ascii=False), encoding="utf-8")
+        h1 = acceptance_selfcheck_hint("demo", "S1", spec_dir=sp)
+        ok("S1 收尾：提示对照 spec acceptance 自查",
+           bool(h1) and "2 条 acceptance" in h1, True)
+        ok("S2 不再提示", acceptance_selfcheck_hint("demo", "S2", spec_dir=sp), None)
+        ok("无 spec 台账不提示", acceptance_selfcheck_hint("missing", "S1", spec_dir=sp), None)
+        ok("非实现段（lite 的 S1 交付）不提示",
+           acceptance_selfcheck_hint("demo", "S1", spec_dir=sp, stage_name="交付"), None)
+
     # ---- 仓库状态指纹（只给真跑命令的工程闸：testplan / release）
     ok("仓库指纹只给 testplan / release",
        sorted(g["id"] for g in g_eng if g.get("repo_fp")), ["release", "testplan"])
@@ -1205,6 +1268,17 @@ def _selftest() -> int:
         (gr / "__pycache__").mkdir(exist_ok=True)
         (gr / "__pycache__" / "x.pyc").write_bytes(b"pyc")
         ok("__pycache__ 任意层都排除", repo_fp(gr) == hc0, True)
+        # Markdown 文档与根级 docs/ 不算运行资产（回写 README/docs 不让记录过期）
+        (gr / "docs").mkdir(exist_ok=True)
+        (gr / "src_md").mkdir(exist_ok=True)
+        hm0 = repo_fp(gr)
+        (gr / "README.md").write_text("# doc v1\n", encoding="utf-8")
+        (gr / "docs" / "guide.md").write_text("# guide\n", encoding="utf-8")
+        (gr / "docs" / "shot.png").write_bytes(b"png")
+        (gr / "src_md" / "note.markdown").write_text("note\n", encoding="utf-8")
+        ok("改 README / docs / *.md 不改指纹（文档不算运行资产）", repo_fp(gr) == hm0, True)
+        (gr / "src_md" / "real.py").write_text("code\n", encoding="utf-8")
+        ok("文档旁的代码文件仍计入指纹", repo_fp(gr) != hm0, True)
     finally:
         import shutil as _sh
         _sh.rmtree(gd, ignore_errors=True)

@@ -14,7 +14,9 @@
   testplan  验证矩阵：每条验收判据 → 一条命令（check 真跑并回填结果）
   release   发布闸：影响面 / 验证证据（check 真跑）/ 回滚 / 发布后检查 / 复盘；
             --lite 简版 = 变更说明 / 影响面 / 验证证据 / 回滚，不要求发布后
-            检查与复盘（engineering-lite 短路径用）
+            检查与复盘（engineering-lite 短路径用）；
+            可选 verification_from=<testplan slug>：check 自动从验证矩阵 cases
+            取命令真跑并回填 verification，不用手抄两遍命令
 
 子命令
 ------
@@ -114,13 +116,18 @@ def template(slug: str, kind: str = "release") -> dict:
         "_help": {
             "change_scope": "what=改了什么（模块/接口/配置/数据）；"
                             "affected=受影响的面（调用方/数据/部署）。",
+            "verification_from": "可选：填验证矩阵的 slug（如 lite-trial）或 testplan-<slug>；"
+                                 "填了之后 check 自动从该矩阵 cases 取 cmd 真跑并回填 verification，"
+                                 "不用手抄，verification 会被覆盖。",
             "verification": "cmd=要执行的命令（相对仓库根）；exit/out/ran_at 由 "
-                            "check 真跑后回填，手填不算验证；exit 非 0 的条目不通过。",
+                            "check 真跑后回填，手填不算验证；exit 非 0 的条目不通过。"
+                            "填了 verification_from 时可留空，由 check 自动同步生成。",
             "rollback": "trigger=什么现象触发回滚；steps=回滚步骤（每步非空）。",
             "post_checks": "发布后要验的检查项（写可观察的现象，不写「看看是否正常」）。",
             "review": "findings=复盘（符合/超出预期）；followups=遗留项或后续动作。发布后回填。",
         },
         "change_scope": {"what": "", "affected": [""]},
+        "verification_from": "",
         "verification": [{"cmd": ""}],
         "rollback": {"trigger": "", "steps": [""]},
         "post_checks": [""],
@@ -133,6 +140,46 @@ def load(slug: str, kind: str = "release"):
     if not p.exists():
         return None
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def testplan_commands(tp: dict) -> list[dict]:
+    """从验证矩阵台账生成 release 的验证条目（只带 criterion + cmd，待 check 真跑回填）。"""
+    out = []
+    for c in (tp.get("cases") or []):
+        if not isinstance(c, dict):
+            continue
+        cmd = str(c.get("cmd") or "").strip()
+        if not cmd:
+            continue
+        item = {"cmd": cmd}
+        crit = str(c.get("criterion") or "").strip()
+        if crit:
+            item["criterion"] = crit
+        out.append(item)
+    return out
+
+
+def resolve_testplan_ref(ref: str, root: Path | None = None) -> tuple[Path | None, dict | None]:
+    """解析 release 的 verification_from：可填验证矩阵 slug、testplan-<slug> 或 json 路径。
+
+    返回 (期望文件路径, 台账)；找不到或解析失败时台账为 None。
+    """
+    s = str(ref or "").strip()
+    base = Path(root) if root is not None else ROOT
+    if not s:
+        return None, None
+    if s.endswith(".json") or "/" in s or "\\" in s:
+        q = Path(s.replace("\\", "/"))
+        cand = q if q.is_absolute() else base / q
+    else:
+        slug = s[len("testplan-"):] if s.startswith("testplan-") else s
+        cand = base / "gates" / "engineering" / ("testplan-%s.json" % slug)
+    if not cand.exists():
+        return cand, None
+    try:
+        return cand, json.loads(cand.read_text(encoding="utf-8"))
+    except Exception:
+        return cand, None
 
 
 def run_entries(entries, timeout: int = DEFAULT_TIMEOUT) -> int:
@@ -266,7 +313,9 @@ def _audit_release(d: dict, lite: bool = False) -> tuple[list[str], list[str]]:
     # ② 验证证据
     vs = d.get("verification") or []
     if not vs:
-        hard.append("verification 空：没有验证证据")
+        tip = ("（已填 verification_from，先跑 release check 同步验证矩阵并真跑）"
+               if str(d.get("verification_from") or "").strip() else "")
+        hard.append("verification 空：没有验证证据" + tip)
     for i, v in enumerate(vs, 1):
         if not isinstance(v, dict):
             hard.append(f"verification[{i}] 不是对象")
@@ -347,10 +396,28 @@ def cmd_check(a) -> int:
         print(f"🔴 没有档案：{path_of(a.slug, a.kind)}\n"
               f"先跑：python gates/cli.py {a.kind} init --slug {a.slug}")
         return 2
+    dirty = False
     if a.kind in ("testplan", "release"):
+        src_ref = str(d.get("verification_from") or "").strip() if a.kind == "release" else ""
+        if src_ref:
+            tp_path, tp = resolve_testplan_ref(src_ref)
+            if tp is None:
+                print("🔴 release.verification_from 指向的验证矩阵不存在或解析失败：%s\n"
+                      "   期望文件：%s" % (src_ref, tp_path or "（无法解析）"))
+                return 2
+            gen = testplan_commands(tp)
+            if not gen:
+                print("🔴 verification_from=%s 的验证矩阵没有可用命令（cases[].cmd 为空）：%s"
+                      % (src_ref, tp_path))
+                return 2
+            d["verification"] = gen
+            dirty = True
+            print("  ↻ verification_from=%s：从 %s 同步 %d 条命令" % (src_ref, tp_path, len(gen)))
         # 真跑台账里的命令并回填 exit/out/ran_at；有执行就落盘台账
         entries = d.get("cases" if a.kind == "testplan" else "verification")
         if run_entries(entries, a.timeout):
+            dirty = True
+        if dirty:
             path_of(a.slug, a.kind).write_text(
                 json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     hard, warn = audit(d, a.kind, lite=a.lite)
@@ -405,6 +472,9 @@ def _report_release(d: dict) -> None:
     print(f"  改了什么：{cs.get('what') or '（空）'}")
     print("  受影响：" + ("；".join(_clean_list(cs.get("affected"))) or "（空）"))
     print("\n## 验证证据")
+    src = str(d.get("verification_from") or "").strip()
+    if src:
+        print(f"  验证来源：verification_from = {src}")
     for i, v in enumerate(d.get("verification") or [], 1):
         print(f"  [{i}] exit {v.get('exit')}  {v.get('cmd') or '（缺命令）'}")
         print(f"      {v.get('out') or '（缺输出摘要）'}")
@@ -611,6 +681,39 @@ def _selftest() -> int:
     n += 1
     ok += bool(warn)
     print(f"{'✅' if warn else '🔴'} 单条验证触发提醒")
+
+    # ---- verification_from：release 复用验证矩阵命令（不手抄）
+    print("-- verification_from（release 复用验证矩阵） --")
+    tp_good = good_of("testplan")
+    gen = testplan_commands(tp_good)
+    c1 = (len(gen) == 1 and gen[0].get("cmd") == tp_good["cases"][0]["cmd"]
+          and "ran_at" not in gen[0] and bool(gen[0].get("criterion")))
+    n += 1
+    ok += c1
+    print(f"{'✅' if c1 else '🔴'} 从验证矩阵 cases 生成 release 验证条目（只带 criterion+cmd）")
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        dd = Path(td) / "gates" / "engineering"
+        dd.mkdir(parents=True)
+        (dd / "testplan-demo.json").write_text(json.dumps(tp_good, ensure_ascii=False),
+                                               encoding="utf-8")
+        _, d1 = resolve_testplan_ref("demo", Path(td))
+        _, d2 = resolve_testplan_ref("testplan-demo", Path(td))
+        _, d3 = resolve_testplan_ref("gates/engineering/testplan-demo.json", Path(td))
+        p4, d4 = resolve_testplan_ref("missing", Path(td))
+        c2 = (d1 is not None and d2 is not None and d3 is not None
+              and d4 is None and p4.name == "testplan-missing.json")
+    n += 1
+    ok += c2
+    print(f"{'✅' if c2 else '🔴'} verification_from 支持 slug / testplan-<slug> / 路径，缺文件可识别")
+    d_ref = good_of("release")
+    d_ref["verification"] = []
+    d_ref["verification_from"] = "demo"
+    hard_ref, _ = audit(d_ref, "release")
+    c3 = bool(hard_ref) and any("verification_from" in h for h in hard_ref)
+    n += 1
+    ok += c3
+    print(f"{'✅' if c3 else '🔴'} 只填 verification_from 未跑 check（verification 空）→ 拒并提示")
 
     print(f"{ok}/{n} 通过")
     return 0 if ok == n else 1
