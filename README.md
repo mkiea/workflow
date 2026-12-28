@@ -100,6 +100,8 @@ python gates/cli.py selftest
 
 同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/`、`research/` 数据与 `gates/` 下各台账目录不受影响（台账与 `research/evidence/audits/` 不同步）。
 
+仓库内容指纹（只对 `testplan` / `release`）默认只排除根 `README.md` 与 4 份工作流文档；其余 Markdown（提示词 / 文章 / 样本）与 `docs/` 下的网页改了会让旧记录过期。项目自己不想触发过期的路径写在 `workbench_config.json` 的 `repo_fp_ignore`（如 `["docs/", "*.min.js"]`），临时产物优先放进 `.gitignore`。
+
 ## 许可
 
 本项目采用 [AGPL-3.0](LICENSE) 许可（GNU Affero General Public License v3.0）。

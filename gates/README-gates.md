@@ -543,7 +543,7 @@ python gates/cli.py paper --file manuscript.md --structure-only
 2026-12-27 工程线补四件事（回应「8 道必过闸没有一道会跑项目自己的测试」）：
 
 - **验证是真跑，不是真填**：`testplan` / `release` 的 `check` 把台账里登记的命令逐条真实执行（相对仓库根、shell 语义），`exit` / `out` / `ran_at` 由脚本回填进台账；audit 查 `ran_at`，手填的退出码不算。单条命令超时按 `--timeout`（默认 600s）中止，记 `exit 124`。`flow run` 走同一条路（工程闸的命令就是 `check`）。
-- **仓库内容进指纹（只给真跑命令的 `testplan` / `release`）**：这两个闸记账时 `fp` 多一个 `repo` 字段——全仓库文件的**路径 + 内容哈希**，**不带 git `HEAD`**（只提交不改内容不变，改内容无论是否提交都过期）；相对全库目录遍历优先用 `git ls-files -co --exclude-standard` 取已跟踪+未忽略文件，遵循 `.gitignore`，忽略的产物/日志/`.venv`/子目录 `node_modules` 不计入，无 git 时退回遍历。只排除仓库根下的 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`、`docs/`，任意层 `__pycache__/`，以及所有 `*.md` / `*.markdown` 文档（回写 README/docs 不算运行资产；临时截图等非运行产物放 `.gitignore`）；嵌套的 `src/research/` 照常计入。测试通过后再改项目代码，旧记录 ⚠️ 过期，必须重跑；排除根下 `gates/` 是为了不让 `check` 回写台账把别的闸打成过期。`preflight` / `spec` / `contract` 等前期清单闸与研究闸不带仓库指纹，只按输入指纹过期。
+- **仓库内容进指纹（只给真跑命令的 `testplan` / `release`）**：这两个闸记账时 `fp` 多一个 `repo` 字段——全仓库文件的**路径 + 内容哈希**，**不带 git `HEAD`**（只提交不改内容不变，改内容无论是否提交都过期）；相对全库目录遍历优先用 `git ls-files -co --exclude-standard` 取已跟踪+未忽略文件，遵循 `.gitignore`，忽略的产物/日志/`.venv`/子目录 `node_modules` 不计入，无 git 时退回遍历。只排除仓库根下的 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`，任意层 `__pycache__/`，以及**确定的说明文档**（根 `README.md` 与主仓库带下来的 `docs/workflow.md`、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`）；其余 Markdown（提示词 / 文章 / 测试样本）与 `docs/` 下的网页（如 `docs/index.html`）都算运行内容，改了必须过期；项目自定义忽略写 `workbench_config.json` 的 `repo_fp_ignore`（`dir/` 前缀、含 `* ?` 通配符、无 `/` 匹配任意层文件名、其余精确路径；只影响新记账的记录）。嵌套的 `src/research/` 照常计入。测试通过后再改项目代码，旧记录 ⚠️ 过期，必须重跑；排除根下 `gates/` 是为了不让 `check` 回写台账把别的闸打成过期。`preflight` / `spec` / `contract` 等前期清单闸与研究闸不带仓库指纹，只按输入指纹过期。
 - **release 可复用验证矩阵命令**：`gates/engineering/release-<slug>.json` 加 `"verification_from": "<testplan slug>"`，`release check` 自动从 `testplan-<slug>.json` 的 `cases[].cmd` 取命令真跑并回填 `verification`（每次 check 重新同步，不漂移）；`verification_from` 指向缺失台账或无可用命令 → 直接 exit 2。
 - **S1（实现）收尾自查提示**：`engineering` 线当前在 S1 时，`flow status` 与 `flow advance` 会提示对照 `gates/engineering/spec-<线>.json` 的 acceptance 逐条确认已实现（只提示不拦截；`engineering-lite` 的 S1 是交付，不提示）。
 - **`flow record` 只接受手工闸**：有自动命令的闸（`spec` / `contract` / `testplan` / `release` / `selftest` 等）调用 `flow record` 一律拒绝（返回 2），必须 `flow run` 真跑；不能靠手写 `--out` 绕过。
@@ -562,6 +562,11 @@ python gates/cli.py paper --file manuscript.md --structure-only
 - **`flow advance` 前进必须写理由**：前进（含 `--force`）要求 `--note` 至少 4 字，否则 exit 2；回退放行、可不写。避免切段流水里出现无理由的空 note。
 - **lite 适用面提示**：`profile=engineering-lite` 时 `flow status` 多一行提示——两闸只适合表现层 / 小改动，涉及接口、契约、数据边界或绑定改用 `engineering`（spec / contract 先行）；`release --lite` 的警告明确 `post_checks` / `review` 可留空、正式发布去掉 `--lite` 补齐。
 - **同步与迁移**：`sync.py` 新增 `--migrate-legacy`（旧中文布局 → 英文布局，改写 `line` / `inventory` / 台账 `slug` / `verification_from` / 日志路径）、`--rename-line 旧=新`（旧线名改 ASCII，可重复）、`--remove-legacy`（旧目录移入 `_legacy_backup/<时间戳>/`）、`--selftest`；同步跳过 `gates/engineering/`、`gates/usage/`、`gates/overfit/`、`gates/pending/`、`research/evidence/audits/`，主仓库不再携带 `lite-trial` 样例台账与日志。
+
+2026-12-28 仓库指纹收窄（实测漏洞修复）：
+
+- **不再排除所有 `.md` 与整个 `docs/`**：默认只排除根 `README.md` 与主仓库带下来的 4 份工作流文档（`docs/workflow.md`、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`）；`src/prompts/system.md`、`docs/index.html`、网站文章、测试样本等运行内容改了照样让 `testplan` / `release` 过期。
+- **项目自定义忽略**：`workbench_config.json` 新增 `repo_fp_ignore`（字符串列表），支持 `dir/` 前缀、`* ?` 通配符（无 `/` 时匹配任意层文件名）与精确相对路径；忽略项随记录指纹写入 `fp.repo_ignore`，只影响新记账的记录。临时产物仍优先放进 `.gitignore`。
 
 现有 S2 审计产物（原位保留，未搬动）：
 

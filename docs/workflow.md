@@ -479,13 +479,13 @@ python gates/flow.py --selftest
 | `ok` | 是否 `exit === 0` |
 | `out` | 输出摘要（过长会截断，最多约 1200 字符） |
 | `log` | 原始输出落盘路径 |
-| `fp` | 指纹：`{ code, inputs, repo? }`（`repo` 只有真跑命令的工程闸 `testplan` / `release` 有） |
+| `fp` | 指纹：`{ code, inputs, repo?, repo_ignore? }`（`repo` 只有真跑命令的工程闸 `testplan` / `release` 有；`repo_ignore` 为项目声明的忽略项） |
 
 **指纹与过期**
 
 - **代码指纹**：`gates/` 下所有 `.py` 文件按路径排序后整体哈希（取前 16 位）。闸门逻辑一改，旧记录自动标 ⚠️ 过期。
 - **输入指纹**：闸门登记的关键输入文件逐个计算 sha256（取前 16 位）。输入一改或文件被删，旧记录自动标 ⚠️ 过期。
-- **仓库内容指纹（只给 `testplan` / `release`）**：`fp.repo` = 排除根级目录后全仓库文件的**路径 + 内容哈希**，**不带 git `HEAD`**：只提交、内容不变时指纹不变（记录不过期）；改了内容无论是否提交、改过再改都会变。git 仓库用 `git ls-files -co --exclude-standard` 取「已跟踪 + 未忽略」文件，**遵循 `.gitignore`**（构建产物、日志、`.venv`、子目录 `node_modules` 等忽略文件不算）；没有 git 或不在仓库里时退回全目录遍历（按文件内容算）。**测试通过后再改项目代码，旧记录自动过期**，堵住「改了代码旧 ✅ 还挂着」的漏洞。只排除**仓库根下**的 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`、`docs/`，任意层的 `__pycache__/`，以及所有 `*.md` / `*.markdown` 文档（回写 README / docs 不算运行资产，不会让 `testplan` / `release` 过期；临时截图等非运行产物放进 `.gitignore` 即可跳过）；嵌套在 `src/research/` 这类子目录里的代码照常计入。`research/` 是证据日志，`workbench/` 与 `gates/` 是记账自写文件（stage.json、`gates/engineering/*.json` 台账会被 check 回写），不排除就会让闸门互相打成过期。前期清单闸（`spec` / `contract` / `usage` / `overfit` / `selftest`）和全部研究闸（含研究线的 `preflight`）不带仓库指纹：它们的记录只管「当时那份清单写过」，不该跟着项目代码改动一直变 ⚠️（台账本身改了仍按输入指纹过期）。
+- **仓库内容指纹（只给 `testplan` / `release`）**：`fp.repo` = 排除根级目录后全仓库文件的**路径 + 内容哈希**，**不带 git `HEAD`**：只提交、内容不变时指纹不变（记录不过期）；改了内容无论是否提交、改过再改都会变。git 仓库用 `git ls-files -co --exclude-standard` 取「已跟踪 + 未忽略」文件，**遵循 `.gitignore`**（构建产物、日志、`.venv`、子目录 `node_modules` 等忽略文件不算）；没有 git 或不在仓库里时退回全目录遍历（按文件内容算）。**测试通过后再改项目代码，旧记录自动过期**，堵住「改了代码旧 ✅ 还挂着」的漏洞。只排除**仓库根下**的 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`，任意层的 `__pycache__/`，以及**确定的说明文档**（根 `README.md` 与主仓库带下来的 `docs/workflow.md`、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`）；其余 Markdown（如 `src/prompts/system.md`、网站文章、测试样本）与 `docs/` 下的网页（如 `docs/index.html`）都算运行内容，改了照样过期；嵌套在 `src/research/` 这类子目录里的代码照常计入。项目自己不想触发过期的路径写在 `workbench_config.json` 的 `repo_fp_ignore`（如 `["docs/", "assets/", "*.min.js"]`：`dir/` 按路径前缀、含 `* ?` 的通配符、无 `/` 时匹配任意层文件名、其余精确相对路径），生效于新记账的记录。`research/` 是证据日志，`workbench/` 与 `gates/` 是记账自写文件（stage.json、`gates/engineering/*.json` 台账会被 check 回写），不排除就会让闸门互相打成过期。前期清单闸（`spec` / `contract` / `usage` / `overfit` / `selftest`）和全部研究闸（含研究线的 `preflight`）不带仓库指纹：它们的记录只管「当时那份清单写过」，不该跟着项目代码改动一直变 ⚠️（台账本身改了仍按输入指纹过期）。
 - 老记录没有 `fp` 字段时不判过期，但也不能假装它现在仍成立。
 - 过期不算通过，`advance` 会被拦，必须重跑并写入新记录；旧记录保留用于追溯。
 
@@ -740,7 +740,7 @@ python gates/cli.py selftest              # 全部闸门自检（任一项红先
 | **非必过闸** | 参考项，不阻塞推进，但未结（🟡 / 🔴 / ⚠️）会列入「未结事项」 |
 | **手工闸** | 没有自动命令、需要人执行并 `flow record` 记账的闸门 |
 | **`gate_records`** | 各阶段闸门执行记录的账本，存放在 `stage.json` |
-| **指纹 `fp`** | 闸门代码哈希 + 输入文件 sha256（`testplan` / `release` 另加仓库内容指纹 `repo`：排除根级目录、Markdown 文档后的文件路径+内容哈希，不带 git HEAD，git 仓库遵循 `.gitignore`，只提交不改内容不变，回写 README/docs 不过期）；用于判断旧记录是否过期 |
+| **指纹 `fp`** | 闸门代码哈希 + 输入文件 sha256（`testplan` / `release` 另加仓库内容指纹 `repo`：排除根级目录、`__pycache__` 与确定的说明文档后的文件路径+内容哈希，不带 git HEAD，git 仓库遵循 `.gitignore`，只提交不改内容不变；改根 README 与工作流文档不过期，改提示词 / 网页等运行内容会过期，项目可用 `repo_fp_ignore` 声明忽略）；用于判断旧记录是否过期 |
 | **过期 ⚠️** | 有记录，但代码或输入与记账时不一致；不算通过，必须重跑 |
 | **收口** | 某阶段的闸门记录齐备且无未结事项 |
 | **未结事项** | 所有 🟡 不足 / 🔴 拒绝 / ⚠️ 过期的记录（含非必过闸） |

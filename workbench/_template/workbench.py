@@ -51,6 +51,7 @@ DEFAULT_CFG = {
     "final_stage": "S3",
     "require_manuscript": True,
     "final_evidence_min": 1,
+    "repo_fp_ignore": [],
     "inventory": {
         "cards": {"dir": "cards", "pattern": "*.md", "exclude_prefix": "_"},
         "credentials": {"dir": "credentials", "pattern": "*-deepread.json", "recursive": True},
