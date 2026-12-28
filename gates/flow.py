@@ -18,7 +18,8 @@ S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿�
   * gate_records 只允许两种来源：本脚本真实执行的结果，或人写的命令与输出；
   * exit 2（拒绝）/ exit 3（不足）都不算收口；--force 只放行阶段，不伪造闸门结果；
   * 记录带指纹（闸门代码 + 输入文件 sha256；真跑命令的工程闸 testplan / release
-    另加仓库内容指纹：排除根级目录后全仓库文件的内容哈希，不带 git HEAD）：
+    另加仓库内容指纹：排除根级目录后全仓库文件的内容哈希，不带 git HEAD；
+    git 仓库遵循 .gitignore（忽略产物/日志/依赖目录），无 git 退回目录遍历）：
     代码、输入或仓库状态变了，旧记录标「过期」，不算通过；
     前期清单闸（preflight / spec / contract 等）不带仓库指纹，免得代码一改满屏过期；
     完整输出落盘 research/evidence/audits/，台账里只存摘要。
@@ -280,14 +281,46 @@ def _repo_skip(rel: str) -> bool:
     return parts[0] in _REPO_SKIP_TOP or any(p in _REPO_SKIP_ANY for p in parts)
 
 
+def _git_files(root: Path) -> list[str] | None:
+    """git 可用时返回文件清单（已跟踪 + 未跟踪且未忽略，遵循 .gitignore）。
+
+    `git ls-files -co --exclude-standard -z`：跳过忽略文件（构建产物、日志、
+    `.venv`、子目录 `node_modules` 等），但清单与 HEAD 无关，只提交不影响。
+    git 不可用或不在仓库里时返回 None，由调用方退回目录遍历。
+    """
+    try:
+        r = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"],
+                           cwd=root, capture_output=True, timeout=30)
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    return sorted({x for x in r.stdout.decode("utf-8", errors="replace").split("\0") if x})
+
+
 def _hash_tree(root: Path | None = None) -> str:
     """仓库内容指纹：排除目录后对全仓库文件（路径 + 内容）整体哈希。
 
     不带 git HEAD：只提交、内容不变时指纹不变（记录不过期）；改了内容
     （无论是否提交、改了又改）指纹都会变。
+    git 仓库优先用 `_git_files` 的文件清单（遵循 .gitignore，跳过构建产物 / 日志 /
+    `.venv` / 子目录 `node_modules`）；没有 git 或不在仓库里时退回全目录遍历。
     """
     base = Path(root) if root is not None else ROOT
     h = hashlib.sha256()
+    files = _git_files(base)
+    if files is not None:
+        for rel in files:
+            if _repo_skip(rel):
+                continue
+            p = base / rel
+            h.update(rel.replace("\\", "/").encode("utf-8"))
+            h.update(b"\0")
+            try:
+                h.update(p.read_bytes() if p.is_file() else b"missing")
+            except Exception:
+                h.update(b"unreadable")
+        return h.hexdigest()[:16]
 
     def walk(d: Path, rel: str) -> None:
         for p in sorted(d.iterdir(), key=lambda q: q.name):
@@ -314,6 +347,7 @@ def repo_fp(root: Path | None = None) -> str:
     解决「测试通过后再改项目代码，旧通过记录仍显示 ✅」：真跑命令的工程闸
     （testplan / release）记账时连仓库内容一起记下；之后任何内容改动
     （提交与否、改了再改都算）都会让旧记录过期，只提交不改内容不会。
+    git 仓库只算已跟踪 + 未忽略文件（遵循 .gitignore），构建产物 / 日志 / 依赖目录不算。
     """
     global _REPO_FP
     if root is not None and Path(root) != ROOT:
@@ -1138,6 +1172,22 @@ def _selftest() -> int:
             _g("add", "-A")
             _g("commit", "-qm", "init")
             ok("只提交、内容不变 → 指纹不变", repo_fp(gr) == before, True)
+            # .gitignore 忽略的产物 / 日志 / .venv / 子目录 node_modules 不进指纹
+            (gr / ".gitignore").write_text("dist/\n*.log\n.venv/\nnode_modules/\n", encoding="utf-8")
+            gi0 = repo_fp(gr)
+            (gr / "dist").mkdir(exist_ok=True)
+            (gr / "dist" / "bundle.js").write_text("build\n", encoding="utf-8")
+            (gr / "run.log").write_text("log\n", encoding="utf-8")
+            (gr / ".venv").mkdir(exist_ok=True)
+            (gr / ".venv" / "lib.py").write_text("venv\n", encoding="utf-8")
+            (gr / "sub" / "node_modules").mkdir(parents=True, exist_ok=True)
+            (gr / "sub" / "node_modules" / "x.js").write_text("dep\n", encoding="utf-8")
+            ok("git 仓库：.gitignore 忽略的产物/日志/.venv/子目录 node_modules 不改指纹",
+               repo_fp(gr) == gi0, True)
+            (gr / "sub" / "real.py").write_text("real1\n", encoding="utf-8")
+            gi1 = repo_fp(gr)
+            (gr / "sub" / "real.py").write_text("real2\n", encoding="utf-8")
+            ok("git 仓库：忽略目录旁的正常文件改动仍改指纹", repo_fp(gr) != gi1, True)
         # 根部 research/ 排除，但嵌套 src/research/ 必须计入
         (gr / "research").mkdir(exist_ok=True)
         h0 = repo_fp(gr)

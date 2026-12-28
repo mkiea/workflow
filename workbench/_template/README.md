@@ -97,7 +97,7 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 - 切换发生在**阶段边界**（`phase_profile: {"S1": "engineering"}`），不是新开项目；
 - 共享的是底座（指纹过期、收口记录、日志、守卫），不是门槛尺度；
 - **默认阶段名按 profile**：`research` 检索/研究/回溯审计/成稿；`engineering` 需求/实现/验证/交付；`engineering-lite` 实现/交付。模板配置不写 `stages` / `final_stage` / `hints`，复制后只改 `profile` 就生效；要自定义阶段再显式写 `stages`（写了就以配置为准）；
-- **真跑命令的工程闸（`testplan` / `release`）记录带仓库内容指纹**：全仓库文件路径与内容哈希，不带 git HEAD（只提交不改内容不变，改内容即过期）；只排除仓库根下 `research/`、`workbench/`、`gates/` 等目录与任意层 `__pycache__/`，嵌套 `src/research/` 照常计入——测试通过后再改项目代码（改过再改也算），旧记录自动 ⚠️ 过期，必须重跑；`spec` / `contract` / `usage` / `overfit` / `selftest` 等前期清单闸不带，台账本身改了才过期；
+- **真跑命令的工程闸（`testplan` / `release`）记录带仓库内容指纹**：全仓库文件路径与内容哈希，不带 git HEAD（只提交不改内容不变，改内容即过期）；git 仓库用 `git ls-files -co --exclude-standard` 遵循 `.gitignore`（产物/日志/`.venv`/子目录 `node_modules` 不计入）；只排除仓库根下 `research/`、`workbench/`、`gates/` 等目录与任意层 `__pycache__/`，嵌套 `src/research/` 照常计入——测试通过后再改项目代码（改过再改也算），旧记录自动 ⚠️ 过期，必须重跑；`spec` / `contract` / `usage` / `overfit` / `selftest` 等前期清单闸不带，台账本身改了才过期；
 - **`flow record` 只接受手工闸**：有自动命令的闸必须 `flow run` 真跑，`record` 写 `testplan` 之类一律拒绝；
 - 工程线四道清单闸：`python gates/cli.py <spec|contract|testplan|release> init --slug <线>` 建档案 `gates/engineering/<需求|接口|验证|发布>-<线>.json`，填完 `… check --slug <线>`（testplan / release 会真跑台账里的命令并回填 exit/out/ran_at，手填不算）；缺项 ⇒ exit 2，`flow advance` 对应段的必过闸也认它；
 - **必过闸为空 ≠ 通过**：任何一段在所选 profile 下没有必过闸时，`flow status` 会标出、`flow advance` 会拒绝推进并提示先定门槛或加 `--force --note`（安全网）。
