@@ -25,7 +25,7 @@
     selftest                          自检（四种闸全跑）
 
 全局参数：--kind spec|contract|testplan|release（默认 release）
-档案位置：闸门/工程/<前缀>-<slug>.json（需求 / 接口 / 验证 / 发布）
+档案位置：gates/engineering/<前缀>-<slug>.json（需求 / 接口 / 验证 / 发布）
 """
 import argparse
 import datetime as dt
@@ -38,7 +38,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
-DIR = ROOT / "闸门" / "工程"
+DIR = ROOT / "gates" / "engineering"
 
 MIN_TEXT = 10      # 问题 / 复盘 / 兼容策略的最少字数（归一化后）
 MIN_OUT = 5        # 验证输出摘要的最少字数
@@ -46,10 +46,10 @@ MIN_STEP = 4       # 回滚步骤 / 需求条目的最少字数
 DEFAULT_TIMEOUT = 600   # 单条验证命令超时秒数（超时记 exit 124）
 
 KINDS = {
-    "spec": {"label": "需求与约束闸", "prefix": "需求"},
-    "contract": {"label": "接口契约闸", "prefix": "接口"},
-    "testplan": {"label": "验证矩阵闸", "prefix": "验证"},
-    "release": {"label": "发布闸", "prefix": "发布"},
+    "spec": {"label": "需求与约束闸", "prefix": "spec"},
+    "contract": {"label": "接口契约闸", "prefix": "contract"},
+    "testplan": {"label": "验证矩阵闸", "prefix": "testplan"},
+    "release": {"label": "发布闸", "prefix": "release"},
 }
 
 
@@ -312,7 +312,7 @@ def cmd_init(a) -> int:
         return 2
     p.write_text(json.dumps(template(a.slug, a.kind), ensure_ascii=False, indent=2),
                  encoding="utf-8")
-    print(f"→ {p}\n填完后跑：python 闸门/查验.py {a.kind} check --slug {a.slug}")
+    print(f"→ {p}\n填完后跑：python gates/cli.py {a.kind} check --slug {a.slug}")
     return 0
 
 
@@ -321,7 +321,7 @@ def cmd_check(a) -> int:
     label = KINDS[a.kind]["label"]
     if d is None:
         print(f"🔴 没有档案：{path_of(a.slug, a.kind)}\n"
-              f"先跑：python 闸门/查验.py {a.kind} init --slug {a.slug}")
+              f"先跑：python gates/cli.py {a.kind} init --slug {a.slug}")
         return 2
     if a.kind in ("testplan", "release"):
         # 真跑台账里的命令并回填 exit/out/ran_at；有执行就落盘台账
@@ -468,7 +468,7 @@ def _selftest() -> int:
             d["interfaces"] = [{
                 "name": "flow.gates_for",
                 "shape": "gates_for(cfg, line) -> list[dict]",
-                "callers": ["工作流.py 的 run/advance"],
+                "callers": ["flow.py 的 run/advance"],
             }]
             d["compat"] = {
                 "breaking": False,
@@ -478,7 +478,7 @@ def _selftest() -> int:
         elif kind == "testplan":
             d["cases"] = [{
                 "criterion": "工程线四道闸自检全绿",
-                "cmd": "python 闸门/工程闸门.py selftest",
+                "cmd": "python gates/engineering_gate.py selftest",
                 "exit": 0,
                 "out": "29/29 通过",
                 "ran_at": "2026-12-27 12:00:00",
@@ -486,15 +486,15 @@ def _selftest() -> int:
         else:
             d["change_scope"] = {
                 "what": "改了 flow 的 profile 分派与末段门槛默认值",
-                "affected": ["工作流.py 的 advance 分支", "工作台配置.json 模板"],
+                "affected": ["flow.py 的 advance 分支", "workbench_config.json 模板"],
             }
             d["verification"] = [{
-                "cmd": "python 闸门/工作流.py --selftest", "exit": 0,
+                "cmd": "python gates/flow.py --selftest", "exit": 0,
                 "out": "自检 43/43 通过",
                 "ran_at": "2026-12-27 12:00:00",
             }]
             d["rollback"] = {"trigger": "advance 放行行为与旧版不一致",
-                             "steps": ["git checkout 上一个提交的 工作流.py", "重跑 selftest"]}
+                             "steps": ["git checkout 上一个提交的 flow.py", "重跑 selftest"]}
             d["post_checks"] = ["flow status 显示 profile 行"]
             d["review"] = {"findings": "profile 拆分后研究线行为与拆分前一致，无回归",
                            "followups": []}

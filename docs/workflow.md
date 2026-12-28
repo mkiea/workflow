@@ -1,9 +1,9 @@
 # 工作流说明
 
-> 配套图：[工作流全景图](./工作流全景图.png) · [闸门工作流详解](./闸门工作流详解.png)
+> 配套图：[工作流全景图](./workflow-overview.png) · [闸门工作流详解](./gate-workflow.png)
 >
 > 本文只讲工作流本身：三类工作流、工程型 UI Design & Validation 子流程、闸门工作流（S0 → S3）与工作台守卫。不涉及平台实现、接口或资源调度。
-> 模板的设计原则（适配、特化、文档规模自适应、约束分级）单独成文：[设计原则.md](./设计原则.md)。
+> 模板的设计原则（适配、特化、文档规模自适应、约束分级）单独成文：[design-principles.md](./design-principles.md)。
 
 ## 目录
 
@@ -17,13 +17,13 @@
 - [7. 快速上手](#7-快速上手)
 - [8. 相关工作流文档](#8-相关工作流文档)
 - [9. 术语表](#9-术语表)
-- [设计原则（独立文档）](./设计原则.md)
+- [设计原则（独立文档）](./design-principles.md)
 
 ---
 
 ## 0. 一页看懂
 
-![工作流全景图](./工作流全景图.png)
+![工作流全景图](./workflow-overview.png)
 
 工作流由三层组成：
 
@@ -39,7 +39,7 @@
 2. **空必过闸 ≠ 通过**：某一段没有必过闸时，`advance` 拒绝放行。
 3. **记录只认真实执行**：闸门真实运行结果，或人写的命令 + 真实输出；不认「已通过」三个字。
 
-再加一条模板原则：**模板提供起点，不预设终点**——可参考、可裁剪、可调整，不可机械照搬（详见 [设计原则.md](./设计原则.md)）。
+再加一条模板原则：**模板提供起点，不预设终点**——可参考、可裁剪、可调整，不可机械照搬（详见 [design-principles.md](./design-principles.md)）。
 
 ---
 
@@ -50,7 +50,7 @@
 | 主线 | 作用 | 范围 | 产物 |
 |---|---|---|---|
 | **任务类工作流** | 按任务性质选择做事方式 | 研究型 / 工程型 / 通用型；每类有阶段、规则、工具、上下文、验收标准 | 阶段推进 + 验收清单；工程型涉及 UI 时调用 UI 子流程 |
-| **闸门工作流** | 把硬证据与推进条件接成可记账、可拦截的流程 | `profile`：`research` / `engineering` / `engineering-lite` / `hybrid`；阶段统一用 S0 → S3，默认段名按 profile（研究线 检索→研究→回溯审计→成稿；工程线 需求→实现→验证→交付；lite 实现→交付） | `gate_records` 闸门记录 + `阶段记录.jsonl` 切段流水 |
+| **闸门工作流** | 把硬证据与推进条件接成可记账、可拦截的流程 | `profile`：`research` / `engineering` / `engineering-lite` / `hybrid`；阶段统一用 S0 → S3，默认段名按 profile（研究线 检索→研究→回溯审计→成稿；工程线 需求→实现→验证→交付；lite 实现→交付） | `gate_records` 闸门记录 + `stage_log.jsonl` 切段流水 |
 
 ### 1.2 关系
 
@@ -292,7 +292,7 @@
 
 ## 4. 闸门工作流：S0 → S3
 
-![闸门工作流详解](./闸门工作流详解.png)
+![闸门工作流详解](./gate-workflow.png)
 
 闸门工作流把「闸门」与「工作台阶段守卫」接成一条可记账、可拦截的流程。它只做四件事：
 
@@ -313,7 +313,7 @@
 | `engineering` | 需求 | 实现 | 验证 | 交付 |
 | `engineering-lite` | 实现 | 交付 | —（无此段） | —（无此段） |
 
-- 在 `工作台配置.json` 里**显式写 `stages` 时以配置为准**（id 仍建议用 S0…S3，不新增阶段 id）。
+- 在 `workbench_config.json` 里**显式写 `stages` 时以配置为准**（id 仍建议用 S0…S3，不新增阶段 id）。
 - 研究线默认段名对应的重点：
 
 | 阶段 | 重点（research 默认名） | 通过后的典型产物 |
@@ -353,7 +353,7 @@
 
 工程线复用两类都成立的用法、过拟合、自检，加工程专属四道清单闸；研究专属闸（`preflight` 开题撞车、`ready` / `answer` / `paper`）不搬过来——工程线不做文献撞车检查，需求由 `spec` 台账把关。
 
-**`waivers` 不适用声明**：`usage` / `overfit` 这类条件闸，只在涉及调参、选模型或引入新方法时才应该必过。本次不涉及就在 `工作台配置.json` 写：
+**`waivers` 不适用声明**：`usage` / `overfit` 这类条件闸，只在涉及调参、选模型或引入新方法时才应该必过。本次不涉及就在 `workbench_config.json` 写：
 
 ```json
 "waivers": {"usage": "本次为纯文档修复，不调参不选模型不引入新方法"}
@@ -377,7 +377,7 @@
 - 按 `phase_profile` 逐段指定 `research` / `engineering`，例如 `{"S1": "engineering"}`；未指定段默认 `research`。
 - 切换发生在阶段边界，不是新开项目；共享底座（指纹过期、收口记录、日志、守卫），不共享门槛尺度。
 - 任何一段在所选 profile 下没有必过闸时，`status` 会标出，`advance` 会拒绝推进并提示先定门槛或加 `--force --note`（**空集合 ≠ 通过**）。
-- 末段门槛默认按 profile：`require_manuscript` / `final_evidence_min` 不写时，研究线默认 `true / 1`（进末段要有稿件与至少 1 条 `level=evidence` 的 claims），工程线与 engineering-lite（含 hybrid 末段划给工程线）默认 `false / 0`；要覆盖就在 `工作台配置.json` 显式写。
+- 末段门槛默认按 profile：`require_manuscript` / `final_evidence_min` 不写时，研究线默认 `true / 1`（进末段要有稿件与至少 1 条 `level=evidence` 的 claims），工程线与 engineering-lite（含 hybrid 末段划给工程线）默认 `false / 0`；要覆盖就在 `workbench_config.json` 显式写。
 
 ### 4.3 闸门状态
 
@@ -401,26 +401,26 @@
 
 ### 4.4 命令
 
-入口：`python 闸门/查验.py flow …`（等价于直接运行 `python 闸门/工作流.py …`）。
+入口：`python gates/cli.py flow …`（等价于直接运行 `python gates/flow.py …`）。
 
 ```bash
 # 看状态：阶段、库存、每段闸门状态、未结事项、推进提示
-python 闸门/查验.py flow status --line <线>
+python gates/cli.py flow status --line <线>
 
 # 跑本段可自动化的闸门，逐闸真实记账；--stage 可指定阶段，--tail 控制输出尾行数
-python 闸门/查验.py flow run --line <线> [--stage Sx] [--tail 3]
+python gates/cli.py flow run --line <线> [--stage Sx] [--tail 3]
 
 # 手工闸记账：必须写清命令与真实输出摘要
-python 闸门/查验.py flow record --line <线> --gate <id> --exit <0|2|3> --out "命令 + 真实输出摘要"
+python gates/cli.py flow record --line <线> --gate <id> --exit <0|2|3> --out "命令 + 真实输出摘要"
 
 # 切段：先过工作台阶段守卫，再要求本段必过闸全部 exit 0
-python 闸门/查验.py flow advance --line <线> --to Sx --note "切段理由"
+python gates/cli.py flow advance --line <线> --to Sx --note "切段理由"
 
 # 确需跳段：--force 必须配 --note
-python 闸门/查验.py flow advance --line <线> --to Sx --force --note "确需跳段的理由"
+python gates/cli.py flow advance --line <线> --to Sx --force --note "确需跳段的理由"
 
 # 自检
-python 闸门/工作流.py --selftest
+python gates/flow.py --selftest
 ```
 
 **退出码约定**
@@ -480,15 +480,15 @@ python 闸门/工作流.py --selftest
 
 **指纹与过期**
 
-- **代码指纹**：`闸门/` 下所有 `.py` 文件按路径排序后整体哈希（取前 16 位）。闸门逻辑一改，旧记录自动标 ⚠️ 过期。
+- **代码指纹**：`gates/` 下所有 `.py` 文件按路径排序后整体哈希（取前 16 位）。闸门逻辑一改，旧记录自动标 ⚠️ 过期。
 - **输入指纹**：闸门登记的关键输入文件逐个计算 sha256（取前 16 位）。输入一改或文件被删，旧记录自动标 ⚠️ 过期。
-- **仓库状态指纹（只给 `testplan` / `release`）**：`fp.repo` = git `HEAD` 提交 + 未提交改动（每个改动 / 未跟踪文件的**路径 + 内容 sha256**，`-uall` 展开未跟踪目录）的哈希；没有 git 时降级为全仓库文件哈希（路径 + 内容）。**测试通过后再改项目代码（提交与否、改过再改都算），旧记录自动过期**，堵住「改了代码旧 ✅ 还挂着」的漏洞。排除 `调研/`、`工作台/`、`闸门/`、`_tmp/`、`node_modules/`、`.git/`、`__pycache__/`——`调研/` 是证据日志，`工作台/` 与 `闸门/` 是记账自写文件（阶段.json、`闸门/工程/*.json` 台账会被 check 回写），不排除就会让闸门互相打成过期。前期清单闸（`spec` / `contract` / `usage` / `overfit` / `selftest`）和全部研究闸（含研究线的 `preflight`）不带仓库指纹：它们的记录只管「当时那份清单写过」，不该跟着项目代码改动一直变 ⚠️（台账本身改了仍按输入指纹过期）。
+- **仓库状态指纹（只给 `testplan` / `release`）**：`fp.repo` = git `HEAD` 提交 + 未提交改动（每个改动 / 未跟踪文件的**路径 + 内容 sha256**，`-uall` 展开未跟踪目录）的哈希；没有 git 时降级为全仓库文件哈希（路径 + 内容）。**测试通过后再改项目代码（提交与否、改过再改都算），旧记录自动过期**，堵住「改了代码旧 ✅ 还挂着」的漏洞。排除 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`、`__pycache__/`——`research/` 是证据日志，`workbench/` 与 `gates/` 是记账自写文件（stage.json、`gates/engineering/*.json` 台账会被 check 回写），不排除就会让闸门互相打成过期。前期清单闸（`spec` / `contract` / `usage` / `overfit` / `selftest`）和全部研究闸（含研究线的 `preflight`）不带仓库指纹：它们的记录只管「当时那份清单写过」，不该跟着项目代码改动一直变 ⚠️（台账本身改了仍按输入指纹过期）。
 - 老记录没有 `fp` 字段时不判过期，但也不能假装它现在仍成立。
 - 过期不算通过，`advance` 会被拦，必须重跑并写入新记录；旧记录保留用于追溯。
 
 **原始输出与摘要**
 
-- 完整输出落盘：`调研/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`（重名自动加序号）。
+- 完整输出落盘：`research/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`（重名自动加序号）。
 - 台账里只存摘要，不塞全文；`status` 会显示最近一条记录的日志路径。
 
 **记录来源**
@@ -502,34 +502,34 @@ python 闸门/工作流.py --selftest
 
 ### 4.7 工作台文件与结构
 
-每条工作线一个目录：`工作台/<线>/`。
+每条工作线一个目录：`workbench/<line>/`。
 
 | 文件 | 作用 |
 |---|---|
-| `工作台.py` | `status / next / stage` + 阶段守卫；不手改；闸门编排交给 `flow` |
-| `工作台配置.json` | 线名、阶段表、profile、库存路径、提示语；复制模板时改 |
-| `阶段.json` | 当前阶段 + 各段 `gate_records`（人写记录，脚本切阶段） |
-| `阶段记录.jsonl` | 切段流水：谁、何时、从哪到哪、理由（`--note`），首次切段时自动生成 |
+| `workbench.py` | `status / next / stage` + 阶段守卫；不手改；闸门编排交给 `flow` |
+| `workbench_config.json` | 线名、阶段表、profile、库存路径、提示语；复制模板时改 |
+| `stage.json` | 当前阶段 + 各段 `gate_records`（人写记录，脚本切阶段） |
+| `stage_log.jsonl` | 切段流水：谁、何时、从哪到哪、理由（`--note`），首次切段时自动生成 |
 
 **模板复制步骤**
 
 ```powershell
-Copy-Item 工作台/_模板 工作台/<线名> -Recurse
-# ① 改 工作台配置.json：line、profile、inventory（模板不再写死 stages/final_stage/hints，改 profile 即生效）
-# ② 改 阶段.json：line、since（今天）
+Copy-Item workbench/_template workbench/<line> -Recurse
+# ① 改 workbench_config.json：line、profile、inventory（模板不再写死 stages/final_stage/hints，改 profile 即生效）
+# ② 改 stage.json：line、since（今天）
 # ③ 自检 + 看状态
-python 工作台/<线名>/工作台.py --selftest
-python 工作台/<线名>/工作台.py status
-python 工作台/<线名>/工作台.py next
+python workbench/<line>/workbench.py --selftest
+python workbench/<line>/workbench.py status
+python workbench/<line>/workbench.py next
 ```
 
 **路径规则**
 
 - `./x` 或不含 `/` 的裸名（如 `卡片`、`claims.json`）→ 相对本线目录。
-- 其余路径（如 `调研/paper_cards`）→ 相对仓库根。
-- `工作台.py` 依赖 `工作台/<线名>/` 的位置推导仓库根，因此目录必须留在该位置。
+- 其余路径（如 `research/paper_cards`）→ 相对仓库根。
+- `workbench.py` 依赖 `workbench/<line>/` 的位置推导仓库根，因此目录必须留在该位置。
 
-**`工作台配置.json` 关键字段**
+**`workbench_config.json` 关键字段**
 
 | 字段 | 说明 |
 |---|---|
@@ -548,21 +548,21 @@ python 工作台/<线名>/工作台.py next
 工程线专属的 `spec` / `contract` / `testplan` / `release` 共用一套清单闸：
 
 ```bash
-# 建档案：闸门/工程/<需求|接口|验证|发布>-<线>.json
-python 闸门/查验.py spec init --slug <线>
-python 闸门/查验.py contract init --slug <线>
-python 闸门/查验.py testplan init --slug <线>
-python 闸门/查验.py release init --slug <线>
+# 建档案：gates/engineering/<需求|接口|验证|发布>-<线>.json
+python gates/cli.py spec init --slug <线>
+python gates/cli.py contract init --slug <线>
+python gates/cli.py testplan init --slug <线>
+python gates/cli.py release init --slug <线>
 
 # 填完台账后核查；缺项 ⇒ exit 2
 # testplan / release 的 check 会把台账里的命令逐条真跑（相对仓库根），
 # exit / out / ran_at 由脚本回填进台账——手填的退出码不算验证。
 # 单条命令超时按 --timeout（默认 600 秒）中止，记 exit 124。
-python 闸门/查验.py spec check --slug <线>
-python 闸门/查验.py contract check --slug <线>
-python 闸门/查验.py testplan check --slug <线>
-python 闸门/查验.py release check --slug <线>
-python 闸门/查验.py release check --slug <线> --lite   # 简版（engineering-lite 用）
+python gates/cli.py spec check --slug <线>
+python gates/cli.py contract check --slug <线>
+python gates/cli.py testplan check --slug <线>
+python gates/cli.py release check --slug <线>
+python gates/cli.py release check --slug <线> --lite   # 简版（engineering-lite 用）
 ```
 
 - `spec`：问题 / 需求 / 约束 / 验收判据 / 非目标
@@ -576,23 +576,23 @@ python 闸门/查验.py release check --slug <线> --lite   # 简版（engineeri
 
 | 阶段 | 闸门 | 必过 | 类型 | 命令 / 提示 | 关键输入 |
 |---|---|---|---|---|---|
-| S0 | `preflight` 开题撞车检查 | ★ | 自动 | `python 闸门/查验.py preflight --slug <slug>` | `调研/_litcheck/preflight/<slug>.md` |
-| S0 | `status` 精读状态视图 |  | 自动 | `python 闸门/查验.py status` | — |
-| S0 | `swarm` 群体检索查全（线索） |  | 自动 | `python 闸门/查验.py swarm report --plan <plan> --merged <merged>` | `调研/swarm/<线>-S0.plan.json`、`<线>-S0.merged.json` |
-| S0 | `pipeline` 论文入库 / 精读 |  | 手工 | `python 闸门/查验.py pipeline <DOI/arXiv/PMC>` | — |
-| S1 | `premise` 承重前提台账 | ★ | 自动 | `python 闸门/查验.py premise --file <premise>` | `调研/premises/<线>.json` |
-| S1 | `usage` 用法闸门（社区基线） | ★ | 自动 | `python 闸门/查验.py usage check --slug <slug>` | `闸门/用法/基线-<slug>.json` |
-| S1 | `overfit` 过拟合闸门（调参 / 评估分离） | ★ | 自动 | `python 闸门/查验.py overfit check --slug <slug>` | `闸门/过拟合/体检-<slug>.json` |
-| S1 | `model` 换模型 / 训练闸 |  | 手工 | `python 闸门/查验.py model check --model <名>`；`train` 同 | — |
-| S2 | `ready` 精读准入（卡片逐张） | ★ | 自动 | `python 闸门/查验.py ready <卡片…>` | 卡片目录全部卡片 |
-| S2 | `answer` 答案闸（claims 台账） | ★ | 自动 | `python 闸门/查验.py answer --file <claims>` | `claims.json` |
-| S2 | `check` 单条用法总闸 |  | 手工 | `python 闸门/查验.py check --card <卡> --use "<用法>"` | — |
-| S2 | `arith` 算术一致性 |  | 手工 | `python 闸门/查验.py arith <卡或表>` | — |
-| S2 | `entail` 语义蕴含审计（范围 / 因果） |  | 手工 | `python 闸门/查验.py entail --file <草稿.json>` | — |
-| S2 | `council` 群体挑战 / 反对票 |  | 手工 | `python 闸门/查验.py council verify` / `oppose --claim "..."` | — |
-| S3 | `paper` 论文闸（引用闭环 / 数字 / 结构） | ★ | 自动 | `python 闸门/查验.py paper --file <稿件> [--claims <claims>]` | 稿件 + `claims.json` |
+| S0 | `preflight` 开题撞车检查 | ★ | 自动 | `python gates/cli.py preflight --slug <slug>` | `research/_litcheck/preflight/<slug>.md` |
+| S0 | `status` 精读状态视图 |  | 自动 | `python gates/cli.py status` | — |
+| S0 | `swarm` 群体检索查全（线索） |  | 自动 | `python gates/cli.py swarm report --plan <plan> --merged <merged>` | `research/swarm/<线>-S0.plan.json`、`<线>-S0.merged.json` |
+| S0 | `pipeline` 论文入库 / 精读 |  | 手工 | `python gates/cli.py pipeline <DOI/arXiv/PMC>` | — |
+| S1 | `premise` 承重前提台账 | ★ | 自动 | `python gates/cli.py premise --file <premise>` | `research/premises/<线>.json` |
+| S1 | `usage` 用法闸门（社区基线） | ★ | 自动 | `python gates/cli.py usage check --slug <slug>` | `gates/usage/baseline-<slug>.json` |
+| S1 | `overfit` 过拟合闸门（调参 / 评估分离） | ★ | 自动 | `python gates/cli.py overfit check --slug <slug>` | `gates/overfit/checkup-<slug>.json` |
+| S1 | `model` 换模型 / 训练闸 |  | 手工 | `python gates/cli.py model check --model <名>`；`train` 同 | — |
+| S2 | `ready` 精读准入（卡片逐张） | ★ | 自动 | `python gates/cli.py ready <卡片…>` | 卡片目录全部卡片 |
+| S2 | `answer` 答案闸（claims 台账） | ★ | 自动 | `python gates/cli.py answer --file <claims>` | `claims.json` |
+| S2 | `check` 单条用法总闸 |  | 手工 | `python gates/cli.py check --card <卡> --use "<用法>"` | — |
+| S2 | `arith` 算术一致性 |  | 手工 | `python gates/cli.py arith <卡或表>` | — |
+| S2 | `entail` 语义蕴含审计（范围 / 因果） |  | 手工 | `python gates/cli.py entail --file <draft.json>` | — |
+| S2 | `council` 群体挑战 / 反对票 |  | 手工 | `python gates/cli.py council verify` / `oppose --claim "..."` | — |
+| S3 | `paper` 论文闸（引用闭环 / 数字 / 结构） | ★ | 自动 | `python gates/cli.py paper --file <稿件> [--claims <claims>]` | 稿件 + `claims.json` |
 
-> `slug` 默认等于线名，可在 `工作台配置.json` 中用 `slug` 覆盖。
+> `slug` 默认等于线名，可在 `workbench_config.json` 中用 `slug` 覆盖。
 
 ---
 
@@ -642,70 +642,70 @@ python 闸门/查验.py release check --slug <线> --lite   # 简版（engineeri
 
 ```powershell
 # 1. 复制模板
-Copy-Item 工作台/_模板 工作台/<线名> -Recurse
+Copy-Item workbench/_template workbench/<line> -Recurse
 
-# 2. 改 工作台配置.json：line、profile、inventory（模板不再写死 stages/final_stage/hints，改 profile 即生效）
-#    改 阶段.json：line、since（今天）
+# 2. 改 workbench_config.json：line、profile、inventory（模板不再写死 stages/final_stage/hints，改 profile 即生效）
+#    改 stage.json：line、since（今天）
 
 # 3. 自检与看状态
-python 工作台/<线名>/工作台.py --selftest
-python 工作台/<线名>/工作台.py status
-python 工作台/<线名>/工作台.py next
+python workbench/<line>/workbench.py --selftest
+python workbench/<line>/workbench.py status
+python workbench/<line>/workbench.py next
 
 # 4. 看闸门工作流状态
-python 闸门/查验.py flow status --line <线名>
+python gates/cli.py flow status --line <线名>
 ```
 
 ### 7.2 日常循环
 
 ```powershell
 # ① 看：当前段哪些必过闸还没过
-python 闸门/查验.py flow status --line <线名>
+python gates/cli.py flow status --line <线名>
 
 # ② 跑：自动执行本段可自动化闸门，逐闸记账
-python 闸门/查验.py flow run --line <线名>
+python gates/cli.py flow run --line <线名>
 
 # ③ 记：手工闸由人写命令 + 真实输出
-python 闸门/查验.py flow record --line <线名> --gate check --exit 0 --out "python 闸门/查验.py check --card A1.md --use ...；输出：... exit 0"
+python gates/cli.py flow record --line <线名> --gate check --exit 0 --out "python gates/cli.py check --card A1.md --use ...；输出：... exit 0"
 
 # ④ 进：本段必过闸全 exit 0 后切段
-python 闸门/查验.py flow advance --line <线名> --to S1 --note "S0 收口：撞车检查通过，检索词与纳入排除已登记"
+python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：撞车检查通过，检索词与纳入排除已登记"
 
 # ⑤ 返工：S2 发现问题退回 S1（回退放行，不改历史）
-python 闸门/查验.py flow advance --line <线名> --to S1 --note "回溯发现数字与出处不一致，退回 S1 重做"
+python gates/cli.py flow advance --line <线名> --to S1 --note "回溯发现数字与出处不一致，退回 S1 重做"
 ```
 
 ### 7.3 工程线
 
 ```powershell
 # 建四道清单闸台账
-python 闸门/查验.py spec init --slug <线名>
-python 闸门/查验.py contract init --slug <线名>
-python 闸门/查验.py testplan init --slug <线名>
-python 闸门/查验.py release init --slug <线名>
+python gates/cli.py spec init --slug <线名>
+python gates/cli.py contract init --slug <线名>
+python gates/cli.py testplan init --slug <线名>
+python gates/cli.py release init --slug <线名>
 
 # 填完逐项核查（testplan / release 会真跑台账里的命令并回填结果）
-python 闸门/查验.py spec check --slug <线名>
-python 闸门/查验.py contract check --slug <线名>
-python 闸门/查验.py testplan check --slug <线名>
-python 闸门/查验.py release check --slug <线名>
+python gates/cli.py spec check --slug <线名>
+python gates/cli.py contract check --slug <线名>
+python gates/cli.py testplan check --slug <线名>
+python gates/cli.py release check --slug <线名>
 
 # 用 flow 统一推进
-python 闸门/查验.py flow status --line <线名>
-python 闸门/查验.py flow run --line <线名>
-python 闸门/查验.py flow advance --line <线名> --to S1 --note "..."
+python gates/cli.py flow status --line <线名>
+python gates/cli.py flow run --line <线名>
+python gates/cli.py flow advance --line <线名> --to S1 --note "..."
 ```
 
-工程线只需在 `工作台配置.json` 写 `"profile": "engineering"`：阶段名自动用 需求/实现/验证/交付，末段不再要求稿件；`usage` / `overfit` 不适用时写 `waivers`（理由 ≥10 字）。
+工程线只需在 `workbench_config.json` 写 `"profile": "engineering"`：阶段名自动用 需求/实现/验证/交付，末段不再要求稿件；`usage` / `overfit` 不适用时写 `waivers`（理由 ≥10 字）。
 
 小改动走短路径：`"profile": "engineering-lite"`——两段两闸（`testplan` 真跑 + `release --lite`），改完跑测试、写清变更说明与回滚就能交付。
 
 ### 7.4 自检
 
 ```powershell
-python 闸门/工作流.py --selftest          # 工作流编排、状态判定、指纹过期、profile 闸门集合
-python 工作台/<线名>/工作台.py --selftest  # 工作台阶段守卫
-python 闸门/查验.py selftest              # 全部闸门自检（任一项红先停）
+python gates/flow.py --selftest          # 工作流编排、状态判定、指纹过期、profile 闸门集合
+python workbench/<line>/workbench.py --selftest  # 工作台阶段守卫
+python gates/cli.py selftest              # 全部闸门自检（任一项红先停）
 ```
 
 ---
@@ -714,13 +714,13 @@ python 闸门/查验.py selftest              # 全部闸门自检（任一项�
 
 | 文档 / 位置 | 内容 |
 |---|---|
-| [工作流全景图.png](./工作流全景图.png) | 三类工作流、UI 子流程、闸门工作流总览、设计原则（适配 / 特化 / 文档规模 / 约束分级） |
-| [闸门工作流详解.png](./闸门工作流详解.png) | 阶段 × 闸门矩阵（研究线 / 工程线 / lite / hybrid）、状态、命令、守卫、记账与指纹 |
-| [设计原则.md](./设计原则.md) | 模板自身的设计原则：适配、项目级特化、文档规模自适应、约束分级与工作模式 |
-| [工作台模板说明](../工作台/_模板/README.md) | 工作台文件、复制步骤、路径规则、守卫、profile 说明 |
-| [闸门体系说明](../闸门/README-闸门体系.md) | 各闸门的判定标准与体系总说明（工作流之外的门槛细节） |
-| `闸门/工作流.py` | 闸门工作流编排脚本，文件头 docstring 即行为规范 |
-| `工作台/<线名>/` | 具体工作线的配置、阶段与记录 |
+| [workflow-overview.png](./workflow-overview.png) | 三类工作流、UI 子流程、闸门工作流总览、设计原则（适配 / 特化 / 文档规模 / 约束分级） |
+| [gate-workflow.png](./gate-workflow.png) | 阶段 × 闸门矩阵（研究线 / 工程线 / lite / hybrid）、状态、命令、守卫、记账与指纹 |
+| [design-principles.md](./design-principles.md) | 模板自身的设计原则：适配、项目级特化、文档规模自适应、约束分级与工作模式 |
+| [工作台模板说明](../workbench/_template/README.md) | 工作台文件、复制步骤、路径规则、守卫、profile 说明 |
+| [闸门体系说明](../gates/README-gates.md) | 各闸门的判定标准与体系总说明（工作流之外的门槛细节） |
+| `gates/flow.py` | 闸门工作流编排脚本，文件头 docstring 即行为规范 |
+| `workbench/<line>/` | 具体工作线的配置、阶段与记录 |
 
 ---
 
@@ -729,12 +729,12 @@ python 闸门/查验.py selftest              # 全部闸门自检（任一项�
 | 术语 | 含义 |
 |---|---|
 | **工作流类型** | 研究型 `research`、工程型 `engineering`、通用型 `general`；决定做事方式、阶段与验收标准 |
-| **工作线** | 一个具体工作目录 `工作台/<线>/`，有自己的配置、阶段与闸门记录 |
+| **工作线** | 一个具体工作目录 `workbench/<line>/`，有自己的配置、阶段与闸门记录 |
 | **闸门** | 一道可判定的检查；通过时退出码为 0 |
 | **必过闸** | 必须全部 `exit 0` 才允许进入下一段的闸门；为空时视为不通过 |
 | **非必过闸** | 参考项，不阻塞推进，但未结（🟡 / 🔴 / ⚠️）会列入「未结事项」 |
 | **手工闸** | 没有自动命令、需要人执行并 `flow record` 记账的闸门 |
-| **`gate_records`** | 各阶段闸门执行记录的账本，存放在 `阶段.json` |
+| **`gate_records`** | 各阶段闸门执行记录的账本，存放在 `stage.json` |
 | **指纹 `fp`** | 闸门代码哈希 + 输入文件 sha256（`testplan` / `release` 另加仓库状态 `repo`：git HEAD + 未提交改动的路径与内容哈希，无 git 降级全库哈希）；用于判断旧记录是否过期 |
 | **过期 ⚠️** | 有记录，但代码或输入与记账时不一致；不算通过，必须重跑 |
 | **收口** | 某阶段的闸门记录齐备且无未结事项 |
@@ -748,12 +748,12 @@ python 闸门/查验.py selftest              # 全部闸门自检（任一项�
 | **历史越段** | 当前阶段之前的历史阶段没有收口记录；只提示，不自动补 |
 | **UI Design & Validation** | 工程型在涉及界面变更时调用的设计与验证子流程 |
 | **偏差检查** | UI 验收的六项对照检查；任一项 FAIL 即记录偏差 |
-| **工作流适配原则** | 可参考、可裁剪、可调整，不可机械照搬；模板提供起点，不预设终点（[设计原则](./设计原则.md) §1） |
-| **基础骨架** | 相对稳定的通用结构：任务理解 → 规划分解 → 执行协作 → 验证审计 → 状态反馈；具体工作流围绕项目需求从这里长出（[设计原则](./设计原则.md) §2） |
-| **项目特化** | 从基础骨架出发，按项目需求做剪枝 / 增加 / 修改 / 组合，形成项目专属工作流（[设计原则](./设计原则.md) §2） |
-| **文档规模自适应（Documentation Scaling）** | 按规模、职责、访问、变更、依赖评估文档是否该拆分或合并；按需拆分、允许反向合并（[设计原则](./设计原则.md) §3） |
-| **约束分级（C0 / C1 / C2）** | 硬约束不可绕过；受控约束可改但需说明理由与验证；软约束可自由挑战（[设计原则](./设计原则.md) §4） |
-| **工作模式** | 探索 / 设计 / 执行 / 审计四种开放程度：探索允许发散，审计严格的是证据标准而非禁止思考（[设计原则](./设计原则.md) §4） |
+| **工作流适配原则** | 可参考、可裁剪、可调整，不可机械照搬；模板提供起点，不预设终点（[设计原则](./design-principles.md) §1） |
+| **基础骨架** | 相对稳定的通用结构：任务理解 → 规划分解 → 执行协作 → 验证审计 → 状态反馈；具体工作流围绕项目需求从这里长出（[设计原则](./design-principles.md) §2） |
+| **项目特化** | 从基础骨架出发，按项目需求做剪枝 / 增加 / 修改 / 组合，形成项目专属工作流（[设计原则](./design-principles.md) §2） |
+| **文档规模自适应（Documentation Scaling）** | 按规模、职责、访问、变更、依赖评估文档是否该拆分或合并；按需拆分、允许反向合并（[设计原则](./design-principles.md) §3） |
+| **约束分级（C0 / C1 / C2）** | 硬约束不可绕过；受控约束可改但需说明理由与验证；软约束可自由挑战（[设计原则](./design-principles.md) §4） |
+| **工作模式** | 探索 / 设计 / 执行 / 审计四种开放程度：探索允许发散，审计严格的是证据标准而非禁止思考（[设计原则](./design-principles.md) §4） |
 
 ---
 
@@ -763,11 +763,11 @@ python 闸门/查验.py selftest              # 全部闸门自检（任一项�
 
 | 方向 | 去哪看 |
 |---|---|
-| 工作流适配原则（可参考、可裁剪、可调整，不可机械照搬） | [设计原则.md](./设计原则.md) §1 |
-| 项目级工作流特化（基础骨架 + 剪枝 / 增加 / 修改 / 组合） | [设计原则.md](./设计原则.md) §2 |
-| 文档规模自适应（Documentation Scaling：按需拆分、允许合并） | [设计原则.md](./设计原则.md) §3 |
-| 约束分级（C0 / C1 / C2）与工作模式（探索 / 设计 / 执行 / 审计） | [设计原则.md](./设计原则.md) §4 |
-| 落地方式（不新增工具，落在哪些配置项） | [设计原则.md](./设计原则.md) §5 |
+| 工作流适配原则（可参考、可裁剪、可调整，不可机械照搬） | [design-principles.md](./design-principles.md) §1 |
+| 项目级工作流特化（基础骨架 + 剪枝 / 增加 / 修改 / 组合） | [design-principles.md](./design-principles.md) §2 |
+| 文档规模自适应（Documentation Scaling：按需拆分、允许合并） | [design-principles.md](./design-principles.md) §3 |
+| 约束分级（C0 / C1 / C2）与工作模式（探索 / 设计 / 执行 / 审计） | [design-principles.md](./design-principles.md) §4 |
+| 落地方式（不新增工具，落在哪些配置项） | [design-principles.md](./design-principles.md) §5 |
 
 > 为什么拆：这组文档自身按「文档规模自适应」的规则组织——操作说明（阶段、闸门、命令）与设计原则（怎么用、怎么改）职责不同、更新频率不同、读者按需读取的部分不同，因此分成两篇，原入口保留导航。
 

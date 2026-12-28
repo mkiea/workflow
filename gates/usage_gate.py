@@ -22,7 +22,7 @@
     list                                                 有哪些线已经登记
     selftest                                             自检
 
-档案位置：闸门/用法/基线-<slug>.json
+档案位置：gates/usage/baseline-<slug>.json
 """
 import argparse
 import json
@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIR = ROOT / "闸门" / "用法"
+DIR = ROOT / "gates" / "usage"
 
 # 反问闸门：五项都要答，答不上来就不许开实验。
 QUESTIONS = [
@@ -55,7 +55,7 @@ def norm(s: str) -> str:
 
 
 def path_of(slug: str) -> Path:
-    return DIR / f"基线-{slug}.json"
+    return DIR / f"baseline-{slug}.json"
 
 
 def template(slug: str, task: str) -> dict:
@@ -151,14 +151,14 @@ def cmd_init(a) -> int:
         return 2
     p.write_text(json.dumps(template(a.slug, a.task), ensure_ascii=False, indent=2),
                  encoding="utf-8")
-    print(f"→ {p}\n填完后跑：python 闸门/查验.py usage check --slug {a.slug}")
+    print(f"→ {p}\n填完后跑：python gates/cli.py usage check --slug {a.slug}")
     return 0
 
 
 def cmd_check(a) -> int:
     d = load(a.slug)
     if d is None:
-        print(f"🔴 没有档案：{path_of(a.slug)}\n先跑：python 闸门/查验.py usage init --slug {a.slug}")
+        print(f"🔴 没有档案：{path_of(a.slug)}\n先跑：python gates/cli.py usage init --slug {a.slug}")
         return 2
     hard, warn = audit(d)
     print(f"线：{d.get('slug')}   类型：{d.get('task_type')}")
@@ -204,7 +204,7 @@ def cmd_list(a) -> int:
     if not DIR.exists():
         print("还没有任何用法基线档案")
         return 0
-    fs = sorted(DIR.glob("基线-*.json"))
+    fs = sorted(DIR.glob("baseline-*.json"))
     if not fs:
         print("还没有任何用法基线档案")
         return 0

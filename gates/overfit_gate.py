@@ -28,7 +28,7 @@
     report  --slug <线>            逐条打出体检表（不拦）
     list
     selftest
-档案：闸门/过拟合/体检-<slug>.json
+档案：gates/overfit/checkup-<slug>.json
 """
 import argparse
 import json
@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIR = ROOT / "闸门" / "过拟合"
+DIR = ROOT / "gates" / "overfit"
 
 # 只有评估样本 >= 这个数，才允许用「通用/所有/普适」这类词
 MIN_SAMPLES_FOR_GENERAL = 3
@@ -48,7 +48,7 @@ def norm(s) -> str:
 
 
 def path_of(slug: str) -> Path:
-    return DIR / f"体检-{slug}.json"
+    return DIR / f"checkup-{slug}.json"
 
 
 def template(slug: str) -> dict:
@@ -160,14 +160,14 @@ def cmd_init(a) -> int:
         print(f"已存在：{p}（加 --force 覆盖）")
         return 2
     p.write_text(json.dumps(template(a.slug), ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"→ {p}\n填完后跑：python 闸门/查验.py overfit check --slug {a.slug}")
+    print(f"→ {p}\n填完后跑：python gates/cli.py overfit check --slug {a.slug}")
     return 0
 
 
 def cmd_check(a) -> int:
     d = load(a.slug)
     if d is None:
-        print(f"🔴 没有档案：{path_of(a.slug)}\n先：python 闸门/查验.py overfit init --slug {a.slug}")
+        print(f"🔴 没有档案：{path_of(a.slug)}\n先：python gates/cli.py overfit init --slug {a.slug}")
         return 2
     hard, warn = audit(d)
     print(f"线：{d.get('slug')}")
@@ -213,7 +213,7 @@ def cmd_list(a) -> int:
     if not DIR.exists():
         print("还没有任何过拟合体检档案")
         return 0
-    fs = sorted(DIR.glob("体检-*.json"))
+    fs = sorted(DIR.glob("checkup-*.json"))
     if not fs:
         print("还没有任何过拟合体检档案")
         return 0

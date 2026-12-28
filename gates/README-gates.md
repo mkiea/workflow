@@ -19,7 +19,7 @@
 
 ## 0.5 唯一入口：先看这张表
 
-所有资料入口类的动作只走 `python 闸门/查验.py <子命令>`；不直接调 `闸门/证据/*.py`（调试直调必须在回复里注明「调试直调，未过统一入口」）。每次会话第一次做研究任务前先跑 `selftest`，任一项红就停下来先报红。
+所有资料入口类的动作只走 `python gates/cli.py <子命令>`；不直接调 `gates/evidence/*.py`（调试直调必须在回复里注明「调试直调，未过统一入口」）。每次会话第一次做研究任务前先跑 `selftest`，任一项红就停下来先报红。
 
 | 子命令 | 层 | 管什么 | 通过判据 / 退出码 |
 |---|---|---|---|
@@ -50,7 +50,7 @@
 | `council prepare/verify/drift/audit/explore` | 纠偏 | 问题框架、过拟合、停止规则 | 🟡 线索，不阻塞 |
 | `oppose --claim "…"` | 纠偏 | 常驻反对票 | 不阻塞、不改退出码，只强制回应 |
 | `policy` / `clue` | 视图 | 四级用途路由 / 线索台账 | — |
-| `下载闸门.py fetch <url>` | L-1 | 文件能不能落地 | ALLOW / ASK（先问）/ BLOCK（停） |
+| `download_gate.py fetch <url>` | L-1 | 文件能不能落地 | ALLOW / ASK（先问）/ BLOCK（停） |
 
 **它不是新判据，是入口。** 表里每一行的判据都在下面各节；改完任何一层，先跑 `selftest` 与对应的 `--selftest`，并把真实输出贴进回复。
 
@@ -164,7 +164,7 @@ answer（结论里的每条外部引用）── 拒 ──▶ 删掉或降为 l
 
 **轨道 A：论文断言**，过关须同时满足
 
-1. 全文在 `调研/fulltext/<id>.txt`，字符数 ≥ `--min-chars`（默认 20000）
+1. 全文在 `research/fulltext/<id>.txt`，字符数 ≥ `--min-chars`（默认 20000）
 2. `quote` 非空（空 = 摘要级 = 直接拒）
 3. `quote` 能在全文里**逐字找到**（归一化后子串匹配）
 
@@ -178,7 +178,7 @@ answer（结论里的每条外部引用）── 拒 ──▶ 删掉或降为 l
 
 1. 域名 A/B 级
 2. `quote` 非空
-3. `调研/snapshots/` 里有本地快照
+3. `research/snapshots/` 里有本地快照
 4. quote 能在快照里逐字查到
 
 ### 3.2 为什么是这三条，不是别的
@@ -210,8 +210,8 @@ answer（结论里的每条外部引用）── 拒 ──▶ 删掉或降为 l
 理由：AUTO/❓ 卡是产线摘要，未精读就引用等于让幻觉当证据。命令：
 
 ```
-python 闸门/查验.py ready 调研/paper_cards/M3-2610.00833.md   # 单卡
-python 闸门/查验.py ready --all                              # 全库
+python gates/cli.py ready research/paper_cards/M3-2610.00833.md   # 单卡
+python gates/cli.py ready --all                              # 全库
 ```
 
 边界：本层只保证「读过并写了卡」，不保证「读对了」；后者仍由 L2 探针与 L4 量具负责。
@@ -235,18 +235,18 @@ python 闸门/查验.py ready --all                              # 全库
 - `expect_violation: true` 登记已知注入错误：拦住记 `caught`，没拦住记 `missed`。
 - `evidence_bind --eval` 遇到未标记的违反直接退出码 2；已标记的注入例不阻断。
 - `llm_referee --hybrid` 与 held-out 链：台账算术不一致直接判「不稳」，先于 bind 反对；已标记的 `caught` 不触发。
-- 命令：`python 闸门/查验.py arith 调研/evidence/<卡名>-values.json`。
+- 命令：`python gates/cli.py arith research/evidence/<卡名>-values.json`。
 
 依据：arXiv:2611.17052 的 numerics 模块把「表行合计 / 表列合计 / 百分比和为 100」列为 11 类算术检查的前三类；本层先落地这三类，后扩到八类（`row_sum`/`col_sum`/`pct100`/`diff`/`ratio`/`best`/`formula`/`unit_eq`）。
 
-卡片 §13.1 的展示表不再手写，由 `python 闸门/查验.py values --card <卡> --write` 从 §13.2 台账生成；`--check` 只比对，不一致退 2。展示与 JSON 冲突时以 JSON 为准。
+卡片 §13.1 的展示表不再手写，由 `python gates/cli.py values --card <卡> --write` 从 §13.2 台账生成；`--check` 只比对，不一致退 2。展示与 JSON 冲突时以 JSON 为准。
 
 ### 3.6 一条命令（`check.py`，2026-12-06）
 
 一个人研究时只记这一条：
 
 ```bash
-python 闸门/查验.py check --card 调研/paper_cards/<卡>.md --use "<要写进论文的那句话>"
+python gates/cli.py check --card research/paper_cards/<卡>.md --use "<要写进论文的那句话>"
 ```
 
 依次跑：精读准入 → 台账算术 → 数字绑定 → 卡片探针，最后给一个结论。退出码 `0` 可信、`2` 不稳/未精读/算术不一致、`3` 不足。加 `--json` 输出机器可读结果。
@@ -259,7 +259,7 @@ python 闸门/查验.py check --card 调研/paper_cards/<卡>.md --use "<要写�
 下载闸门管「文件能不能落地」，这一层管「落地后的文字能不能直接喂给模型」：
 
 ```bash
-python 闸门/查验.py sanitize <file> [--out <txt>] [--json]
+python gates/cli.py sanitize <file> [--out <txt>] [--json]
 ```
 
 - PDF：剔除极小字号、白色、页外文字（这些在阅读器里看不见，在抽取文本里是完整句子）；含 `/JavaScript`、`/Launch`、`/EmbeddedFile` 直接 `BLOCK`。
@@ -272,7 +272,7 @@ python 闸门/查验.py sanitize <file> [--out <txt>] [--json]
 人看不过来、LLM 上下文也有限，所以先确定性排序，再交给 LLM 复核：
 
 ```bash
-python 闸门/查验.py search --query "..." --candidates cand.json --top 20 --json
+python gates/cli.py search --query "..." --candidates cand.json --top 20 --json
 ```
 
 - 输入可以是列表或 `{"results": [...]}`；字段认 `title/abstract/summary/url/doi/arxiv`。
@@ -282,7 +282,7 @@ python 闸门/查验.py search --query "..." --candidates cand.json --top 20 --j
 
 ### 3.9 精读凭证（`deep_read.py`，2026-12-06）
 
-只写 `读取状态：deep-read` 不能证明真的读过，也**不再需要**在卡片里写 `精读凭证：required` 当作开关——那句话本身也是模型写的。现在的规则是默认拒绝：任何 `deep-read` 卡片都必须有 `调研/evidence/<card-stem>-deepread.json`，没有就按未读处理。核验规则：
+只写 `读取状态：deep-read` 不能证明真的读过，也**不再需要**在卡片里写 `精读凭证：required` 当作开关——那句话本身也是模型写的。现在的规则是默认拒绝：任何 `deep-read` 卡片都必须有 `research/evidence/<card-stem>-deepread.json`，没有就按未读处理。核验规则：
 
 - 凭证绑定全文 `sha256`，全文一变即失效；全文编号必须与卡片编号对应。
 - **≥6 条逐节引用**，每条 ≥40 字且能在全文里逐字找到，覆盖 ≥4 个顶层章节。
@@ -291,8 +291,8 @@ python 闸门/查验.py search --query "..." --candidates cand.json --top 20 --j
 - 方法 / 局限 / 效度威胁各 ≥40 字；未决问题 ≥2 条。
 
 ```bash
-python 闸门/查验.py deepread --card 调研/paper_cards/XXX.md
-python 闸门/查验.py deepread --all
+python gates/cli.py deepread --card research/paper_cards/XXX.md
+python gates/cli.py deepread --all
 ```
 
 `ready` 对无凭证的 `deep-read` 卡直接降为 `partial`，`check` 直接返回 `⛔ 未精读`（退出码 2）。
@@ -303,7 +303,7 @@ python 闸门/查验.py deepread --all
 `ready` 拦的是「拿卡去 check」；模型仍可以直接读全文、手写一段看起来像引用的话。答案闸把**输出**卡住：结论先写成 claims JSON，逐条核对「卡片有凭证 → 引用确实在凭证里 → 数字在引用里」，全部通过才渲染 Markdown。
 
 ```bash
-python 闸门/查验.py answer --file draft.json
+python gates/cli.py answer --file draft.json
 ```
 
 draft 里每条：`text`（结论）、`card`（卡片路径）、`quote`（逐字引用，≥30 字）、`numbers`（可选）、`level`（可选）。两档：
@@ -333,11 +333,11 @@ draft 里每条：`text`（结论）、`card`（卡片路径）、`quote`（逐�
 3. **强制五视角**：领域外行、方法学家、反方审稿人、复现者、落地工程师；每个都必须写反对意见、替代解释、最便宜测试、含数字的杀死标准。
 
 ```bash
-python 闸门/查验.py council prepare --file stmt.json --out challenge.md
-python 闸门/查验.py council prepare --file stmt.json --card 调研/paper_cards/AUD-XXXX.md
-python 闸门/查验.py council verify  --file challenge.json
-python 闸门/查验.py council drift   --goal "..." --current "..."
-python 闸门/查验.py council audit   --file metrics.json
+python gates/cli.py council prepare --file stmt.json --out challenge.md
+python gates/cli.py council prepare --file stmt.json --card research/paper_cards/AUD-XXXX.md
+python gates/cli.py council verify  --file challenge.json
+python gates/cli.py council drift   --goal "..." --current "..."
+python gates/cli.py council audit   --file metrics.json
 ```
 
 传 `--card` 时，会读卡片的 §5 技术方案与 §8 局限，在「方法学家」下生成 3 条针对性方法替代（抽样/模型/基准/外部效度/标注/判官/延迟/数值/随机性/识别）+ 1 条最便宜测试；不传则仍是通用模板。它是关键词触发的脚手架，不是语义理解，可能漏掉最重要的那条。
@@ -351,9 +351,9 @@ python 闸门/查验.py council audit   --file metrics.json
 `check` 在每条结论后默认附 3 条反对意见；也可单独跑：
 
 ```bash
-python 闸门/查验.py oppose --claim "Focus 在所有模型和下游任务上都零退化"
-python 闸门/查验.py oppose --claim "..." --rotate week   # 按周轮换模板
-python 闸门/查验.py oppose --claim "..." --seed 7        # 固定复现
+python gates/cli.py oppose --claim "Focus 在所有模型和下游任务上都零退化"
+python gates/cli.py oppose --claim "..." --rotate week   # 按周轮换模板
+python gates/cli.py oppose --claim "..." --seed 7        # 固定复现
 ```
 
 固定先给「替代解释 + 反事实」，再按断言特征补一条：数字→测量、概括→范围、因果→识别、引用→溯源。模板池按天/周轮换，避免看久了脱敏；`--seed` 可复现某一次。它**不预测对错、不求准确率、不阻塞、不改退出码**；每条必须回应，答不上来的标 🟡 未核。价值在回应过程，不在反对票本身正确。
@@ -363,8 +363,8 @@ python 闸门/查验.py oppose --claim "..." --seed 7        # 固定复现
 不是 PSO/遗传算法，而是**一轮结构化多样性 + 显式选择**：
 
 ```bash
-python 闸门/查验.py council explore --file stmt.json --out cands.json
-python 闸门/查验.py council explore --candidates cands.json --scores scores.json
+python gates/cli.py council explore --file stmt.json --out cands.json
+python gates/cli.py council explore --candidates cands.json --scores scores.json
 ```
 
 1. 生成 7 个方法家族 × 2 档（保守/探索）= 14 个候选：实证 / 因果 / 仿真 / 消融 / 复现 / 对抗 / **零假设**，每个配「最便宜测试 + 杀死标准」。
@@ -381,8 +381,8 @@ python 闸门/查验.py council explore --candidates cands.json --scores scores.
 结论错很多时候不是算错，是**前提不一致**：两个实验默认了不同的「人格长在哪」，或 S0 换了判据口径却没同步。数据都真，结论却不可比。这一层把前提变成可机核的台账：
 
 ```bash
-python 闸门/查验.py premise --file 调研/premises/主线-人格控制器.json
-python 闸门/查验.py premise --template --out 调研/premises/_TEMPLATE.json
+python gates/cli.py premise --file research/premises/主线-人格控制器.json
+python gates/cli.py premise --template --out research/premises/_TEMPLATE.json
 ```
 
 每条前提登记：`id / statement / scope / applies_if / status / source / evidence / depends_on / conflicts_with / used_by / checked / note`。`status` 只认 `assumed / tested / refuted / dropped`。`used_by` 可写实验名，也可写 `{experiment, holds, fails}` 来机核「前提条件在这个实验里成立/不成立」；台账另可带 `experiments`（每个实验的 conditions）与 `claims`（每句话的 scope + based_on）。
@@ -411,13 +411,13 @@ python 闸门/查验.py premise --template --out 调研/premises/_TEMPLATE.json
 答案闸管「论文卡片 → 结论」；这一层管「检索片段 → 生成结论」。它**不碰检索器**、不引入向量库依赖，只验证检索到的 chunk 能不能支撑模型写下的那句话。
 
 ```bash
-python 闸门/查验.py rag --chunks chunks.jsonl --file draft.json
+python gates/cli.py rag --chunks chunks.jsonl --file draft.json
 ```
 
 chunk 用 JSONL，每行一个：
 
 ```json
-{"id":"c1","doc":"调研/fulltext/x.txt","doc_sha":"db69fd...","span":[0,260],
+{"id":"c1","doc":"research/fulltext/x.txt","doc_sha":"db69fd...","span":[0,260],
  "text":"……","trust":"B","conditions":["同歌手"]}
 ```
 
@@ -447,10 +447,10 @@ chunk 用 JSONL，每行一个：
 - **因果越界**：quote 只说 “after / associated”，claim 说 “导致 / 必然”。
 
 ```bash
-python 闸门/查验.py entail --chunks chunks.jsonl --file draft.json
-python 闸门/查验.py entail --chunks chunks.jsonl --file draft.json --strict
+python gates/cli.py entail --chunks chunks.jsonl --file draft.json
+python gates/cli.py entail --chunks chunks.jsonl --file draft.json --strict
 # 或挂在 rag 后
-python 闸门/查验.py rag --chunks chunks.jsonl --file draft.json --entail
+python gates/cli.py rag --chunks chunks.jsonl --file draft.json --entail
 ```
 
 输出三档：ENTAILED / PARTIAL / NOT_ENTAILED，并标 `scope_overreach` / `causal_overreach`。NOT_ENTAILED 默认 exit 3（不足，不硬拦），`--strict` 才 exit 2。模型默认 `models/Qwen2.5-3B-Instruct`，CPU 4 条约 2 分钟，可 `--model` 换。
@@ -469,9 +469,9 @@ python 闸门/查验.py rag --chunks chunks.jsonl --file draft.json --entail
 前面各层管「一条结论 / 一个片段」；这一层管**成稿**：正文里的每个 `[n]` 角标，能不能回溯到已过答案闸的断言；参考文献与正文是否闭环；结构是否够投稿门槛。
 
 ```bash
-python 闸门/查验.py paper --file 稿件.md --claims draft.json
-python 闸门/查验.py paper --file 稿件.docx --claims draft.json
-python 闸门/查验.py paper --file 稿件.md --structure-only
+python gates/cli.py paper --file manuscript.md --claims draft.json
+python gates/cli.py paper --file 稿件.docx --claims draft.json
+python gates/cli.py paper --file manuscript.md --structure-only
 ```
 
 **硬伤（exit 2，不得投稿）**
@@ -510,12 +510,12 @@ python 闸门/查验.py paper --file 稿件.md --structure-only
 2. **成稿闸不产生价值**。它防的是「引用错、数字漂、结构漏」，不是「研究浅」。结论硬不硬由 S1 的实验设计和 S2 的回溯决定。
 3. **返工是正常阶段，不是失败**。S3 打回 S1/S2 时，先改研究或证据，再改文字；`paper` 的提醒项不许靠调低 `--abstract-min` 之类参数消掉。
 
-当前实现状态：编排入口已落地 —— `python 闸门/查验.py flow status|run|record|advance`（`闸门/工作流.py`）。它只做四件事：读阶段与库存、跑本段可自动化的闸门、把真实执行的命令 + 退出码 + 输出尾写进 `工作台/<线>/阶段.json` 的 `gate_records`、按工作台守卫 + 本段必过闸放行。**不替代任何闸门、不判研究价值**。必过闸门：S0=`preflight`｜S1=`premise`/`usage`/`overfit`｜S2=`ready`/`answer`｜S3=`paper`；全部 exit 0 才允许 `advance`，`--force` 只跳阶段、不伪造闸门结论。阶段记录是审计凭据，不是证据本身；引用其中的数字仍要按 §9 带命令、n、口径。
+当前实现状态：编排入口已落地 —— `python gates/cli.py flow status|run|record|advance`（`gates/flow.py`）。它只做四件事：读阶段与库存、跑本段可自动化的闸门、把真实执行的命令 + 退出码 + 输出尾写进 `workbench/<line>/stage.json` 的 `gate_records`、按工作台守卫 + 本段必过闸放行。**不替代任何闸门、不判研究价值**。必过闸门：S0=`preflight`｜S1=`premise`/`usage`/`overfit`｜S2=`ready`/`answer`｜S3=`paper`；全部 exit 0 才允许 `advance`，`--force` 只跳阶段、不伪造闸门结论。阶段记录是审计凭据，不是证据本身；引用其中的数字仍要按 §9 带命令、n、口径。
 
 2026-12-14 补三件事（都是记账层的，不加新判据）：
 
-- **指纹 / 过期**：每条记录写 `fp`（`闸门/**/*.py` 整体 sha + 该闸门输入文件的 sha256）。之后代码或输入被改/删/换，这条记录显示 `⚠️ 过期`，不算通过，必过闸会被 `advance` 拦下，必须重跑再记账；老记录没有 `fp` 不判过期，但也不能假装它现在仍成立。
-- **原始日志**：`run` / `record` 把完整输出落盘到 `调研/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`，台账只存摘要 + `log` 路径，`flow status` 逐条显示。
+- **指纹 / 过期**：每条记录写 `fp`（`gates/**/*.py` 整体 sha + 该闸门输入文件的 sha256）。之后代码或输入被改/删/换，这条记录显示 `⚠️ 过期`，不算通过，必过闸会被 `advance` 拦下，必须重跑再记账；老记录没有 `fp` 不判过期，但也不能假装它现在仍成立。
+- **原始日志**：`run` / `record` 把完整输出落盘到 `research/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`，台账只存摘要 + `log` 路径，`flow status` 逐条显示。
 - **未结事项**：`flow status` 末尾单列所有 `🟡不足 / 🔴拒绝 / ⚠️过期` 记录（含非必过闸），提醒「不算收口」；非必过闸的 exit 3 不再静默留在台账里。
 
 `answer` 的 claims 另加了 `stance`（默认 `supports`；`refutes`/`partial`/`conditional`/`insufficient`/`mixed`），反驳与证据不足会单独警示、不得当支持使用，未知取值直接拒（exit 2）。
@@ -530,8 +530,8 @@ python 闸门/查验.py paper --file 稿件.md --structure-only
 | `hybrid` | 按 `phase_profile` 逐段取 research 或 engineering | 逐段同上 |
 
 - 共享的是**底座**（指纹过期、收口记录、日志、`stage_guard`），不是门槛尺度：开题撞车 `preflight`、精读凭证、claims 闭环、`paper` 这些研究专属闸不搬到工程线。
-- `engineering` 的阶段骨架仍是 S0–S3 四段；**默认段名已按 profile 内建**（2026-12-27 起）：`engineering` 为 需求 / 实现 / 验证 / 交付，`engineering-lite` 为 实现 / 交付（两段）。显式写 `stages` 时以 `工作台配置.json` 为准。
-- **工程线四道清单闸**（`闸门/工程闸门.py`，档案在 `闸门/工程/`：`需求-` / `接口-` / `验证-` / `发布-<slug>.json`），只查机械完整性：
+- `engineering` 的阶段骨架仍是 S0–S3 四段；**默认段名已按 profile 内建**（2026-12-27 起）：`engineering` 为 需求 / 实现 / 验证 / 交付，`engineering-lite` 为 实现 / 交付（两段）。显式写 `stages` 时以 `workbench_config.json` 为准。
+- **工程线四道清单闸**（`gates/engineering_gate.py`，档案在 `gates/engineering/`：`spec-` / `contract-` / `testplan-` / `release-<slug>.json`），只查机械完整性：
   - `spec`（S0）：问题、需求、约束、验收判据、非目标；
   - `contract`（S1）：接口清单（名称/形状/调用方）、兼容策略；`breaking=true` 必须写迁移步骤；
   - `testplan`（S2）：每条验证对应一条验收判据 + 一条命令；`check` 真跑命令并把 `exit`/`out`/`ran_at` 回填台账（exit 非 0 不算验证，缺 `ran_at` 即手填、不算）；
@@ -539,14 +539,14 @@ python 闸门/查验.py paper --file 稿件.md --structure-only
   缺任一项 ⇒ exit 2；只有 1 条验证 ⇒ 🟡 提醒（不拦）。
 - **空集合 ≠ 通过**：任何一段在所选 profile 下没有必过闸时，`flow status` 标出、`flow run` 提示、`advance` 拒绝（exit 2），除非 `--force --note`。这是安全网，防止「拆出 profile 后必过集合为空 ⇒ 无条件放行」。
 - `gate_state` 现在把 `exit 1` 也判为 `🔴 拒绝`（`ready` 拒卡走 exit 1，原先显示 `❔ 未判定`）。
-- 末段门槛（`require_manuscript` / `final_evidence_min`）在 `工作台配置.json` 省略时按 profile 取默认：研究线 `true/1`，工程线（含 hybrid 末段划给工程线）`false/0`；模板不再写死这两个值。
+- 末段门槛（`require_manuscript` / `final_evidence_min`）在 `workbench_config.json` 省略时按 profile 取默认：研究线 `true/1`，工程线（含 hybrid 末段划给工程线）`false/0`；模板不再写死这两个值。
 - `flow status` 会标出「没有必过闸的段」，`flow run` 跑空段时同样提示；这些段 `advance` 一律拦。
 
 2026-12-27 工程线补四件事（回应「8 道必过闸没有一道会跑项目自己的测试」）：
 
 - **验证是真跑，不是真填**：`testplan` / `release` 的 `check` 把台账里登记的命令逐条真实执行（相对仓库根、shell 语义），`exit` / `out` / `ran_at` 由脚本回填进台账；audit 查 `ran_at`，手填的退出码不算。单条命令超时按 `--timeout`（默认 600s）中止，记 `exit 124`。`flow run` 走同一条路（工程闸的命令就是 `check`）。
-- **仓库状态进指纹（只给真跑命令的 `testplan` / `release`）**：这两个闸记账时 `fp` 多一个 `repo` 字段——git 仓库取 `HEAD` + 未提交改动（每个改动 / 未跟踪文件的**路径 + 内容 sha256**，`-uall`），无 git 降级为全仓库文件哈希（排除 `调研/`、`工作台/`、`闸门/`、`_tmp/`、`node_modules/`、`.git/`、`__pycache__/`）。测试通过后再改项目代码（提交与否、改过再改都算），旧记录 ⚠️ 过期，必须重跑；排除 `闸门/` 是为了不让 `check` 回写台账把别的闸打成过期。`preflight` / `spec` / `contract` 等前期清单闸与研究闸不带仓库指纹，只按输入指纹过期。
-- **usage / overfit 可声明不适用**：`工作台配置.json` 加 `waivers` 字段，理由 ≥10 字才算数；声明后该闸降为非必过，`status` 显「➖ 不适用」而不是 ✅，必过集合不含它。理由过短仍按必过处理并提示。适用于「本次不调参、不选模型、不引入新方法」的小改。
+- **仓库状态进指纹（只给真跑命令的 `testplan` / `release`）**：这两个闸记账时 `fp` 多一个 `repo` 字段——git 仓库取 `HEAD` + 未提交改动（每个改动 / 未跟踪文件的**路径 + 内容 sha256**，`-uall`），无 git 降级为全仓库文件哈希（排除 `research/`、`workbench/`、`gates/`、`_tmp/`、`node_modules/`、`.git/`、`__pycache__/`）。测试通过后再改项目代码（提交与否、改过再改都算），旧记录 ⚠️ 过期，必须重跑；排除 `gates/` 是为了不让 `check` 回写台账把别的闸打成过期。`preflight` / `spec` / `contract` 等前期清单闸与研究闸不带仓库指纹，只按输入指纹过期。
+- **usage / overfit 可声明不适用**：`workbench_config.json` 加 `waivers` 字段，理由 ≥10 字才算数；声明后该闸降为非必过，`status` 显「➖ 不适用」而不是 ✅，必过集合不含它。理由过短仍按必过处理并提示。适用于「本次不调参、不选模型、不引入新方法」的小改。
 - **engineering-lite 短路径**：小改动不必套全套 7 闸——默认两段（S0 实现 / S1 交付）、两道必过闸：`testplan`（真跑）+ `release --lite` 简版（变更说明 / 影响面 / 验证证据 / 回滚，不要求发布后检查与复盘）。
 - **默认阶段名按 profile**：`engineering` 默认 S0 需求 / S1 实现 / S2 验证 / S3 交付，`engineering-lite` 默认 S0 实现 / S1 交付；任务类工作流与闸门线不再共用「检索 / 成稿」这套研究叫法。
 
@@ -554,7 +554,7 @@ python 闸门/查验.py paper --file 稿件.md --structure-only
 
 - **工程线不再设撞车闸 `preflight`**：两次演练下来工程线填研究式字段（命题/检索式/库/命中/头目）只能「未检索、结论不确定」，是走形式。`ENGINEERING_STAGE` 去掉 `preflight`，`engineering` 必过闸从 8 条变 7 条，S0 需求只剩 `spec`；`research` 线仍保留 `preflight`（真查文献撞车），`hybrid` 的 S0 划给研究线时也用得到它。
 - **末段收口提示**：当前阶段已是末段且必过闸全 exit 0 时，`flow status` 改提示「末段必过闸已全部 exit 0：本线在 Sx 收口，没有下一段可进」，不再诱导去 `advance` 一个不存在的下一段。
-- **模板不再写死 `stages` / `final_stage` / `hints`**：之前复制模板后显式写死的 research 段名会盖掉 `profile` 默认，必须手动删键；现在模板只留 `profile`，复制后改 `profile` 即生效（`DEFAULT_CFG` 里仍是 research 默认）。已在 `闸门/工作流.py` 自检里补「engineering 不含 preflight」。数据台账：既有 `闸门/工程/需求-*.json` 与 `调研/_litcheck/preflight/*.md` 不删，留作历史。
+- **模板不再写死 `stages` / `final_stage` / `hints`**：之前复制模板后显式写死的 research 段名会盖掉 `profile` 默认，必须手动删键；现在模板只留 `profile`，复制后改 `profile` 即生效（`DEFAULT_CFG` 里仍是 research 默认）。已在 `gates/flow.py` 自检里补「engineering 不含 preflight」。数据台账：既有 `gates/engineering/spec-*.json` 与 `research/_litcheck/preflight/*.md` 不删，留作历史。
 
 现有 S2 审计产物（原位保留，未搬动）：
 
@@ -563,7 +563,7 @@ python 闸门/查验.py paper --file 稿件.md --structure-only
 - `_tmp/entail6.json`：Q2 定向的 6 条；
 - 一次性构建/解析脚本：`_tmp/build_real50.py`、`_tmp/parse_real50.py`、`_tmp/rag_real_test.py`。
 
-这些是**审计记录**，不是证据本身；引用其中的数字仍要按 §9 带上命令、n、口径。后续若做工作台，建议整体迁到 `调研/evidence/audits/` 并按日期归档，迁移时同步改本表路径。
+这些是**审计记录**，不是证据本身；引用其中的数字仍要按 §9 带上命令、n、口径。后续若做工作台，建议整体迁到 `research/evidence/audits/` 并按日期归档，迁移时同步改本表路径。
 
 ---
 
@@ -1030,23 +1030,23 @@ margin < 0.10（随时可能翻）的样本：**2/15 = 13.3%**
 | 混合口径（ngram + LLM 仅复核纯改写，2026-12-05） | A1 **40→42/42**、A3 28/30，合计 **70/72 = 97.2%** | `llm_referee.py --hybrid` | LLM 只对「4gram 反对 + 2gram≥0.20 + 无数字/拉丁/外推词」的纯改写放行；全量裸用 LLM 仅 46/72，不可默认 |
 | 数字归属外部方法（arXiv 2610.38691 的 provenance + decoy，2026-12-05） | 复刻到 A3 卡：真用法 0.225–0.468，错配 t22 **0.548**、n04 0.319，**不可分** | 未接入 | 原方法依赖结构化执行产物（key-value）；论文卡是自然语言表格，形态不匹配 |
 | 卡片数值台账（§13 实体-属性-值，2026-12-05） | 实测 A3 **28/30 → 22/30**，误伤 7 条真用法 | **已回滚** | 字符级属性匹配在「同实体多属性」（人类参照的 Div vs 多数选择率）和「未登记数字」上必然选错行；需真正的属性抽取，不是字符重叠能解决 |
-| 结构化数值附件（evidence_bind，2026-12-05） | **按语体拆分（两轮一致）**：书面语体 A1 42/42、A3 30/30、M2 21/21，合计 **93/93**；口语体（中文数词，M2 `mr1/mr2/mc1–mc7`）**9/9**；表格卡专项（M2 `td1–td6`）**6/6**（含在书面 93 内）。中文数词规则只服务笔记/汇报/转写，**不代表摘要体能力** | `evidence_bind.py` + `llm_referee.py --hybrid` | 台账以「实体-属性-值-别名」人工登记（`调研/evidence/<卡名>-values.json`）；格式见 `调研/paper_cards/_TEMPLATE-论文卡.md` §13；未登记数字自动跳过。规则：①`strong`（所有阿拉伯数字与中文数词都有台账归属）才允许翻转字面覆盖误判；②值同一性走论文 Eq.2：`δ=0.5×10^{-d}`，百分比 `λ∈{1,100}`（`18%`↔`0.18`、`62%`↔`0.62`），界值词（不足/超过/至少…）只认字面；中文数词按写出位数定精度（两成 d=1、一成半 d=2），不再用 15% 相对容差；③中文数词按整句做属性归属（最近实体/最近别名，交集优先、空交集信实体）；④**表格卡专项**：属性并列时整句回退找行名、更具体属性词优先于行名、P3 过滤表列标记（`AVG/MED`/罗马数字节号 `§5.2`）；⑤别名细化到可区分粒度（`平均失败率`/`中位失败率`/`真阳性率`、`Llama-3`/`GPT4` 变体）；⑥**结构化字段**（2026-12-06）：可选 `stat`（mean/median/std/max/min/sum）、`agg`（single/avg/seeds）、`condition`（数据集/系数/切分）、`kind`（result/config/diagnostic/timing）。值按 Eq.2 相等后，若用法分句出现更近的同类显式词且与命中记录字段冲突，仍判错配；字段缺失不判（向后兼容）。已按正文补字段：M2 `平均失败率=mean`/`中位失败率=median`，A1 `Think-SFT 损失=mean`/`RL-Zero 保留中位数=median`；A3 正文无可确证字段，留空。`ws_stat_fabricated`（中位当均值）由 KNOWN 升为 REQUIRE。`evidence_bind --selftest` **44 条 REQUIRE**（中文数词 14 + 表格卡 12 + Table 5 六类错源 9 + 结构化字段 9）+ **2 条 KNOWN** 边界。⑦**阈值不是报告值**（2026-12-06）：`≥/≤/>/</阈值/门限` 等界值上下文只认字面登记，不做 Eq.2 四舍五入，避免「阈值 0.8」撞上 `ρ=0.813` 后误判归属（held-out M4 实拦暴露）。结构性否决（对象/关系/方向/归属探针反对，`+veto`）与关系外推词仍禁止翻转 |
+| 结构化数值附件（evidence_bind，2026-12-05） | **按语体拆分（两轮一致）**：书面语体 A1 42/42、A3 30/30、M2 21/21，合计 **93/93**；口语体（中文数词，M2 `mr1/mr2/mc1–mc7`）**9/9**；表格卡专项（M2 `td1–td6`）**6/6**（含在书面 93 内）。中文数词规则只服务笔记/汇报/转写，**不代表摘要体能力** | `evidence_bind.py` + `llm_referee.py --hybrid` | 台账以「实体-属性-值-别名」人工登记（`research/evidence/<卡名>-values.json`）；格式见 `research/paper_cards/_TEMPLATE-论文卡.md` §13；未登记数字自动跳过。规则：①`strong`（所有阿拉伯数字与中文数词都有台账归属）才允许翻转字面覆盖误判；②值同一性走论文 Eq.2：`δ=0.5×10^{-d}`，百分比 `λ∈{1,100}`（`18%`↔`0.18`、`62%`↔`0.62`），界值词（不足/超过/至少…）只认字面；中文数词按写出位数定精度（两成 d=1、一成半 d=2），不再用 15% 相对容差；③中文数词按整句做属性归属（最近实体/最近别名，交集优先、空交集信实体）；④**表格卡专项**：属性并列时整句回退找行名、更具体属性词优先于行名、P3 过滤表列标记（`AVG/MED`/罗马数字节号 `§5.2`）；⑤别名细化到可区分粒度（`平均失败率`/`中位失败率`/`真阳性率`、`Llama-3`/`GPT4` 变体）；⑥**结构化字段**（2026-12-06）：可选 `stat`（mean/median/std/max/min/sum）、`agg`（single/avg/seeds）、`condition`（数据集/系数/切分）、`kind`（result/config/diagnostic/timing）。值按 Eq.2 相等后，若用法分句出现更近的同类显式词且与命中记录字段冲突，仍判错配；字段缺失不判（向后兼容）。已按正文补字段：M2 `平均失败率=mean`/`中位失败率=median`，A1 `Think-SFT 损失=mean`/`RL-Zero 保留中位数=median`；A3 正文无可确证字段，留空。`ws_stat_fabricated`（中位当均值）由 KNOWN 升为 REQUIRE。`evidence_bind --selftest` **44 条 REQUIRE**（中文数词 14 + 表格卡 12 + Table 5 六类错源 9 + 结构化字段 9）+ **2 条 KNOWN** 边界。⑦**阈值不是报告值**（2026-12-06）：`≥/≤/>/</阈值/门限` 等界值上下文只认字面登记，不做 Eq.2 四舍五入，避免「阈值 0.8」撞上 `ρ=0.813` 后误判归属（held-out M4 实拦暴露）。结构性否决（对象/关系/方向/归属探针反对，`+veto`）与关系外推词仍禁止翻转 |
 | P7 降级 + P3 归属检查（2026-12-04，2026-12-05 校准） | P7 反转只投「提示」不否决，selftest 9/9；A3 留出集 0.10 阈值 **27→28/30**（+1）；P3 归属**默认开启**（`strict_attr=True`，与代码一致；旧文写"默认关闭"是实现漂移，已按脚本为准修正） | `card_audit.py` | 表格卡的误伤由两处修掉：量纲归一（`0.18`↔`18%`）+ 表列标记过滤（`AVG/MED`/`§5.2`/罗马数字节号）；`td1–td6` 为回归用例 |
 | 群体智能权重搜索（PSO，A1 训练 / A3 验证，2026-12-04） | PSO balanced **A1 0.887 / A3 0.902**；固定阈值 0.10 为 **0.904 / 0.933**；随机搜索 0.834 / 0.808。PSO 权重接近均匀（P1 0.07、P3 0.15，其余 ≤0.04） | 一次性实验（5 折 CV 适应度，20 粒子×40 代） | **7 维小样本上 PSO 无增益，不采用**；简单规则更稳 |
 | Eq.3 上下文评分 ablation（2026-12-05） | `S=\|C∩E\|/sqrt(\|C∪E\|·\|C\|)`，在两卡台账上 τ=0.10–0.50 扫描；最好 **97/100**（τ=0.15/0.20，否决式），现「最长别名+实体消歧」**100/100**（n=100，已剔除需 LLM 的 2 条） | `_tmp/ablate_eq3.py`（字符 bigram token） | **替换不达标，不采用**；与论文 Table 8 一致（上下文分是精度主因），但在我们的人工台账上别名已足够具体，Eq.3 反而丢了 3 条改写 |
-| held-out 新论文泛化（2026-12-06） | 三卡自造集 102/102 之外，换未见论文：M3 **14/15**、M4 **14/14**（修阈值前 13/14）、新审计论文 2611.17052 仅绑定 **11/12**；M3+M4 合计 **28/29 = 96.6%** | `_tmp/heldout_eval.py`、`evidence_bind --eval _probe_eval_M3/M4/AUD` | 仍为**作者构造的 held-out**，非外部基准。失败点：①改写「人类平均一致性」4-gram 覆盖不足（M3 t5）；②对象错配在绑定层漏（GPT-4/Claude-3/BERT），靠 P4 兜底。新增论文：[2611.17052](调研/fulltext/2611.17052.txt)（AI 审稿审计，含 numerics 模块）、[2608.28643](调研/fulltext/2608.28643.txt)（ClaimProbe） |
-| 统一入口自检（2026-12-07，2026-12-13 更新） | **29/29 全绿**（2026-12-09 加入 RAG 片段闸与语义蕴含审计，2026-12-13 加入论文闸门） | `python 闸门/查验.py selftest` | 有效；改完任一层先跑这个 |
-| 精读凭证（主线三篇，2026-12-07） | 3/3 `attested`（2611.10628 / 2610.09772 / 2607.28818） | `查验.py deepread --card …` | 有效；凭证绑定全文 sha256 |
-| 精读准入（主线三篇，2026-12-07） | 3/3「凭证通过 / 准入全部放行」 | `查验.py ready …` | 有效 |
-| 总闸·窄断言（2026-12-07） | 2/2 ✅ exit 0：2610「What 在 Goku/Makima 下 10/10 一致」、2607「轨迹 44.4%、用户状态贴四选一随机」 | `查验.py check --card … --use …` | 有效；`算术未覆盖` 是正常状态 |
+| held-out 新论文泛化（2026-12-06） | 三卡自造集 102/102 之外，换未见论文：M3 **14/15**、M4 **14/14**（修阈值前 13/14）、新审计论文 2611.17052 仅绑定 **11/12**；M3+M4 合计 **28/29 = 96.6%** | `_tmp/heldout_eval.py`、`evidence_bind --eval _probe_eval_M3/M4/AUD` | 仍为**作者构造的 held-out**，非外部基准。失败点：①改写「人类平均一致性」4-gram 覆盖不足（M3 t5）；②对象错配在绑定层漏（GPT-4/Claude-3/BERT），靠 P4 兜底。新增论文：[2611.17052](research/fulltext/2611.17052.txt)（AI 审稿审计，含 numerics 模块）、[2608.28643](research/fulltext/2608.28643.txt)（ClaimProbe） |
+| 统一入口自检（2026-12-07，2026-12-13 更新） | **29/29 全绿**（2026-12-09 加入 RAG 片段闸与语义蕴含审计，2026-12-13 加入论文闸门） | `python gates/cli.py selftest` | 有效；改完任一层先跑这个 |
+| 精读凭证（主线三篇，2026-12-07） | 3/3 `attested`（2611.10628 / 2610.09772 / 2607.28818） | `cli.py deepread --card …` | 有效；凭证绑定全文 sha256 |
+| 精读准入（主线三篇，2026-12-07） | 3/3「凭证通过 / 准入全部放行」 | `cli.py ready …` | 有效 |
+| 总闸·窄断言（2026-12-07） | 2/2 ✅ exit 0：2610「What 在 Goku/Makima 下 10/10 一致」、2607「轨迹 44.4%、用户状态贴四选一随机」 | `cli.py check --card … --use …` | 有效；`算术未覆盖` 是正常状态 |
 | 总闸·宽断言（2026-12-07） | 2/2 🔴 exit 2：2611「**所有**模型对掉幅 <15%」、2607「**单一**稳定性分数可概括」 | 同上 | 拦对了；探针只给否决权 |
-| 答案闸（2026-12-07） | 1 条 evidence + 1 条 lead 通过，回执 `b461a9434f405e89` | `查验.py answer --file _tmp/ans_2611.json` | 有效；lead 渲染为 🟡 未核 |
-| RAG 片段闸（2026-12-09） | 自检 **10/10**；真实 5 问 / 6 claim：**3 条证据 + 1 条 🟡 待核**（Q3a 相似度 0.34）+ 1 条拒（模型把引文翻成中文）；PDF 重复修复后 Q1 通过 | `查验.py rag --selftest`、`rag --chunks _tmp/rag_real_chunks.jsonl --file _tmp/rag_support_demo.json` | 有效；结论数字也绑定 quote；支持度 <0.35 降为 🟡，`--strict-support` exit 2 |
+| 答案闸（2026-12-07） | 1 条 evidence + 1 条 lead 通过，回执 `b461a9434f405e89` | `cli.py answer --file _tmp/ans_2611.json` | 有效；lead 渲染为 🟡 未核 |
+| RAG 片段闸（2026-12-09） | 自检 **10/10**；真实 5 问 / 6 claim：**3 条证据 + 1 条 🟡 待核**（Q3a 相似度 0.34）+ 1 条拒（模型把引文翻成中文）；PDF 重复修复后 Q1 通过 | `cli.py rag --selftest`、`rag --chunks _tmp/rag_real_chunks.jsonl --file _tmp/rag_support_demo.json` | 有效；结论数字也绑定 quote；支持度 <0.35 降为 🟡，`--strict-support` exit 2 |
 | 论文闸门（2026-12-13） | 自检 **8/8**；真实文档 `附属论文/README.md` 结构模式正常出提醒（exit 3），未误报硬伤 | `paper --selftest`、`paper --file 附属论文/README.md --structure-only` | 有效；正文角标需 Markdown 文本形式，docx 上标会退化为提醒 |
 | 语义蕴含审计（2026-12-09） | 自检 **10/10**；4 claim：Q2/Q3a NOT_ENTAILED，Q3b/Q5 ENTAILED；7 条真实结论 **6/1/0**，硬误杀 0/7；50 条精读 claim **38/7/5**，引文口径硬误杀 **0/50**；按论文真值 **3/50=6%（95% CI 2–16%）** 是引文不足；警告误报 **6/50=12%** | `entail --file _tmp/real50.json --fast`、`answer --file _tmp/real_use_draft.json --entail` | 有效但 warning 噪声大；6/7 PARTIAL 是直译/截断/重复数字；不能当硬闸 |
-| 数值台账渲染（2026-12-07） | 19 张有台账的卡：§13.1 不一致 **0**（19 张均未展示 §13.1） | `查验.py values --all --check` | 有效；`--write` 已用临时卡验证过改写/复检闭环 |
-| 前提闸（2026-12-07） | 主线台账 6 条前提：⛔ 0 / 🟡 5（P1–P5 均为 assumed 且承重） | `查验.py premise --file 调研/premises/主线-人格控制器.json` | 有效；P6 已标 refuted 且不再承重 |
-| 前提/范围闸·实录（2026-12-07） | 跨歌手台账：⛔ 0 / 🟡 1，命中「语速不重要」范围超出「同歌手/相位声码器/8% 压缩」 | `查验.py premise --file 调研/premises/声线-跨歌手.json` | 有效；V1/V2 已标 refuted 并停止承重 |
+| 数值台账渲染（2026-12-07） | 19 张有台账的卡：§13.1 不一致 **0**（19 张均未展示 §13.1） | `cli.py values --all --check` | 有效；`--write` 已用临时卡验证过改写/复检闭环 |
+| 前提闸（2026-12-07） | 主线台账 6 条前提：⛔ 0 / 🟡 5（P1–P5 均为 assumed 且承重） | `cli.py premise --file research/premises/主线-人格控制器.json` | 有效；P6 已标 refuted 且不再承重 |
+| 前提/范围闸·实录（2026-12-07） | 跨歌手台账：⛔ 0 / 🟡 1，命中「语速不重要」范围超出「同歌手/相位声码器/8% 压缩」 | `cli.py premise --file research/premises/声线-跨歌手.json` | 有效；V1/V2 已标 refuted 并停止承重 |
 
 ---
 
@@ -1096,9 +1096,9 @@ margin < 0.10（随时可能翻）的样本：**2/15 = 13.3%**
 | 图省事，想直接读全文摘句 | `deepread --card` | 摘句不进凭证，`answer` 必拒 |
 | 结论是"全面/最好/因果/SOTA" | `check`（零假设检查）+ `council explore`（零假设族） | 自动降 🟡，或强制保留零假设候选 |
 | 连续失败 ≥3 次 / 想开新方向 | `council prepare --card …` | 五视角必须写反对意见、替代解释、最便宜测试、杀死标准 |
-| 两个实验结论打架 / 怀疑前提不一致 / 结论被写大了 | `premise --file 调研/premises/<线>.json` | ⛔ 停；🟡 逐条回应 |
+| 两个实验结论打架 / 怀疑前提不一致 / 结论被写大了 | `premise --file research/premises/<线>.json` | ⛔ 停；🟡 逐条回应 |
 | 想开新实验 | `preflight <slug>` + `mainline check` | 撞车或超预算先停 |
-| 收到外部消息/链接 | `msg audit` / `下载闸门.py fetch <url>` | ASK 先问用户，BLOCK 停 |
+| 收到外部消息/链接 | `msg audit` / `download_gate.py fetch <url>` | ASK 先问用户，BLOCK 停 |
 | 换模型/装环境 | `model check --model …` | fail 不许装、不许训 |
 | 改完闸门代码 | `selftest` + 对应 `--selftest` | 贴真实输出，不贴文档数字 |
 
@@ -1111,52 +1111,52 @@ PY=~/.workbuddy/binaries/python/envs/train-gpu/Scripts/python.exe   # 需要 tor
 PY2=python                                                          # 纯规则跑这个就够
 
 # 0) 每次会话先自检（24 项）
-$PY2 闸门/查验.py selftest
+$PY2 gates/cli.py selftest
 
 # 1) 资料入口：检索 → 下载 → 清洗 → 产线 → 凭证 → 准入 → 总闸 → 答案闸
-$PY2 闸门/查验.py search --query "persona drift" --candidates cand.json --top 20
-$PY2 闸门/下载闸门.py fetch <url>                 # ALLOW / ASK / BLOCK
-$PY2 闸门/查验.py sanitize <file>
-$PY2 闸门/查验.py pipeline 2611.10628
-$PY2 闸门/查验.py status
-$PY2 闸门/查验.py deepread --card 调研/paper_cards/AUD-2611.10628.md
-$PY2 闸门/查验.py ready 调研/paper_cards/AUD-2611.10628.md
-$PY2 闸门/查验.py check --card 调研/paper_cards/AUD-2611.10628.md --use "……"
-$PY2 闸门/查验.py answer --file draft.json
+$PY2 gates/cli.py search --query "persona drift" --candidates cand.json --top 20
+$PY2 gates/download_gate.py fetch <url>                 # ALLOW / ASK / BLOCK
+$PY2 gates/cli.py sanitize <file>
+$PY2 gates/cli.py pipeline 2611.10628
+$PY2 gates/cli.py status
+$PY2 gates/cli.py deepread --card research/paper_cards/AUD-2611.10628.md
+$PY2 gates/cli.py ready research/paper_cards/AUD-2611.10628.md
+$PY2 gates/cli.py check --card research/paper_cards/AUD-2611.10628.md --use "……"
+$PY2 gates/cli.py answer --file draft.json
 
 # 2) 纠偏（线索，不阻塞）
-$PY2 闸门/查验.py council prepare --file stmt.json --card 调研/paper_cards/AUD-XXXX.md
-$PY2 闸门/查验.py council verify  --file challenge.json
-$PY2 闸门/查验.py council drift   --goal "……" --current "……"
-$PY2 闸门/查验.py council audit   --file metrics.json
-$PY2 闸门/查验.py council explore --file stmt.json --out cands.json
-$PY2 闸门/查验.py council explore --candidates cands.json --scores scores.json
-$PY2 闸门/查验.py oppose --claim "……" --seed 7
+$PY2 gates/cli.py council prepare --file stmt.json --card research/paper_cards/AUD-XXXX.md
+$PY2 gates/cli.py council verify  --file challenge.json
+$PY2 gates/cli.py council drift   --goal "……" --current "……"
+$PY2 gates/cli.py council audit   --file metrics.json
+$PY2 gates/cli.py council explore --file stmt.json --out cands.json
+$PY2 gates/cli.py council explore --candidates cands.json --scores scores.json
+$PY2 gates/cli.py oppose --claim "……" --seed 7
 
 # 3) 其他入口
-$PY2 闸门/查验.py evidence --claims 调研/claims_1115.json
-$PY2 闸门/查验.py arith 调研/evidence/<卡名>-values.json
-$PY2 闸门/查验.py premise --file 调研/premises/主线-人格控制器.json
-$PY2 闸门/查验.py preflight --slug <实验名>
-$PY2 闸门/查验.py msg audit 某文档.md
-$PY2 闸门/查验.py model check --model <name>
-$PY2 闸门/查验.py train
-$PY2 闸门/查验.py mainline check
-$PY2 闸门/查验.py policy
+$PY2 gates/cli.py evidence --claims research/claims_1115.json
+$PY2 gates/cli.py arith research/evidence/<卡名>-values.json
+$PY2 gates/cli.py premise --file research/premises/主线-人格控制器.json
+$PY2 gates/cli.py preflight --slug <实验名>
+$PY2 gates/cli.py msg audit doc.md
+$PY2 gates/cli.py model check --model <name>
+$PY2 gates/cli.py train
+$PY2 gates/cli.py mainline check
+$PY2 gates/cli.py policy
 
-# 4) L4 量具：没有 查验.py 子命令，可直接跑；
+# 4) L4 量具：没有 cli.py 子命令，可直接跑；
 #    但回复里必须附命令与真实输出，不得拿文档数字代替
-$PY2 闸门/证据/tau_baseline.py --selftest      # 6/6
-$PY2 闸门/证据/tau_baseline.py                 # 分四支减 τ
-$PY2 闸门/证据/gate_eval_large.py              # 547 例
-$PY2 闸门/证据/neg_label_diag.py               # 标签失效 vs 真漏拦
-$PY2 闸门/证据/polarity_probe.py               # P6 证伪
-$PY2 闸门/证据/p7_symmetry.py                  # 反转/同义对称检验
-$PY2 闸门/证据/p7_robust.py                    # 字面相似度旋钮
-$PY  闸门/证据/holdout_direction.py --scorer embed   # 独立集
-$PY  闸门/证据/nli_probe.py                    # NLI 探路
-$PY2 闸门/证据/probe_diversity.py --selftest   # 探针独立性量具（8/8）
-$PY2 闸门/证据/probe_diversity.py --input <判决.json>  # Q / 有效维度 / 冗余效率
+$PY2 gates/evidence/tau_baseline.py --selftest      # 6/6
+$PY2 gates/evidence/tau_baseline.py                 # 分四支减 τ
+$PY2 gates/evidence/gate_eval_large.py              # 547 例
+$PY2 gates/evidence/neg_label_diag.py               # 标签失效 vs 真漏拦
+$PY2 gates/evidence/polarity_probe.py               # P6 证伪
+$PY2 gates/evidence/p7_symmetry.py                  # 反转/同义对称检验
+$PY2 gates/evidence/p7_robust.py                    # 字面相似度旋钮
+$PY  gates/evidence/holdout_direction.py --scorer embed   # 独立集
+$PY  gates/evidence/nli_probe.py                    # NLI 探路
+$PY2 gates/evidence/probe_diversity.py --selftest   # 探针独立性量具（8/8）
+$PY2 gates/evidence/probe_diversity.py --input <判决.json>  # Q / 有效维度 / 冗余效率
 ```
 
 ---

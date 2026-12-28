@@ -1,27 +1,27 @@
 # -*- coding: utf-8 -*-
 """工作台 · 通用阶段守卫与库存统计（模板版，2026-12-13）。
 
-用途：把 工作台/附属论文 那套半自动流程抽成可复制模板。
+用途：把 workbench/paper 那套半自动流程抽成可复制模板。
 复制方法见同目录 README.md；本脚本只负责三件事：
 
   1. status  看阶段、库存、各段收口记录
   2. next    按「五段闸」顺序给下一步（不判断研究价值）
   3. stage   切阶段，带守卫（跨段 / 末段缺稿 / 前段无记录一律拦）
 
-设计约束（与 工作台/附属论文/工作台.py 一致）：
-  * 只读库存、只写本目录的 阶段.json 与 阶段记录.jsonl；
+设计约束（与 workbench/paper/workbench.py 一致）：
+  * 只读库存、只写本目录的 stage.json 与 stage_log.jsonl；
   * 不替代任何闸门；阶段记录必须人写命令与真实输出；
   * 模板不写死任何一条线的数字与结论。
 
-路径规则（工作台配置.json 里的路径）：
+路径规则（workbench_config.json 里的路径）：
   * 以 ./ 开头，或不含 / 与 \\ 的裸名  → 相对本线目录（HERE）
   * 其余                               → 相对仓库根（ROOT）
 
 用法：
-  python 工作台/<线名>/工作台.py status
-  python 工作台/<线名>/工作台.py next
-  python 工作台/<线名>/工作台.py stage --to S1 --note "S0 收口：..."
-  python 工作台/<线名>/工作台.py --selftest
+  python workbench/<line>/workbench.py status
+  python workbench/<line>/workbench.py next
+  python workbench/<line>/workbench.py stage --to S1 --note "S0 收口：..."
+  python workbench/<line>/workbench.py --selftest
 """
 from __future__ import annotations
 
@@ -36,9 +36,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CONFIG_PATH = HERE / "工作台配置.json"
-STAGE_PATH = HERE / "阶段.json"
-RECORD_PATH = HERE / "阶段记录.jsonl"
+CONFIG_PATH = HERE / "workbench_config.json"
+STAGE_PATH = HERE / "stage.json"
+RECORD_PATH = HERE / "stage_log.jsonl"
 
 DEFAULT_CFG = {
     "line": "未命名线",
@@ -52,11 +52,11 @@ DEFAULT_CFG = {
     "require_manuscript": True,
     "final_evidence_min": 1,
     "inventory": {
-        "cards": {"dir": "卡片", "pattern": "*.md", "exclude_prefix": "_"},
-        "credentials": {"dir": "凭证", "pattern": "*-deepread.json", "recursive": True},
+        "cards": {"dir": "cards", "pattern": "*.md", "exclude_prefix": "_"},
+        "credentials": {"dir": "credentials", "pattern": "*-deepread.json", "recursive": True},
         "claims": {"path": "claims.json", "level_field": "level",
                    "evidence_value": "evidence"},
-        "manuscript": ["稿件.md"],
+        "manuscript": ["manuscript.md"],
     },
     "hints": {
         "S0": "S0 检索未收口：登记检索词、库、命中数与纳入/排除理由",
@@ -65,8 +65,8 @@ DEFAULT_CFG = {
         "S3": "S3 成稿未收口：稿件与 claims 台账对齐后再投稿",
         "claims_empty": "claims 台账 0 条：把准备引用的断言逐条登记（level=evidence）",
         "credentials_short": "精读凭证少于卡片数：缺凭证的卡片按未读处理，不得当结论依据",
-        "manuscript_missing": "还没有稿件：进 S3 前先写 稿件.md",
-        "all_done": "各段均有收口记录；按 闸门/README-闸门体系.md §3.18 复核后投稿",
+        "manuscript_missing": "还没有稿件：进 S3 前先写 manuscript.md",
+        "all_done": "各段均有收口记录；按 gates/README-gates.md §3.18 复核后投稿",
     },
 }
 
@@ -112,14 +112,14 @@ def load_cfg() -> dict:
             raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
             cfg = _deep(cfg, raw)
         except Exception as e:
-            print("[警告] 工作台配置.json 解析失败，按默认配置跑：%s" % e)
+            print("[警告] workbench_config.json 解析失败，按默认配置跑：%s" % e)
     return apply_profile_defaults(cfg, raw)
 
 
 def apply_profile_defaults(cfg: dict, raw: dict) -> dict:
     """按 profile 补「没显式写」的默认：阶段名、final_stage、末段门槛。
 
-    工作台配置.json 里显式写了的 stages / final_stage / require_manuscript /
+    workbench_config.json 里显式写了的 stages / final_stage / require_manuscript /
     final_evidence_min 永远优先；这里只填缺省。
 
     * engineering：默认阶段 需求/实现/验证/交付，末段不要稿件、evidence≥0；
@@ -297,7 +297,7 @@ def stage_guard(cur: str, new: str, inv: dict, gr: dict, cfg: dict,
                            % (new, need, inv.get("evidence_claims", 0)))
     prev = ids[j - 1]
     if not (gr.get(prev) or []):
-        return False, ("前一段 %s 没有收口记录：先在 阶段.json 的 gate_records.%s "
+        return False, ("前一段 %s 没有收口记录：先在 stage.json 的 gate_records.%s "
                        "写一条（含命令与真实输出）" % (prev, prev))
     return True, "前进 %s → %s 放行" % (cur, new)
 
@@ -308,7 +308,7 @@ def cmd_status(cfg: dict) -> int:
     ids = [s["id"] for s in cfg["stages"]]
     print("线：%s" % cfg.get("line", "未命名线"))
     print("阶段：%s（自 %s）%s" % (st["stage"], st.get("since") or "未记",
-                                "" if exists else "  [阶段.json 缺失，按默认跑]"))
+                                "" if exists else "  [stage.json 缺失，按默认跑]"))
     print("库存：卡片 %d ｜ 精读凭证 %d ｜ claims %d（evidence %d）｜ 稿件 %s"
           % (inv["cards"], inv["credentials"], inv["claims"],
              inv["evidence_claims"], "有" if inv["manuscript"] else "无"))
@@ -365,7 +365,7 @@ def _selftest() -> int:
 
     inv0 = {"cards": 10, "credentials": 3, "claims": 0, "evidence_claims": 0,
             "manuscript": False, "manuscript_path": ""}
-    inv_ms = dict(inv0, manuscript=True, manuscript_path="稿件.md")
+    inv_ms = dict(inv0, manuscript=True, manuscript_path="manuscript.md")
     inv_ready = dict(inv_ms, credentials=10, claims=2, evidence_claims=2)
     gr_none = {i: [] for i in ("S0", "S1", "S2", "S3")}
     gr_s0 = dict(gr_none, S0=[{"note": "x"}])

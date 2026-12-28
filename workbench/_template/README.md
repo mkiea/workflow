@@ -1,17 +1,17 @@
 # 工作台 · 主线模板
 
 > 只保留跨方向通用的部分：阶段表、库存口径、阶段守卫。
-> 六视图、判据、决策日志这些每条线都不一样，不放进模板；需要时从 `工作台/附属论文/` 挑对应页复制改写。
+> 六视图、判据、决策日志这些每条线都不一样，不放进模板；需要时从 `workbench/paper/` 挑对应页复制改写。
 >
-> **模板提供起点，不预设终点**：可参考、可裁剪、可调整，不可机械照搬（详见 `工作流文档/设计原则.md`）。
+> **模板提供起点，不预设终点**：可参考、可裁剪、可调整，不可机械照搬（详见 `docs/design-principles.md`）。
 
 ## 模板适配与特化（可选记录）
 
-复制模板后，这条线做了重要删减、修改或扩展，就写进 `工作台配置.json` 的 `specialization`，留个来源与原因，方便以后评估：
+复制模板后，这条线做了重要删减、修改或扩展，就写进 `workbench_config.json` 的 `specialization`，留个来源与原因，方便以后评估：
 
 ```json
 "specialization": {
-  "base": "工作台/_模板",
+  "base": "workbench/_template",
   "changes": [
     "profile 改为 engineering-lite：只保留 testplan + release 简版",
     "waivers.overfit：本线无评估集，纯配置修复"
@@ -23,39 +23,39 @@
 
 - 不写也能跑，`specialization` 只是给人看的适配记录，不参与守卫与闸门判定；
 - 允许剪枝（删阶段、减闸门）、增加（新 profile、专属台账）、修改（显式覆盖 `stages` / 末段门槛）、组合（`hybrid` + UI 子流程）；
-- 文档随项目成长：拆分或合并时按「按需拆分、允许合并」，不设机械行数阈值（见 `工作流文档/设计原则.md` §3）。
+- 文档随项目成长：拆分或合并时按「按需拆分、允许合并」，不设机械行数阈值（见 `docs/design-principles.md` §3）。
 
 ## 文件
 
 | 文件 | 作用 |
 |---|---|
-| `工作台.py` | `status / next / stage` + 阶段守卫，不手改；五段闸编排交给 `flow` |
-| `工作台配置.json` | 线名、profile、库存路径；复制时改 |
-| `阶段.json` | 当前阶段 + 各段收口记录（人写记录，脚本切阶段） |
-| `阶段记录.jsonl` | 阶段切换流水，首次 `stage` 时自动生成 |
+| `workbench.py` | `status / next / stage` + 阶段守卫，不手改；五段闸编排交给 `flow` |
+| `workbench_config.json` | 线名、profile、库存路径；复制时改 |
+| `stage.json` | 当前阶段 + 各段收口记录（人写记录，脚本切阶段） |
+| `stage_log.jsonl` | 阶段切换流水，首次 `stage` 时自动生成 |
 
 ## 复制
 
 ```powershell
-Copy-Item 工作台/_模板 工作台/<线名> -Recurse
-# ① 改 工作台配置.json：line、profile、inventory（改 profile 即换阶段名与闸门集合，不用删键）
-# ② 改 阶段.json：line、since（今天）
+Copy-Item workbench/_template workbench/<line> -Recurse
+# ① 改 workbench_config.json：line、profile、inventory（改 profile 即换阶段名与闸门集合，不用删键）
+# ② 改 stage.json：line、since（今天）
 # ③ 自检 + 看状态
-python 工作台/<线名>/工作台.py --selftest
-python 工作台/<线名>/工作台.py status
-python 工作台/<线名>/工作台.py next
+python workbench/<line>/workbench.py --selftest
+python workbench/<line>/workbench.py status
+python workbench/<line>/workbench.py next
 ```
 
 复制后视图目录自己建，缺哪页补哪页，不要求与别的线同构。
 
 ## 路径规则
 
-`工作台配置.json` 里的路径：
+`workbench_config.json` 里的路径：
 
 - `./x` 或不含 `/` 的裸名（如 `卡片`、`claims.json`）→ 相对本线目录；
-- 其余（如 `调研/paper_cards`）→ 相对仓库根。
+- 其余（如 `research/paper_cards`）→ 相对仓库根。
 
-`工作台.py` 用 `Path(__file__).resolve().parents[1]` 推仓库根，所以本目录必须留在 `工作台/<线名>/`。
+`workbench.py` 用 `Path(__file__).resolve().parents[1]` 推仓库根，所以本目录必须留在 `workbench/<line>/`。
 
 ## 守卫
 
@@ -68,24 +68,24 @@ python 工作台/<线名>/工作台.py next
 
 ## 接研究工作流（flow）
 
-`python 闸门/查验.py flow ...`（`闸门/工作流.py`）把本模板的守卫与五段闸接成一条流程：
+`python gates/cli.py flow ...`（`gates/flow.py`）把本模板的守卫与五段闸接成一条流程：
 
 ```powershell
-python 闸门/查验.py flow status  --line <线名>    # 阶段 + 库存 + 每段闸门状态
-python 闸门/查验.py flow run     --line <线名>    # 跑本段可自动化的闸门，逐条记账
-python 闸门/查验.py flow record  --line <线名> --gate check --exit 0 --out "命令与真实输出摘要"
-python 闸门/查验.py flow advance --line <线名> --to S1 --note "S0 收口：..."
+python gates/cli.py flow status  --line <线名>    # 阶段 + 库存 + 每段闸门状态
+python gates/cli.py flow run     --line <线名>    # 跑本段可自动化的闸门，逐条记账
+python gates/cli.py flow record  --line <线名> --gate check --exit 0 --out "命令与真实输出摘要"
+python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：..."
 ```
 
 - 必过闸：S0=`preflight`｜S1=`premise`/`usage`/`overfit`｜S2=`ready`/`answer`｜S3=`paper`；全 exit 0 才放行；
 - `run` 只记真实执行（命令 + 退出码 + 输出尾），缺输入标 ⛔ 并给补法，不伪造；
 - `advance` 复用本模板的 `stage_guard`，再加「本段必过闸」检查；`--force` 只跳阶段，不伪造闸门结论；
-- 记录带指纹（闸门代码 + 输入文件 sha256）：代码或输入变了标 `⚠️ 过期`，不算通过，`advance` 会拦；完整输出落盘 `调研/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`，台账只存摘要；
+- 记录带指纹（闸门代码 + 输入文件 sha256）：代码或输入变了标 `⚠️ 过期`，不算通过，`advance` 会拦；完整输出落盘 `research/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`，台账只存摘要；
 - `flow status` 末尾有「未结事项」：所有 🟡不足 / 🔴拒绝 / ⚠️过期 记录（含非必过闸）逐条列出，不算收口。
 
 ### profile：研究线 / 工程线 / 混合
 
-`工作台配置.json` 的 `profile` 决定 `flow` 用哪套闸门集合（工作台自己的 `stage` 守卫不受影响）：
+`workbench_config.json` 的 `profile` 决定 `flow` 用哪套闸门集合（工作台自己的 `stage` 守卫不受影响）：
 
 | profile | 闸门集合 | 适用 |
 |---|---|---|
@@ -97,15 +97,15 @@ python 闸门/查验.py flow advance --line <线名> --to S1 --note "S0 收口�
 - 切换发生在**阶段边界**（`phase_profile: {"S1": "engineering"}`），不是新开项目；
 - 共享的是底座（指纹过期、收口记录、日志、守卫），不是门槛尺度；
 - **默认阶段名按 profile**：`research` 检索/研究/回溯审计/成稿；`engineering` 需求/实现/验证/交付；`engineering-lite` 实现/交付。模板配置不写 `stages` / `final_stage` / `hints`，复制后只改 `profile` 就生效；要自定义阶段再显式写 `stages`（写了就以配置为准）；
-- **真跑命令的工程闸（`testplan` / `release`）记录带仓库状态指纹**：git HEAD + 未提交改动的路径与内容哈希（无 git 降级全库哈希，排除 `闸门/` 等记账自写目录）——测试通过后再改项目代码（改过再改也算），旧记录自动 ⚠️ 过期，必须重跑；`spec` / `contract` / `usage` / `overfit` / `selftest` 等前期清单闸不带，台账本身改了才过期；
-- 工程线四道清单闸：`python 闸门/查验.py <spec|contract|testplan|release> init --slug <线>` 建档案 `闸门/工程/<需求|接口|验证|发布>-<线>.json`，填完 `… check --slug <线>`（testplan / release 会真跑台账里的命令并回填 exit/out/ran_at，手填不算）；缺项 ⇒ exit 2，`flow advance` 对应段的必过闸也认它；
+- **真跑命令的工程闸（`testplan` / `release`）记录带仓库状态指纹**：git HEAD + 未提交改动的路径与内容哈希（无 git 降级全库哈希，排除 `gates/` 等记账自写目录）——测试通过后再改项目代码（改过再改也算），旧记录自动 ⚠️ 过期，必须重跑；`spec` / `contract` / `usage` / `overfit` / `selftest` 等前期清单闸不带，台账本身改了才过期；
+- 工程线四道清单闸：`python gates/cli.py <spec|contract|testplan|release> init --slug <线>` 建档案 `gates/engineering/<需求|接口|验证|发布>-<线>.json`，填完 `… check --slug <线>`（testplan / release 会真跑台账里的命令并回填 exit/out/ran_at，手填不算）；缺项 ⇒ exit 2，`flow advance` 对应段的必过闸也认它；
 - **必过闸为空 ≠ 通过**：任何一段在所选 profile 下没有必过闸时，`flow status` 会标出、`flow advance` 会拒绝推进并提示先定门槛或加 `--force --note`（安全网）。
-- **末段门槛默认按 profile**：`require_manuscript` / `final_evidence_min` 不写时，研究线默认 `true/1`（进末段要有稿件与 evidence claims），工程线与 engineering-lite（含 hybrid 末段划给工程线）默认 `false/0`；要覆盖就在 `工作台配置.json` 里显式写。
+- **末段门槛默认按 profile**：`require_manuscript` / `final_evidence_min` 不写时，研究线默认 `true/1`（进末段要有稿件与 evidence claims），工程线与 engineering-lite（含 hybrid 末段划给工程线）默认 `false/0`；要覆盖就在 `workbench_config.json` 里显式写。
 
 ## 不做什么
 
 1. 不提供六视图、判据、决策日志、错误墙：方向不同，套模板只会得到空话。
-2. 不代替 `python 闸门/查验.py` 的任何子命令；`stage` 只记位置，不等于过闸。
+2. 不代替 `python gates/cli.py` 的任何子命令；`stage` 只记位置，不等于过闸。
 3. 不写死任何数字、τ、n、准确率。
 4. 不自动补 `gate_records`，避免把「切了阶段」洗成「过了闸」。
 5. 不承诺跨线可比：不同线的材料口径不同，数字不许互相搬。
