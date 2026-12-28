@@ -16,12 +16,26 @@
 | `gates/evidence/` | 研究线证据闸全套（精读凭证、准入、算术、答案、RAG、蕴含、论文、前提、群体挑战等）与自检夹具 |
 | `gates/grading.json`、`gates/download_grading.json` | 来源分级、下载准入分级配置 |
 | `gates/model_ledger.json`、`gates/download_ledger.jsonl`、`gates/clue_ledger.md` | 模型/下载/线索台账（主仓库只留空模板，各项目自行记账） |
-| `gates/README.md` | 闸门入门总览：四条路、下载闸门、子命令、分级、数据目录、模型闸门、消息闸门 |
+| `gates/README.md` | 闸门入门总览：四条路、下载闸门、子命令、分级、数据目录、模型闸门、消息闸门（详见「详细文档」） |
 | `gates/README-gates.md` | 闸门体系说明（规则详表与实录） |
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
-| `docs/` | 工作流说明、设计原则、两张全景图 |
+| `docs/` | 工作流说明、设计原则、两张全景图（详见下节「详细文档」） |
 | `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
 | `sync.py` | 把主仓库同步到目标项目；`--migrate-legacy` 迁移旧中文布局，`--selftest` 自检 |
+
+## 详细文档
+
+本 README 只保留主仓库定位、目录、同步与快速上手；**机制细节、规则详表、profile 与闸门矩阵、设计理由都在 `docs/` 与各 README 里**，需要深入时按下面入口阅读：
+
+| 文档 | 内容 |
+|---|---|
+| [docs/workflow.md](docs/workflow.md) | 工作流说明：一页看懂、三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、术语表 |
+| [docs/design-principles.md](docs/design-principles.md) | 设计原则：模板适配与特化、文档规模自适应、约束分级（C0/C1/C2） |
+| [docs/workflow-overview.png](docs/workflow-overview.png) | 工作流全景图 |
+| [docs/gate-workflow.png](docs/gate-workflow.png) | 闸门工作流详解图 |
+| [gates/README.md](gates/README.md) | 闸门入门总览：四条路、下载闸门、子命令、来源/下载分级、数据目录、模型闸门、消息闸门 |
+| [gates/README-gates.md](gates/README-gates.md) | 闸门体系规则详表与实录 |
+| [workbench/_template/README.md](workbench/_template/README.md) | 工作线模板说明：文件清单、复制步骤、阶段守卫、适配与特化记录 |
 
 ## profile（决定闸门集合）
 
