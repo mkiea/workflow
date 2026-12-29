@@ -97,9 +97,9 @@ def check(doc: dict, today: date | None = None, max_age: int = 90) -> list[dict]
         if p.get("conflicts_with"):
             add("🟡", "conflict", pid,
                 f"登记了冲突 {p['conflicts_with']}，还没裁决")
-        if p.get("status") == "assumed" and p.get("used_by"):
+        if p.get("status") == "assumed" and uses:
             add("🟡", "assumed_load", pid,
-                f"仍是 assumed，却被 {', '.join(p['used_by'])} 当承重前提")
+                f"仍是 assumed，却被 {', '.join(u['experiment'] for u in uses)} 当承重前提")
         if not str(p.get("scope", "")).strip():
             add("🟡", "no_scope", pid, "没写适用范围")
         chk = p.get("checked")
@@ -191,6 +191,10 @@ def _selftest() -> int:
                       dict(base, id="P2", depends_on=["P1"])]}, date(2026, 12, 7)))
     ok += any(f["code"] == "assumed_load" for f in check(
         {"premises": [dict(base, status="assumed")]}, date(2026, 12, 7)))
+    ok += any(f["code"] == "assumed_load" for f in check(
+        {"premises": [dict(base, status="assumed",
+                           used_by=[{"experiment": "EX", "holds": [], "fails": []}])]},
+        date(2026, 12, 7)))
     ok += any(f["code"] == "stale" for f in check(
         {"premises": [dict(base, checked="2026-01-01")]}, date(2026, 12, 7)))
     ok += any(f["code"] == "not_applicable" for f in check(
@@ -211,8 +215,8 @@ def _selftest() -> int:
                            used_by=[{"experiment": "EX", "holds": ["同歌手"]}])]},
         date(2026, 12, 7))
     ok += not check({"premises": [base]}, date(2026, 12, 7))
-    print(f"{ok}/10 通过")
-    return 0 if ok == 10 else 1
+    print(f"{ok}/11 通过")
+    return 0 if ok == 11 else 1
 
 
 TEMPLATE = {
