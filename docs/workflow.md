@@ -709,6 +709,19 @@ python gates/cli.py selftest   # 一次跑完：工作流编排 / 工作台守�
 - **长文档按需跳读**：先看仓库 `README.md` 与本文目录；`gates/README-gates.md` 这类规则详表与历史实录不要默认整篇加载。
 - **中断 / 额度重试恢复**：先看 `flow status --line <line>`（或 `workbench/<line>/stage.json`）确认当前段、已完成闸门与未结事项，再决定继续还是重跑，不凭记忆重做已完成步骤；`flow run` 的输出只看尾行即可。
 
+### 7.6 定期自检与新增项核验
+
+**什么时候跑**（不每轮都跑）：改过闸门 / 模板 / `sync.py` 后；`sync.py --verify` 同步时自动跑；里程碑或隔一段时间一次全量；阶段推进前看 `flow status` 即可，不必重复跑自检。
+
+**新增的东西是否真的执行**：
+
+- 看 `python gates/cli.py selftest` 末行汇总「共 N 项：通过 X，失败 Y」：新增闸门或检查后 N 应增加；N 未变说明未注册，出现「研究线证据闸不在安装范围，未自检」说明被跳过。
+- 新增自动闸必须用 `flow run` 真跑一次：`flow status` 应显示 ✅ 而非 ⬜ / ⚠️，台账 `gate_records` 有本次 `ran_at`，对应 `research/evidence/audits/<line>/<日期>/` 日志存在。
+- 负例按「退出码 + 拒绝标记 + 无 Traceback/ImportError」判定，不看「非零」。
+- 新参数或新命令至少跑一次 `--help` 或临时线验证。
+
+**省 token 做法**：只跑 `cli.py selftest`（已含 flow / workbench 等，不重复单跑）；看末行汇总与 🔴 行，不展开全部日志；只在上述触发点跑，不每轮对话跑。
+
 ---
 
 ## 8. 相关工作流文档

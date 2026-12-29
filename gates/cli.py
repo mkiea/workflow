@@ -171,6 +171,7 @@ def main() -> int:
         ok = True
         crash_markers = ("Traceback (most recent call last)", "ImportError",
                          "ModuleNotFoundError", "SyntaxError")
+        passed = 0
         for entry in checks:
             name, cmdline, expect = entry[:3]
             must_have = entry[3] if len(entry) > 3 else ""
@@ -191,11 +192,13 @@ def main() -> int:
                 good = False
             note = "" if good else f"（退出码 {r.returncode}" + ("，疑似异常" if crashed else "") + "）"
             print(f"{'✅' if good else '🔴'} {name}{note}")
+            passed += 1 if good else 0
             ok = ok and good
         if has_evidence:
             print("（负例自检的「通过」= 按预期拒绝：退出码匹配 + 拒绝标记在 + 无异常痕迹）")
         else:
             print("（只装工程线的项目：研究线证据闸不在安装范围，未自检）")
+        print(f"共 {len(checks)} 项：通过 {passed}，失败 {len(checks) - passed}")
         return 0 if ok else 1
 
     if cmd == "clue":
