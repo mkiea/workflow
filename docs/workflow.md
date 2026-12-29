@@ -699,6 +699,16 @@ python gates/cli.py selftest   # 一次跑完：工作流编排 / 工作台守�
 
 `cli.py selftest` 已包含 `flow.py --selftest` 与工作台守卫自检，无需重复跑；只改某一模块时可单独跑对应 `--selftest`。
 
+### 7.5 省 token 与中断恢复
+
+面向人 / AI 的使用成本建议，不参与闸门判定：
+
+- **大文件不整读**：先 `Grep` 定位行号，再 `Read` 只看目标区间（如 ±30 行），定位后立即 `Edit`；避免整文件反复读或读了又读。
+- **同轮合并读操作**：互不依赖的 `Read` / `Grep` 放在同一轮；读完马上用于修改；工具结果被清理或截断时，只重新读取所需最小范围，不盲目重放整轮。
+- **台账只留必要信息**：写变更范围、命令、结论与证据路径即可；`exit` / `out` / `ran_at` 由 `testplan` / `release` check 真跑回填，无需逐条抄断言细节，完整输出留在 `research/evidence/audits/` 日志里。
+- **长文档按需跳读**：先看仓库 `README.md` 与本文目录；`gates/README-gates.md` 这类规则详表与历史实录不要默认整篇加载。
+- **中断 / 额度重试恢复**：先看 `flow status --line <line>`（或 `workbench/<line>/stage.json`）确认当前段、已完成闸门与未结事项，再决定继续还是重跑，不凭记忆重做已完成步骤；`flow run` 的输出只看尾行即可。
+
 ---
 
 ## 8. 相关工作流文档
