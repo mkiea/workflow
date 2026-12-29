@@ -83,27 +83,16 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 - 记录带指纹（闸门代码 + 输入文件 sha256）：代码或输入变了标 `⚠️ 过期`，不算通过，`advance` 会拦；完整输出落盘 `research/evidence/audits/<线>/<日期>/<闸门>-<时分秒>.log`，台账只存摘要；
 - `flow status` 末尾有「未结事项」：所有 🟡不足 / 🔴拒绝 / ⚠️过期 记录（含非必过闸）逐条列出，不算收口。
 
-### profile：研究线 / 工程线 / 混合
+### profile 与规则入口
 
-`workbench_config.json` 的 `profile` 决定 `flow` 用哪套闸门集合（工作台自己的 `stage` 守卫不受影响）：
+`workbench_config.json` 的 `profile` 决定阶段名与闸门集合：`research`（研究线，默认）/ `engineering`（工程线 7 闸）/ `engineering-lite`（两段两闸）/ `hybrid`（按 `phase_profile` 逐段指定）。模板不写 `stages` / `final_stage` / `hints`，改 `profile` 即生效；显式写 `stages` 时以配置为准。
 
-| profile | 闸门集合 | 适用 |
-|---|---|---|
-| `research`（默认） | 现行 15 条（含精读凭证、claims 闭环、`paper`） | 论文 / 证据线 |
-| `engineering` | 复用两类都成立的：S1 `usage`+`overfit`（动手先认基线，可用 `waivers` 声明不适用）、S2 `selftest`（自检验证）；加工程专属四道清单闸：S0 `spec`（需求与约束）、S1 `contract`（接口契约）、S2 `testplan`（验证矩阵，check 真跑命令）、S3 `release`（发布闸：影响面/验证证据真跑/回滚/发布后检查/复盘）。撞车闸 `preflight` 与研究专属闸（`ready`/`answer`/`paper`）不搬过来 | 工程 / 实现线 |
-| `engineering-lite` | 小改动短路径：两段（S0 实现 / S1 交付）两道必过闸——`testplan`（真跑）+ `release --lite` 简版（变更说明/影响面/验证证据/回滚） | 表现层微调、修配置、改文案等小改动；涉及接口 / 契约 / 数据边界 / 绑定走 `engineering` |
-| `hybrid` | 由 `phase_profile` 逐段指定 `research`/`engineering` | 同一项目跨两类 |
+详细规则不在这里重复，按需查：
 
-- 切换发生在**阶段边界**（`phase_profile: {"S1": "engineering"}`），不是新开项目；
-- 共享的是底座（指纹过期、收口记录、日志、守卫），不是门槛尺度；
-- **默认阶段名按 profile**：`research` 检索/研究/回溯审计/成稿；`engineering` 需求/实现/验证/交付；`engineering-lite` 实现/交付。模板配置不写 `stages` / `final_stage` / `hints`，复制后只改 `profile` 就生效；要自定义阶段再显式写 `stages`（写了就以配置为准）；
-- **真跑命令的工程闸（`testplan` / `release`）记录带仓库内容指纹**：全仓库文件路径与内容哈希，不带 git HEAD（只提交不改内容不变，改内容即过期）；git 仓库用 `git ls-files -co --exclude-standard` 遵循 `.gitignore`（产物/日志/`.venv`/子目录 `node_modules` 不计入）；只排除仓库根下 `research/`、`workbench/`、`gates/` 等目录、任意层 `__pycache__/` 与确定的说明文档（根 `README.md` 与主仓库 4 份工作流文档）——其余 Markdown 与 `docs/` 下网页算运行内容，改了会过期；项目自己不想触发过期的路径写本配置的 `repo_fp_ignore`；嵌套 `src/research/` 照常计入——测试通过后再改项目代码（改过再改也算），旧记录自动 ⚠️ 过期，必须重跑；`spec` / `contract` / `usage` / `overfit` / `selftest` 等前期清单闸不带，台账本身改了才过期；
-- **release 可复用验证矩阵命令**：`release-<线>.json` 填 `"verification_from": "<testplan slug>"`，`release check` 自动从验证矩阵 `cases[].cmd` 取命令真跑并回填 `verification`，不用手抄两遍；`engineering` 线 S1（实现）收尾时 `flow status` 会提示对照 `spec` 的 acceptance 自查；
-- **lite 适用面**：`engineering-lite` 的 `flow status` 会提示两闸只适合表现层 / 小改动，涉及接口、契约、数据边界或绑定改用 `engineering`；`release --lite` 对 `post_checks` / `review` 留空只给 🟡 提示，正式发布去掉 `--lite` 补齐；
-- **`flow record` 只接受手工闸**：有自动命令的闸必须 `flow run` 真跑，`record` 写 `testplan` 之类一律拒绝；
-- 工程线四道清单闸：`python gates/cli.py <spec|contract|testplan|release> init --slug <线>` 建档案 `gates/engineering/<需求|接口|验证|发布>-<线>.json`，填完 `… check --slug <线>`（testplan / release 会真跑台账里的命令并回填 exit/out/ran_at，手填不算）；缺项 ⇒ exit 2，`flow advance` 对应段的必过闸也认它；
-- **必过闸为空 ≠ 通过**：任何一段在所选 profile 下没有必过闸时，`flow status` 会标出、`flow advance` 会拒绝推进并提示先定门槛或加 `--force --note`（安全网）。
-- **末段门槛默认按 profile**：`require_manuscript` / `final_evidence_min` 不写时，研究线默认 `true/1`（进末段要有稿件与 evidence claims），工程线与 engineering-lite（含 hybrid 末段划给工程线）默认 `false/0`；要覆盖就在 `workbench_config.json` 里显式写。
+- 闸门集合、必过闸、阶段名、`waivers`：`docs/workflow.md` §4.2 / §4.7；
+- 内容指纹与 `repo_fp_ignore`（只作用于 `testplan` / `release`）：`docs/workflow.md` §4.6；
+- 工程线四道清单闸、`verification_from` 复用验证矩阵命令、`flow record` 仅手工闸、lite 适用面：`docs/workflow.md` §4.8 与仓库 `README.md`「起一条新工作线」；
+- 必过闸为空不等于通过；末段门槛 `require_manuscript` / `final_evidence_min` 默认按 profile，显式写才覆盖。
 
 ## 不做什么
 

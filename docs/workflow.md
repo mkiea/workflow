@@ -514,23 +514,9 @@ python gates/flow.py --selftest
 | `stage.json` | 当前阶段 + 各段 `gate_records`（人写记录，脚本切阶段） |
 | `stage_log.jsonl` | 切段流水：谁、何时、从哪到哪、理由（`--note`），首次切段时自动生成 |
 
-**模板复制步骤**
+模板复制与初始配置步骤见 §7.1。
 
-```powershell
-Copy-Item workbench/_template workbench/<line> -Recurse
-# ① 改 workbench_config.json：line、profile、inventory（模板不再写死 stages/final_stage/hints，改 profile 即生效）
-# ② 改 stage.json：line、since（今天）
-# ③ 自检 + 看状态
-python workbench/<line>/workbench.py --selftest
-python workbench/<line>/workbench.py status
-python workbench/<line>/workbench.py next
-```
-
-**路径规则**
-
-- `./x` 或不含 `/` 的裸名（如 `卡片`、`claims.json`）→ 相对本线目录。
-- 其余路径（如 `research/paper_cards`）→ 相对仓库根。
-- `workbench.py` 依赖 `workbench/<line>/` 的位置推导仓库根，因此目录必须留在该位置。
+**路径规则**：`./x` 或不含 `/` 的裸名（如 `卡片`、`claims.json`）相对本线目录，其余路径（如 `research/paper_cards`）相对仓库根；`workbench.py` 依赖 `workbench/<line>/` 位置推导仓库根，目录必须留在该位置（详见模板 README）。
 
 **`workbench_config.json` 关键字段**
 
@@ -708,10 +694,10 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "..."
 ### 7.4 自检
 
 ```powershell
-python gates/flow.py --selftest          # 工作流编排、状态判定、指纹过期、profile 闸门集合
-python workbench/<line>/workbench.py --selftest  # 工作台阶段守卫
-python gates/cli.py selftest              # 全部闸门自检（任一项红先停）
+python gates/cli.py selftest   # 一次跑完：工作流编排 / 工作台守卫 / 用法 / 过拟合 / 工程线四道闸 / 研究线证据闸（有 evidence 时）
 ```
+
+`cli.py selftest` 已包含 `flow.py --selftest` 与工作台守卫自检，无需重复跑；只改某一模块时可单独跑对应 `--selftest`。
 
 ---
 
