@@ -36,7 +36,7 @@
 | 文档 | 内容 |
 |---|---|
 | [docs/workflow.md](docs/workflow.md) | 工作流说明：一页看懂、三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、术语表 |
-| [docs/design-principles.md](docs/design-principles.md) | 设计原则：模板适配与特化、文档规模自适应、约束分级（C0/C1/C2） |
+| [docs/design-principles.md](docs/design-principles.md) | 设计原则：模板适配与特化、骨架演化与重构、文档规模自适应、约束分级（C0/C1/C2）、工作模式 |
 | [docs/workflow-overview.png](docs/workflow-overview.png) | 工作流全景图 |
 | [docs/gate-workflow.png](docs/gate-workflow.png) | 闸门工作流详解图 |
 | [gates/README.md](gates/README.md) | 闸门入门总览：四条路、下载闸门、子命令、来源/下载分级、数据目录、模型闸门、消息闸门 |

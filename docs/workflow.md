@@ -754,8 +754,8 @@ python gates/cli.py selftest              # 全部闸门自检（任一项红先
 | **UI Design & Validation** | 工程型在涉及界面变更时调用的设计与验证子流程 |
 | **偏差检查** | UI 验收的六项对照检查；任一项 FAIL 即记录偏差 |
 | **工作流适配原则** | 可参考、可裁剪、可调整，不可机械照搬；模板提供起点，不预设终点（[设计原则](./design-principles.md) §1） |
-| **基础骨架** | 相对稳定的通用结构：任务理解 → 规划分解 → 执行协作 → 验证审计 → 状态反馈；具体工作流围绕项目需求从这里长出（[设计原则](./design-principles.md) §2） |
-| **项目特化** | 从基础骨架出发，按项目需求做剪枝 / 增加 / 修改 / 组合，形成项目专属工作流（[设计原则](./design-principles.md) §2） |
+| **基础骨架** | 某类场景下的组织方案：任务理解 → 规划分解 → 执行协作 → 验证审计 → 状态反馈；具体工作流围绕项目需求生长，骨架本身也可调整甚至重构（[设计原则](./design-principles.md) §2） |
+| **项目特化** | 从基础骨架出发，按项目需求做剪枝 / 增加 / 修改 / 组合 / 重构，形成项目专属工作流（[设计原则](./design-principles.md) §2） |
 | **文档规模自适应（Documentation Scaling）** | 按规模、职责、访问、变更、依赖评估文档是否该拆分或合并；按需拆分、允许反向合并（[设计原则](./design-principles.md) §3） |
 | **约束分级（C0 / C1 / C2）** | 硬约束不可绕过；受控约束可改但需说明理由与验证；软约束可自由挑战（[设计原则](./design-principles.md) §4） |
 | **工作模式** | 探索 / 设计 / 执行 / 审计四种开放程度：探索允许发散，审计严格的是证据标准而非禁止思考（[设计原则](./design-principles.md) §4） |
@@ -769,7 +769,7 @@ python gates/cli.py selftest              # 全部闸门自检（任一项红先
 | 方向 | 去哪看 |
 |---|---|
 | 工作流适配原则（可参考、可裁剪、可调整，不可机械照搬） | [design-principles.md](./design-principles.md) §1 |
-| 项目级工作流特化（基础骨架 + 剪枝 / 增加 / 修改 / 组合） | [design-principles.md](./design-principles.md) §2 |
+| 项目级特化与骨架演化（剪枝 / 增加 / 修改 / 组合 / 重构） | [design-principles.md](./design-principles.md) §2 |
 | 文档规模自适应（Documentation Scaling：按需拆分、允许合并） | [design-principles.md](./design-principles.md) §3 |
 | 约束分级（C0 / C1 / C2）与工作模式（探索 / 设计 / 执行 / 审计） | [design-principles.md](./design-principles.md) §4 |
 | 落地方式（不新增工具，落在哪些配置项） | [design-principles.md](./design-principles.md) §5 |
