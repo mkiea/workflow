@@ -569,6 +569,13 @@ python gates/cli.py paper --file manuscript.md --structure-only
 - **不再排除所有 `.md` 与整个 `docs/`**：默认只排除根 `README.md` 与主仓库带下来的 4 份工作流文档（`docs/workflow.md`、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`）；`src/prompts/system.md`、`docs/index.html`、网站文章、测试样本等运行内容改了照样让 `testplan` / `release` 过期。
 - **项目自定义忽略**：`workbench_config.json` 新增 `repo_fp_ignore`（字符串列表），支持 `dir/` 前缀、`* ?` 通配符（无 `/` 时匹配任意层文件名）与精确相对路径；忽略项随记录指纹写入 `fp.repo_ignore`，只影响新记账的记录。临时产物仍优先放进 `.gitignore`。
 
+2026-12-30 真实使用反馈（L13–L17）后的减负：
+
+- **release 复用 testplan 验证结果**：`testplan check` 真跑通过后写 `ran_fp={repo, cmds_sha}`；`release check`（含 `verification_from`）发现仓库内容指纹与命令清单都没变、且来源逐条有 `ran_at`/整数 `exit` 时，直接复制结果并打印 `♻ verification_from=... 复用 N 条（不重复执行）`，不再整套重跑 7 条命令；仓库内容或命令改了、无 `ran_fp`、命令文本不一致则照旧重跑。`engineering_gate.py selftest` 44 项。
+- **usage 自造指标不再逐字匹配**：`metric_provenance.from=invented` 的指标名出现在 `deviations[].what/why/evidence` 任意位置即算说明（大小写不敏感），或在 deviation 里用 `metric` / `metrics` / `for_metrics` 显式列出；只要 `my_approach`、五问、偏离理由仍齐全，硬约束不变。`usage_gate.py selftest` 11 项。
+- **`flow init --line <新线> [--profile p]` 脚手架**：从 `workbench/_template` 复制新线并写好 `line` / `profile` / `since`（`--profile` 省略默认 `engineering-lite`，即小改动默认短路径；`engineering` 留给接口/契约/数据边界/物理/存档类改动；纯文档/调研不上闸）。线名仅 ASCII，线已存在直接拒绝，不改已有线；`workbench.py` 仍随之复制一份，但 `flow` 本身只借用 `workbench/_template/workbench.py`，各线那份仅用于 `workbench.py status/next`。
+- **未做（按冻结原则）**：`stage.json` 瘦身（改数据结构会影响历史记录与自检，仍保留审计流水，完整输出只落 `research/evidence/audits/`）；事实源脚本生成骨架（spec/contract 与 release/usage/overfit 的口径不同，脚本无法判断新判断，暂不做）；视觉门/visual-fix profile（新增闸门，先用截图目检 + `testplan` 断言兜住，待真实试用有数据再定）。
+
 现有 S2 审计产物（原位保留，未搬动）：
 
 - `_tmp/real50.json` + `_tmp/real50_map.json`：50 条精读 claim 的蕴含审计样本与人工复核映射；

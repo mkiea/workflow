@@ -37,7 +37,9 @@
 ## 复制
 
 ```powershell
-Copy-Item workbench/_template workbench/<line> -Recurse
+python gates/cli.py flow init --line <line> --profile engineering-lite
+# 等价于复制本目录并写好 line / profile / since；--profile 省略时默认 engineering-lite
+# 也可以手动：Copy-Item workbench/_template workbench/<line> -Recurse 后自己改 ①②
 # ① 改 workbench_config.json：line、profile、inventory（改 profile 即换阶段名与闸门集合，不用删键）
 # ② 改 stage.json：line、since（今天）
 # ③ 自检 + 看状态
@@ -45,6 +47,8 @@ python workbench/<line>/workbench.py --selftest
 python workbench/<line>/workbench.py status
 python workbench/<line>/workbench.py next
 ```
+
+按改动大小选 profile：纯文档/调研不上闸；纯视觉/小修 `engineering-lite`；接口/契约/数据边界/物理/存档走 `engineering` 完整七闸。
 
 复制后视图目录自己建，缺哪页补哪页，不要求与别的线同构。
 

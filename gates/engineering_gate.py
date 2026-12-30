@@ -16,7 +16,9 @@
             --lite 简版 = 变更说明 / 影响面 / 验证证据 / 回滚，不要求发布后
             检查与复盘（engineering-lite 短路径用）；
             可选 verification_from=<testplan slug>：check 自动从验证矩阵 cases
-            取命令真跑并回填 verification，不用手抄两遍命令
+            取命令并回填 verification，不用手抄两遍命令；testplan 真跑后记录
+            ran_fp（仓库指纹 + 命令清单摘要），指纹与命令清单都没变时直接复用
+            上次结果不重复执行，变了或来源缺 ran_at/exit 一律重跑
 
 子命令
 ------
@@ -31,6 +33,7 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 import subprocess
@@ -155,6 +158,10 @@ def testplan_commands(tp: dict) -> list[dict]:
         crit = str(c.get("criterion") or "").strip()
         if crit:
             item["criterion"] = crit
+        # 带上次真跑结果，release 指纹一致时可复用，不重复跑
+        for k in ("exit", "out", "ran_at"):
+            if k in c:
+                item[k] = c[k]
         out.append(item)
     return out
 
@@ -180,6 +187,58 @@ def resolve_testplan_ref(ref: str, root: Path | None = None) -> tuple[Path | Non
         return cand, json.loads(cand.read_text(encoding="utf-8"))
     except Exception:
         return cand, None
+
+
+def _cmds_sha(cases: list) -> str:
+    """验证矩阵命令清单的摘要：命令文本变了就不该复用旧结果。"""
+    cmds = [str(c.get("cmd") or "").strip() for c in cases
+            if isinstance(c, dict) and str(c.get("cmd") or "").strip()]
+    return hashlib.sha256(json.dumps(cmds, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _cur_repo_fp(root: Path | None = None) -> str | None:
+    try:
+        import flow as _flow
+        return _flow.repo_fp(root)
+    except Exception:
+        return None
+
+
+def _reuse_release_verification(tp: dict, entries: list | None,
+                                repo_cur: str | None = None) -> bool:
+    """release 复用验证矩阵已真跑的结果；返回是否复用。
+
+    复用条件（全部满足）：验证矩阵每条 cases 都有 ran_at 与整数 exit；
+    验证矩阵带 ran_fp（testplan check 真跑后写入的仓库内容指纹 + 命令清单摘要），
+    当前仓库指纹与命令清单都未变；release.verification 与 matrix 命令逐条一致。
+    否则返回 False，由调用方老实重跑（过期仍是底线）。
+    """
+    cases = [c for c in (tp.get("cases") or []) if isinstance(c, dict)
+             and str(c.get("cmd") or "").strip()]
+    if not cases or not entries or len(entries) != len(cases):
+        return False
+    ran_fp = tp.get("ran_fp") or {}
+    if not ran_fp.get("repo"):
+        return False
+    cur = repo_cur if repo_cur is not None else _cur_repo_fp()
+    if cur is None or cur != ran_fp["repo"]:
+        return False
+    if ran_fp.get("cmds_sha") != _cmds_sha(cases):
+        return False
+    for v, c in zip(entries, cases):
+        if not isinstance(v, dict):
+            return False
+        if str(v.get("cmd") or "").strip() != str(c.get("cmd") or "").strip():
+            return False
+        if not str(c.get("ran_at") or "").strip():
+            return False
+        if isinstance(c.get("exit"), bool) or not isinstance(c.get("exit"), int):
+            return False
+    for v, c in zip(entries, cases):
+        for k in ("criterion", "exit", "out", "ran_at"):
+            if k in c:
+                v[k] = c[k]
+    return True
 
 
 def run_entries(entries, timeout: int = DEFAULT_TIMEOUT) -> int:
@@ -414,10 +473,25 @@ def cmd_check(a) -> int:
             d["verification"] = gen
             dirty = True
             print("  ↻ verification_from=%s：从 %s 同步 %d 条命令" % (src_ref, tp_path, len(gen)))
-        # 真跑台账里的命令并回填 exit/out/ran_at；有执行就落盘台账
+        # 真跑台账里的命令并回填 exit/out/ran_at；有执行就落盘台账。
+        # release 设了 verification_from 时：验证矩阵有 ran_fp 且仓库指纹、命令清单
+        # 都没变 → 复用验证矩阵结果，不整批重跑；否则老实重跑（过期仍是底线）。
         entries = d.get("cases" if a.kind == "testplan" else "verification")
-        if run_entries(entries, a.timeout):
+        if a.kind == "release" and src_ref:
+            if _reuse_release_verification(tp, entries):
+                dirty = True
+                print("  ♻ verification_from=%s：验证矩阵结果未过期，复用 %d 条（不重复执行）"
+                      % (src_ref, len(entries)))
+            elif run_entries(entries, a.timeout):
+                dirty = True
+        elif run_entries(entries, a.timeout):
             dirty = True
+        if a.kind == "testplan" and dirty:
+            cases = [c for c in (d.get("cases") or []) if isinstance(c, dict)
+                     and str(c.get("cmd") or "").strip()]
+            if cases and all(str(c.get("ran_at") or "").strip()
+                             and isinstance(c.get("exit"), int) for c in cases):
+                d["ran_fp"] = {"repo": _cur_repo_fp(), "cmds_sha": _cmds_sha(cases)}
         if dirty:
             path_of(a.slug, a.kind).write_text(
                 json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -687,11 +761,14 @@ def _selftest() -> int:
     print("-- verification_from（release 复用验证矩阵） --")
     tp_good = good_of("testplan")
     gen = testplan_commands(tp_good)
+    # 生成条目带 criterion+cmd，并继承上次真跑结果（供指纹一致时复用）
     c1 = (len(gen) == 1 and gen[0].get("cmd") == tp_good["cases"][0]["cmd"]
-          and "ran_at" not in gen[0] and bool(gen[0].get("criterion")))
+          and gen[0].get("criterion")
+          and gen[0].get("ran_at") == tp_good["cases"][0]["ran_at"]
+          and gen[0].get("exit") == 0)
     n += 1
     ok += c1
-    print(f"{'✅' if c1 else '🔴'} 从验证矩阵 cases 生成 release 验证条目（只带 criterion+cmd）")
+    print(f"{'✅' if c1 else '🔴'} 从验证矩阵 cases 生成 release 验证条目（criterion+cmd+上次真跑结果）")
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         dd = Path(td) / "gates" / "engineering"
@@ -715,6 +792,35 @@ def _selftest() -> int:
     n += 1
     ok += c3
     print(f"{'✅' if c3 else '🔴'} 只填 verification_from 未跑 check（verification 空）→ 拒并提示")
+
+    # 复用逻辑：指纹一致才复用；指纹变了/缺 ran_fp/命令改了 → 不复用（老实重跑）
+    tp_r = good_of("testplan")
+    tp_r["cases"][0]["cmd"] = "echo x"
+    tp_r["cases"][0]["exit"] = 0
+    tp_r["cases"][0]["out"] = "x"
+    tp_r["cases"][0]["ran_at"] = "2026-12-28 12:00:00"
+    tp_r["ran_fp"] = {"repo": "abc123", "cmds_sha": _cmds_sha(tp_r["cases"])}
+    rel_r = good_of("release")
+    rel_r["verification"] = tp_r["cases"] and [{"cmd": "echo x", "criterion": "工程线四道闸自检全绿"}]
+    c4 = _reuse_release_verification(tp_r, rel_r["verification"], repo_cur="abc123")
+    n += 1
+    ok += c4
+    print(f"{'✅' if c4 else '🔴'} 指纹与命令清单一致 → 复用验证矩阵结果（不重跑）")
+    c5 = _reuse_release_verification(tp_r, rel_r["verification"], repo_cur="changed")
+    n += 1
+    ok += (not c5)
+    print(f"{'✅' if not c5 else '🔴'} 指纹变了 → 不复用（老实重跑）")
+    tp_nf = good_of("testplan")
+    c6 = _reuse_release_verification(tp_nf, rel_r["verification"], repo_cur="abc123")
+    n += 1
+    ok += (not c6)
+    print(f"{'✅' if not c6 else '🔴'} 验证矩阵无 ran_fp（手填/旧版）→ 不复用")
+    rel_bad = good_of("release")
+    rel_bad["verification"] = [{"cmd": "changed", "criterion": "x"}]
+    c7 = _reuse_release_verification(tp_r, rel_bad["verification"], repo_cur="abc123")
+    n += 1
+    ok += (not c7)
+    print(f"{'✅' if not c7 else '🔴'} release 命令与验证矩阵不一致 → 不复用")
 
     print(f"{ok}/{n} 通过")
     return 0 if ok == n else 1

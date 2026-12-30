@@ -6,6 +6,8 @@ S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿�
 
 本脚本只做编排与记账，四件事：
 
+    init      建：从 workbench/_template 复制一条新线（默认 profile=engineering-lite），
+              写好 line / profile / since，省去手抄模板；
     status    看：当前阶段、库存、各段闸门状态（通过/不足/拒绝/未跑/缺输入/手工）
     run       跑：按顺序执行本段可自动化的闸门，真实记账（命令 + 退出码 + 输出尾）
     record    记：手工闸（如 check --card --use、model check）由人把命令与真实输出写进台账；
@@ -45,6 +47,7 @@ profile（workbench_config.json 的 profile 字段）：
   任何一段必过闸集合为空时，advance 拒绝放行（空集合 ≠ 通过）。
 
 用法：
+    python gates/cli.py flow init    --line my-line [--profile engineering-lite]
     python gates/cli.py flow status  --line main
     python gates/cli.py flow run     --line main [--stage S1]
     python gates/cli.py flow record  --line main --gate check --exit 0 --out "命令与输出摘要"
@@ -231,7 +234,7 @@ def load_stage(cfg: dict, line: str) -> tuple[dict, bool]:
 def save_stage(cfg: dict, line: str, st: dict) -> None:
     p = line_dir(line) / "stage.json"
     if not p.parent.is_dir():
-        raise SystemExit("线目录不存在：%s（先按 workbench/_template/README.md 复制模板）" % p.parent)
+        raise SystemExit("线目录不存在：%s（先跑 python gates/cli.py flow init --line <线名>）" % p.parent)
     p.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -1467,6 +1470,34 @@ def _selftest() -> int:
     ok("命令可读（相对仓库根）", _human([CHECK, "flow", "status"]),
        "python gates/cli.py flow status")
 
+    # ---- flow init 脚手架：复制模板 + 改写 line/profile/since；已存在/非法参数拒绝
+    import shutil
+    test_line = "_selftest_init"
+    tdir = ROOT / "workbench" / test_line
+    if tdir.exists():
+        shutil.rmtree(tdir)
+    try:
+        ns = argparse.Namespace(line=test_line, profile="engineering-lite")
+        rc = cmd_init(ns)
+        ok("init 创建新线（默认 lite）", rc, 0)
+        ok("init 写出 workbench.py", (tdir / "workbench.py").is_file(), True)
+        c_new = json.loads((tdir / "workbench_config.json").read_text(encoding="utf-8"))
+        s_new = json.loads((tdir / "stage.json").read_text(encoding="utf-8"))
+        ok("init 改写 line", c_new.get("line"), test_line)
+        ok("init 写入 profile", c_new.get("profile"), "engineering-lite")
+        ok("init 写入 since", bool(s_new.get("since")), True)
+        rc2 = cmd_init(ns)
+        ok("init 已存在拒绝覆盖", rc2, 2)
+        rc3 = cmd_init(argparse.Namespace(line="中文线", profile="engineering-lite"))
+        ok("init 拒绝非 ASCII 线名", rc3, 2)
+        rc4 = cmd_init(argparse.Namespace(line="_selftest_bad", profile="nope"))
+        ok("init 拒绝未知 profile", rc4, 2)
+        cfg_new = load_cfg(test_line)
+        ok("init 后的线可被 load_cfg 读入", cfg_new.get("profile"), "engineering-lite")
+    finally:
+        if tdir.exists():
+            shutil.rmtree(tdir)
+
     bad = [c for c in cases if not c[1]]
     for name, good, detail in cases:
         print(("  PASS  " if good else "  FAIL  ") + detail)
@@ -1474,12 +1505,68 @@ def _selftest() -> int:
     return 0 if not bad else 1
 
 
+def cmd_init(a) -> int:
+    """flow init --line X [--profile p]：从模板复制一条新线并写好 line / profile / since。"""
+    import shutil
+    line = (a.line or "").strip()
+    if not line:
+        print("❌ flow init 需要 --line <新线名>（ASCII，如 my-line）")
+        return 2
+    if not line.isascii() or not line.replace("-", "").replace("_", "").isalnum():
+        print("❌ 线名只用 ASCII 字母/数字/下划线/连字符：%s" % line)
+        return 2
+    prof = (a.profile or "engineering-lite").strip()
+    if prof not in PROFILE_CHOICES:
+        print("❌ profile 只支持：%s" % " / ".join(PROFILE_CHOICES))
+        return 2
+    tpl = ROOT / "workbench" / "_template"
+    dst = ROOT / "workbench" / line
+    if dst.exists():
+        print("❌ 线已存在：%s" % dst)
+        return 2
+    if not (tpl / "workbench.py").is_file():
+        print("❌ 缺少模板：%s" % tpl)
+        return 2
+    shutil.copytree(tpl, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    today = dt.date.today().isoformat()
+    cfg_p = dst / "workbench_config.json"
+    try:
+        cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+        cfg["line"] = line
+        cfg["profile"] = prof
+        cfg_p.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except Exception as e:
+        print("🔴 改写 workbench_config.json 失败：%s" % e)
+        return 2
+    st_p = dst / "stage.json"
+    try:
+        st = json.loads(st_p.read_text(encoding="utf-8"))
+        st["line"] = line
+        st["since"] = today
+        st_p.write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except Exception as e:
+        print("🔴 改写 stage.json 失败：%s" % e)
+        return 2
+    print(f"✅ 已创建 workbench/{line}/（profile={prof}）")
+    print("下一步：")
+    if prof == "engineering-lite":
+        print(f"  python gates/cli.py testplan init --slug {line}")
+        print(f"  python gates/cli.py flow run --line {line}")
+        print(f"  python gates/cli.py flow status --line {line}")
+    else:
+        print(f"  python gates/cli.py flow status --line {line}")
+        print("  按 status 提示建台账 / 填清单后 flow run")
+    print("（纯文档/调研无需上闸；小改动默认 engineering-lite，涉及接口/契约/数据边界/绑定再改 profile）")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="研究工作流：阶段 × 闸门编排")
     ap.add_argument("cmd", nargs="?", default="status",
-                    choices=["status", "run", "record", "advance"])
+                    choices=["status", "run", "record", "advance", "init"])
     ap.add_argument("target", nargs="?", help="advance 的目标阶段（等同 --to）")
-    ap.add_argument("--line", default=DEFAULT_LINE)
+    ap.add_argument("--line", default=None, help="线名；init 时为新线名")
+    ap.add_argument("--profile", default=None, help="init 用：engineering-lite（默认）/ engineering / research / hybrid")
     ap.add_argument("--stage", help="run 的阶段，默认当前段")
     ap.add_argument("--to", help="advance 的目标阶段")
     ap.add_argument("--gate", help="record 的闸门 id")
@@ -1494,21 +1581,24 @@ def main() -> int:
 
     if a.selftest:
         return _selftest()
-    cfg = load_cfg(a.line)
+    if a.cmd == "init":
+        return cmd_init(a)
+    line = a.line or DEFAULT_LINE
+    cfg = load_cfg(line)
     if a.cmd == "status":
-        return cmd_status(cfg, a.line)
+        return cmd_status(cfg, line)
     if a.cmd == "run":
-        return cmd_run(cfg, a.line, a.stage, a.tail)
+        return cmd_run(cfg, line, a.stage, a.tail)
     if a.cmd == "record":
         if not a.gate:
             print("❌ record 需要 --gate <id>")
             return 2
-        return cmd_record(cfg, a.line, a.gate, a.code, a.out)
+        return cmd_record(cfg, line, a.gate, a.code, a.out)
     to = a.to or a.target
     if not to:
         print("❌ advance 需要目标阶段：advance --to S1 或 advance S1")
         return 2
-    return cmd_advance(cfg, a.line, to, a.note, a.force)
+    return cmd_advance(cfg, line, to, a.note, a.force)
 
 
 if __name__ == "__main__":

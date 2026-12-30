@@ -81,17 +81,18 @@ python sync.py --selftest
 ## 起一条新工作线
 
 ```bash
-# 1. 复制模板目录
-cp -r workbench/_template workbench/<line>
+# 1. 脚手架建线（复制 workbench/_template，写 line / profile / since）
+python gates/cli.py flow init --line <line> --profile engineering-lite
+#    --profile 省略时默认 engineering-lite；线名仅 ASCII（字母/数字/下划线/连字符）
+#    已知基线和共享 workbench.py 由 flow 直接借用仓库模板，不再每条线各写一份
 
-# 2. 改 workbench/<line>/workbench_config.json 的 profile 与 line，改 stage.json 的 line 与 since
-#    线名会成为目录名 workbench/<line>/，只用 ASCII（字母/数字/下划线/连字符），不要用中文
-
-# 3. 推进
-python gates/cli.py flow status --line <line>
+# 2. 推进（engineering-lite 默认两段两闸）
 python gates/cli.py testplan init --slug <line>
 python gates/cli.py flow run --line <line>
+python gates/cli.py flow status --line <line>
 ```
+
+按改动大小选 profile：纯文档/调研不上闸；纯视觉/小修 `engineering-lite`（S0 实现 → S1 交付，testplan 真跑 + release `--lite`）；接口/契约/数据边界/物理/存档等对外部可观察行为负责的改动才用 `engineering` 完整七闸。
 
 `engineering-lite`（S0 实现 → S1 交付）走完两段的顺序：
 

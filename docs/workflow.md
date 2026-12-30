@@ -558,7 +558,7 @@ python gates/cli.py release check --slug <线> --lite   # 简版（engineering-l
 - `contract`：接口 / 调用方 / 兼容迁移
 - `testplan`：验收判据 → 一条命令（check 真跑并回填 `exit` / `out` / `ran_at`）
 - `release`：影响面 / 验证证据（真跑）/ 回滚 / 发布后检查 / 复盘；`--lite` 简版不要求发布后检查与复盘（`post_checks` / `review` 可留空，只给 🟡 提示；正式发布去掉 `--lite` 补齐）
-- `release.verification_from`（可选）：填 `testplan` 的 slug（如 `lite-trial`、`testplan-lite-trial` 或路径）；`release check` 会自动从 `gates/engineering/testplan-<slug>.json` 的 `cases[].cmd` 取命令真跑并回填 `verification`，不用手抄两遍命令。每次 check 都重新同步，验证矩阵改了不会漂移。
+- `release.verification_from`（可选）：填 `testplan` 的 slug（如 `lite-trial`、`testplan-lite-trial` 或路径）；`release check` 会自动从 `gates/engineering/testplan-<slug>.json` 的 `cases[].cmd` 取命令并回填 `verification`，不用手抄两遍命令。`testplan check` 真跑通过后会写入 `ran_fp`（仓库指纹 + 命令清单摘要）：release 时指纹与命令清单都没变就直接复用上次结果（输出 `♻ 复用 N 条，不重复执行`），仓库内容或命令改了才重跑；没有 `ran_fp` 或逐条不一致时一律重跑。每次 check 都重新同步，验证矩阵改了不会漂移。
 
 台账文件不存在时，对应闸门在 `flow status` 里显示「缺输入」，`flow advance` 会拦；`flow run` 也不会执行缺输入的闸门。`report` / `list` 是离线体检表，不执行命令；没跑过的验证条目在体检表里会以缺 `ran_at` 标出。
 
@@ -632,11 +632,11 @@ python gates/cli.py release check --slug <线> --lite   # 简版（engineering-l
 ### 7.1 新建一条闸门线
 
 ```powershell
-# 1. 复制模板
-Copy-Item workbench/_template workbench/<line> -Recurse
+# 1. 脚手架建线（复制 workbench/_template 并写好 line / profile / since；默认 engineering-lite）
+python gates/cli.py flow init --line <line> --profile engineering-lite
 
-# 2. 改 workbench_config.json：line、profile、inventory（模板不再写死 stages/final_stage/hints，改 profile 即生效）
-#    改 stage.json：line、since（今天）
+# 2. 按本线补 workbench_config.json 的 inventory / hints（模板不写死 stages/final_stage/hints，改 profile 即生效）
+#    也可手动 Copy-Item workbench/_template workbench/<line> -Recurse 后改 line/profile/since
 
 # 3. 自检与看状态
 python workbench/<line>/workbench.py --selftest
@@ -646,6 +646,8 @@ python workbench/<line>/workbench.py next
 # 4. 看闸门工作流状态
 python gates/cli.py flow status --line <线名>
 ```
+
+分档用：纯文档/调研不上闸；纯视觉/小修 `engineering-lite`；接口/契约/数据边界/物理/存档走 `engineering` 完整七闸。
 
 ### 7.2 日常循环
 

@@ -1,5 +1,5 @@
 {
-  "_说明": "复制本目录到 workbench/<line> 后：① 把 line 改成线名（仅 ASCII，如 main） ② 把 stage.json 的 since 改成今天 ③ 按本线填 inventory 与 hints。路径规则见 README。",
+  "_说明": "推荐用 python gates/cli.py flow init --line <线名> [--profile ...] 建线（自动复制本目录并改写 line/profile/since）；手动复制本目录到 workbench/<line> 后：① 把 line 改成线名（仅 ASCII，如 main） ② 把 stage.json 的 since 改成今天 ③ 按本线填 inventory 与 hints。路径规则见 README。",
   "_profile": "research=研究/证据线（默认，现行 15 闸，含 preflight 开题撞车检查）｜engineering=工程线（用法/过拟合/自检 + 四道清单闸，不设撞车闸）｜engineering-lite=小改动短路径（两段两闸）｜hybrid=同一项目按阶段切换，见 phase_profile",
   "_stages": "本文件不写 stages / final_stage / hints：省略时由 profile 决定默认阶段与提示（research 检索/研究/回溯审计/成稿；engineering 需求/实现/验证/交付；engineering-lite 实现/交付）。要自定义阶段再显式写 stages（写了就以本文件为准）",
   "_末段门槛": "require_manuscript / final_evidence_min 省略时按 profile 取默认：研究线 true/1，工程线与 engineering-lite false/0；要覆盖就在本文件显式写",

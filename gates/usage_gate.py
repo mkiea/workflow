@@ -68,6 +68,8 @@ def template(slug: str, task: str) -> dict:
                                   "B=成熟教程/开源实现，C=二手转述（只算 0.5 条）。"
                                   "independent=false 表示自己项目的材料，不计入。",
             "metric_provenance.from": "community | paper | invented",
+            "deviations": "自造指标（from=invented）的名字只要出现在 what/why/evidence 任意位置即可，"
+                          "或用 metrics / for_metrics 列表显式列出指标名（不要求逐字匹配）。",
         },
         "community_baseline": [
             {"source": "", "url": "", "what_they_do": "", "level": "A", "independent": True},
@@ -127,13 +129,25 @@ def audit(d: dict) -> tuple[list[str], list[str]]:
         if len(v) < MIN_Q_CHARS:
             hard.append(f"反问 {k} 未答或过短（<{MIN_Q_CHARS} 字）")
 
-    # ④ 自造指标必须进偏离清单
+    # ④ 自造指标必须进偏离清单（不要求逐字匹配：支持 what/why/evidence 任意位置、
+    #    大小写不敏感，或在 deviation 里用 metrics/for_metrics 明确列出指标名）
     inv = [m for m in (d.get("metric_provenance") or []) if m.get("from") == "invented"]
-    devs = " ".join(norm(x.get("what")) + norm(x.get("why")) for x in (d.get("deviations") or []))
+    dev_items = d.get("deviations") or []
+    devs = " ".join(norm(x.get("what")) + norm(x.get("why")) + norm(x.get("evidence"))
+                    for x in dev_items).lower()
+    named = set()
+    for x in dev_items:
+        for key in ("metric", "metrics", "for_metrics"):
+            vals = x.get(key)
+            if isinstance(vals, str):
+                named.add(norm(vals).lower())
+            elif isinstance(vals, list):
+                named.update(norm(v).lower() for v in vals if isinstance(v, str))
     for m in inv:
-        name = norm(m.get("metric"))
-        if name and name not in devs:
-            hard.append(f"自造指标「{m.get('metric')}」没有在 deviations 里说明理由")
+        name = norm(m.get("metric")).lower()
+        if name and name not in devs and name not in named:
+            hard.append(f"自造指标「{m.get('metric')}」没有在 deviations 里说明理由"
+                        f"（写在 what/why 里，或给 deviation 加 metrics 列表）")
 
     # ⑤ 偏离清单每条要有 why
     for x in (d.get("deviations") or []):
@@ -269,6 +283,17 @@ def _selftest() -> int:
     bad = json.loads(json.dumps(good))
     bad["deviations"] = []
     case("自造指标没有偏离说明 → 拒", bad, False)
+
+    # 措辞不逐字一致也能放行：指标名写在 evidence 或 metrics 列表里
+    fuzzy = json.loads(json.dumps(good))
+    fuzzy["deviations"] = [{"what": "调有声密度", "why": "实测密度是主旋钮",
+                            "evidence": "掉音帧数 358/168/153"}]
+    case("指标名写在 deviation.evidence 里 → 放行", fuzzy, True)
+
+    listed = json.loads(json.dumps(good))
+    listed["deviations"] = [{"what": "调有声密度", "why": "实测密度是主旋钮",
+                             "metrics": ["掉音帧数"]}]
+    case("deviation.metrics 显式列出自造指标 → 放行", listed, True)
 
     bad = json.loads(json.dumps(good))
     bad["my_approach"] = ""
