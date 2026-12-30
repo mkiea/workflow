@@ -196,22 +196,37 @@ def _cmds_sha(cases: list) -> str:
     return hashlib.sha256(json.dumps(cmds, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def _cur_repo_fp(root: Path | None = None) -> str | None:
+def _repo_ignore_for(slug: str) -> list[str]:
+    """读该线 workbench_config.json 的 repo_fp_ignore，与 flow 记账时的忽略项一致。"""
+    try:
+        p = ROOT / "workbench" / str(slug) / "workbench_config.json"
+        if not p.is_file():
+            return []
+        raw = json.loads(p.read_text(encoding="utf-8")).get("repo_fp_ignore")
+        if not raw:
+            return []
+        import flow as _flow
+        return list(_flow._norm_ignore(raw))
+    except Exception:
+        return []
+
+
+def _cur_repo_fp(root: Path | None = None, ignore=None) -> str | None:
     try:
         import flow as _flow
-        return _flow.repo_fp(root)
+        return _flow.repo_fp(root, ignore)
     except Exception:
         return None
 
 
 def _reuse_release_verification(tp: dict, entries: list | None,
-                                repo_cur: str | None = None) -> bool:
+                                repo_cur: str | None = None, ignore=None) -> bool:
     """release 复用验证矩阵已真跑的结果；返回是否复用。
 
     复用条件（全部满足）：验证矩阵每条 cases 都有 ran_at 与整数 exit；
-    验证矩阵带 ran_fp（testplan check 真跑后写入的仓库内容指纹 + 命令清单摘要），
-    当前仓库指纹与命令清单都未变；release.verification 与 matrix 命令逐条一致。
-    否则返回 False，由调用方老实重跑（过期仍是底线）。
+    验证矩阵带 ran_fp（testplan check 真跑后写入的仓库内容指纹 + 忽略项 + 命令清单
+    摘要），当前忽略项、仓库指纹与命令清单都未变；release.verification 与 matrix
+    命令逐条一致。否则返回 False，由调用方老实重跑（过期仍是底线）。
     """
     cases = [c for c in (tp.get("cases") or []) if isinstance(c, dict)
              and str(c.get("cmd") or "").strip()]
@@ -220,7 +235,14 @@ def _reuse_release_verification(tp: dict, entries: list | None,
     ran_fp = tp.get("ran_fp") or {}
     if not ran_fp.get("repo"):
         return False
-    cur = repo_cur if repo_cur is not None else _cur_repo_fp()
+    try:
+        import flow as _flow
+        cur_ig = list(_flow._norm_ignore(ignore))
+    except Exception:
+        cur_ig = sorted({str(x).replace("\\", "/").strip() for x in (ignore or []) if str(x).strip()})
+    if list(ran_fp.get("repo_ignore") or []) != cur_ig:
+        return False
+    cur = repo_cur if repo_cur is not None else _cur_repo_fp(ignore=cur_ig)
     if cur is None or cur != ran_fp["repo"]:
         return False
     if ran_fp.get("cmds_sha") != _cmds_sha(cases):
@@ -477,8 +499,9 @@ def cmd_check(a) -> int:
         # release 设了 verification_from 时：验证矩阵有 ran_fp 且仓库指纹、命令清单
         # 都没变 → 复用验证矩阵结果，不整批重跑；否则老实重跑（过期仍是底线）。
         entries = d.get("cases" if a.kind == "testplan" else "verification")
+        line_ig = _repo_ignore_for(a.slug)
         if a.kind == "release" and src_ref:
-            if _reuse_release_verification(tp, entries):
+            if _reuse_release_verification(tp, entries, ignore=line_ig):
                 dirty = True
                 print("  ♻ verification_from=%s：验证矩阵结果未过期，复用 %d 条（不重复执行）"
                       % (src_ref, len(entries)))
@@ -491,7 +514,9 @@ def cmd_check(a) -> int:
                      and str(c.get("cmd") or "").strip()]
             if cases and all(str(c.get("ran_at") or "").strip()
                              and isinstance(c.get("exit"), int) for c in cases):
-                d["ran_fp"] = {"repo": _cur_repo_fp(), "cmds_sha": _cmds_sha(cases)}
+                d["ran_fp"] = {"repo": _cur_repo_fp(ignore=line_ig),
+                               "repo_ignore": line_ig,
+                               "cmds_sha": _cmds_sha(cases)}
         if dirty:
             path_of(a.slug, a.kind).write_text(
                 json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -799,7 +824,8 @@ def _selftest() -> int:
     tp_r["cases"][0]["exit"] = 0
     tp_r["cases"][0]["out"] = "x"
     tp_r["cases"][0]["ran_at"] = "2026-12-28 12:00:00"
-    tp_r["ran_fp"] = {"repo": "abc123", "cmds_sha": _cmds_sha(tp_r["cases"])}
+    tp_r["ran_fp"] = {"repo": "abc123", "repo_ignore": [],
+                      "cmds_sha": _cmds_sha(tp_r["cases"])}
     rel_r = good_of("release")
     rel_r["verification"] = tp_r["cases"] and [{"cmd": "echo x", "criterion": "工程线四道闸自检全绿"}]
     c4 = _reuse_release_verification(tp_r, rel_r["verification"], repo_cur="abc123")
@@ -821,6 +847,21 @@ def _selftest() -> int:
     n += 1
     ok += (not c7)
     print(f"{'✅' if not c7 else '🔴'} release 命令与验证矩阵不一致 → 不复用")
+
+    # 项目声明 repo_fp_ignore 时：ran_fp 记下忽略项，一致才复用，配置变了不复用
+    tp_ig = json.loads(json.dumps(tp_r))
+    tp_ig["ran_fp"] = {"repo": "fp_ig", "repo_ignore": ["docs/"],
+                       "cmds_sha": _cmds_sha(tp_ig["cases"])}
+    c8 = _reuse_release_verification(tp_ig, rel_r["verification"],
+                                     repo_cur="fp_ig", ignore=["docs/"])
+    n += 1
+    ok += c8
+    print(f"{'✅' if c8 else '🔴'} 带 repo_fp_ignore 的线：忽略项一致 → 复用")
+    c9 = _reuse_release_verification(tp_ig, rel_r["verification"],
+                                     repo_cur="fp_ig", ignore=[])
+    n += 1
+    ok += (not c9)
+    print(f"{'✅' if not c9 else '🔴'} 忽略项与上次记账不一致 → 不复用")
 
     print(f"{ok}/{n} 通过")
     return 0 if ok == n else 1

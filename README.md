@@ -84,7 +84,8 @@ python sync.py --selftest
 # 1. 脚手架建线（复制 workbench/_template，写 line / profile / since）
 python gates/cli.py flow init --line <line> --profile engineering-lite
 #    --profile 省略时默认 engineering-lite；线名仅 ASCII（字母/数字/下划线/连字符）
-#    已知基线和共享 workbench.py 由 flow 直接借用仓库模板，不再每条线各写一份
+#    会随线复制一份 workbench.py（供 workbench.py status/next 用）；flow 编排只借用
+#    workbench/_template/workbench.py，不依赖各线那份，升级模板后无需逐线同步
 
 # 2. 推进（engineering-lite 默认两段两闸）
 python gates/cli.py testplan init --slug <line>
