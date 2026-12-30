@@ -12,6 +12,7 @@
     gates/                 全部闸门脚本、配置与自检夹具（覆盖同名文件）
     workbench/_template/   工作线模板（覆盖同名文件）
     docs/                  工作流文档（覆盖同名文件）
+    scripts/               研究记录镜像脚本 sync_workbench.py（覆盖同名文件）
     research/              自检夹具（只补目标项目缺的文件，不覆盖已有数据）
 
 不同步（各项目自己的数据，主仓库不携带）：
@@ -41,7 +42,7 @@ from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
-COPY_TREES = ["gates", "workbench/_template", "docs"]
+COPY_TREES = ["gates", "workbench/_template", "docs", "scripts"]
 FILL_TREES = ["research"]
 IGNORE_NAMES = {"__pycache__", ".DS_Store"}
 # 各项目自己的台账与运行日志，不随主仓库同步

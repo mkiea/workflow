@@ -27,6 +27,7 @@
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
 | `docs/` | 工作流说明、设计原则、工作流全景图与闸门工作流详解图（详见下节「详细文档」） |
 | `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
+| `scripts/sync_workbench.py` | 研究记录镜像 / 索引：仓库记录目录 → 工作台，默认只写索引，`--copy` 复制并逐件校验 sha256，`--check` 查过期；`--selftest` 自检 |
 | `sync.py` | 把主仓库同步到目标项目（`--dry-run` / `--verify`）；`--migrate-legacy` + `--rename-line` / `--remove-legacy` 迁移旧中文布局；`--selftest` 自检 |
 
 ## 详细文档
@@ -35,7 +36,7 @@
 
 | 文档 | 内容 |
 |---|---|
-| [docs/workflow.md](docs/workflow.md) | 工作流说明：一页看懂、三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、省 token 与中断恢复、术语表 |
+| [docs/workflow.md](docs/workflow.md) | 工作流说明：一页看懂、三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、省 token 与中断恢复、研究线登记层从简、术语表 |
 | [docs/design-principles.md](docs/design-principles.md) | 设计原则：模板适配与特化、骨架演化与重构、文档规模自适应、约束分级（C0/C1/C2）、工作模式 |
 | [docs/workflow-overview.png](docs/workflow-overview.png) | 工作流全景图 |
 | [docs/gate-workflow.png](docs/gate-workflow.png) | 闸门工作流详解图 |
@@ -72,7 +73,7 @@ python sync.py <项目>/ --migrate-legacy --rename-line "L06-太阳系3D=L06-sol
 python sync.py --selftest
 ```
 
-同步会覆盖 `gates/`、`workbench/_template/`、`docs/` 下的同名文件；`research/` 只补缺的文件，不覆盖已有数据。
+同步会覆盖 `gates/`、`workbench/_template/`、`docs/`、`scripts/` 下的同名文件；`research/` 只补缺的文件，不覆盖已有数据。
 
 不同步各项目自己的台账与运行日志：`gates/engineering/`、`gates/usage/`、`gates/overfit/`、`gates/pending/`、`research/evidence/audits/`；这些目录也已加入 `.gitignore`，主仓库不会携带任何项目的台账或 `lite-trial` 样例日志。
 

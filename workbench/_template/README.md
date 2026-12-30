@@ -97,7 +97,8 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 - 内容指纹与 `repo_fp_ignore`（只作用于 `testplan` / `release`）：`docs/workflow.md` §4.6；
 - 工程线四道清单闸、`verification_from` 复用验证矩阵命令、`flow record` 仅手工闸、lite 适用面：`docs/workflow.md` §4.8 与仓库 `README.md`「起一条新工作线」；
 - 必过闸为空不等于通过；末段门槛 `require_manuscript` / `final_evidence_min` 默认按 profile，显式写才覆盖；
-- 省 token 与大文件编辑、中断恢复、定期自检建议：`docs/workflow.md` §7.5 / §7.6。
+- 省 token 与大文件编辑、中断恢复、定期自检建议：`docs/workflow.md` §7.5 / §7.6；
+- 研究线登记层从简（README 状态行 3 条、台账四行、待签稿一行、`scripts/sync_workbench.py` 镜像）：`docs/workflow.md` §7.7。
 
 ## 不做什么
 
