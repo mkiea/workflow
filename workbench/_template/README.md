@@ -29,7 +29,7 @@
 
 | 文件 | 作用 |
 |---|---|
-| `workbench.py` | `status / next / stage` + 阶段守卫，不手改；五段闸编排交给 `flow` |
+| `workbench.py` | `status / next / stage` + 阶段守卫，不手改；各段闸编排交给 `flow` |
 | `workbench_config.json` | 线名、profile、库存路径；复制时改 |
 | `stage.json` | 当前阶段 + 各段收口记录（人写记录，脚本切阶段） |
 | `stage_log.jsonl` | 阶段切换流水，首次 `stage` 时自动生成 |
@@ -72,7 +72,7 @@ python workbench/<line>/workbench.py next
 
 ## 接研究工作流（flow）
 
-`python gates/cli.py flow ...`（`gates/flow.py`）把本模板的守卫与五段闸接成一条流程：
+`python gates/cli.py flow ...`（`gates/flow.py`）把本模板的守卫与各段闸接成一条流程：
 
 ```powershell
 python gates/cli.py flow status  --line <线名>    # 阶段 + 库存 + 每段闸门状态

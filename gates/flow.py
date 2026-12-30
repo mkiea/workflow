@@ -1486,6 +1486,9 @@ def _selftest() -> int:
         ok("init 改写 line", c_new.get("line"), test_line)
         ok("init 写入 profile", c_new.get("profile"), "engineering-lite")
         ok("init 写入 since", bool(s_new.get("since")), True)
+        ok("init 的 gate_records 只留本 profile 阶段（lite → S0/S1）",
+           list((s_new.get("gate_records") or {}).keys()), ["S0", "S1"])
+        ok("init 清掉模板说明 note", s_new.get("note"), "")
         rc2 = cmd_init(ns)
         ok("init 已存在拒绝覆盖", rc2, 2)
         rc3 = cmd_init(argparse.Namespace(line="中文线", profile="engineering-lite"))
@@ -1543,6 +1546,13 @@ def cmd_init(a) -> int:
         st = json.loads(st_p.read_text(encoding="utf-8"))
         st["line"] = line
         st["since"] = today
+        st["note"] = ""
+        # gate_records 只留本 profile 实际阶段，去掉模板里的其余段（如 lite 的 S2/S3）
+        ids = [s["id"] for s in load_cfg(line).get("stages") or []]
+        if ids:
+            st["gate_records"] = {i: [] for i in ids}
+            if st.get("stage") not in ids:
+                st["stage"] = ids[0]
         st_p.write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except Exception as e:
         print("🔴 改写 stage.json 失败：%s" % e)
