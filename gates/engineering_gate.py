@@ -17,8 +17,9 @@
             检查与复盘（engineering-lite 短路径用）；
             可选 verification_from=<testplan slug>：check 自动从验证矩阵 cases
             取命令并回填 verification，不用手抄两遍命令；testplan 真跑后记录
-            ran_fp（仓库指纹 + 命令清单摘要），指纹与命令清单都没变时直接复用
-            上次结果不重复执行，变了或来源缺 ran_at/exit 一律重跑
+            ran_fp（仓库指纹 + 忽略项 + 命令清单摘要 + 结果摘要），四项都没变时
+            直接复用上次结果不重复执行；仓库/忽略项/命令/结果任一变了、缺结果摘要
+            或来源缺 ran_at/exit 一律重跑
 
 子命令
 ------
@@ -196,6 +197,22 @@ def _cmds_sha(cases: list) -> str:
     return hashlib.sha256(json.dumps(cmds, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def _results_sha(cases: list) -> str:
+    """验证矩阵结果摘要（cmd / exit / out / ran_at）：台账里结果被手改后复用必须失效。
+
+    只防随手修改与旧版缺字段；防不了有意重算摘要的伪造（与输入指纹同一威胁模型）。
+    """
+    rows = []
+    for c in cases:
+        if not isinstance(c, dict):
+            continue
+        cmd = str(c.get("cmd") or "").strip()
+        if not cmd:
+            continue
+        rows.append([cmd, c.get("exit"), str(c.get("out") or ""), str(c.get("ran_at") or "")])
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 def _repo_ignore_for(slug: str) -> list[str]:
     """读该线 workbench_config.json 的 repo_fp_ignore，与 flow 记账时的忽略项一致。"""
     try:
@@ -223,10 +240,11 @@ def _reuse_release_verification(tp: dict, entries: list | None,
                                 repo_cur: str | None = None, ignore=None) -> bool:
     """release 复用验证矩阵已真跑的结果；返回是否复用。
 
-    复用条件（全部满足）：验证矩阵每条 cases 都有 ran_at 与整数 exit；
+    复用条件（全部满足）：验证矩阵每条 cases 都有 ran_at 与非布尔整数 exit；
     验证矩阵带 ran_fp（testplan check 真跑后写入的仓库内容指纹 + 忽略项 + 命令清单
-    摘要），当前忽略项、仓库指纹与命令清单都未变；release.verification 与 matrix
-    命令逐条一致。否则返回 False，由调用方老实重跑（过期仍是底线）。
+    摘要 + 结果摘要 results_sha），当前忽略项、仓库指纹、命令清单与结果摘要都未变；
+    release.verification 与 matrix 命令逐条一致。否则返回 False，由调用方老实重跑
+    （结果摘要对不上 = 台账结果被手改或旧版缺字段，宁可重跑）。
     """
     cases = [c for c in (tp.get("cases") or []) if isinstance(c, dict)
              and str(c.get("cmd") or "").strip()]
@@ -246,6 +264,8 @@ def _reuse_release_verification(tp: dict, entries: list | None,
     if cur is None or cur != ran_fp["repo"]:
         return False
     if ran_fp.get("cmds_sha") != _cmds_sha(cases):
+        return False
+    if ran_fp.get("results_sha") != _results_sha(cases):
         return False
     for v, c in zip(entries, cases):
         if not isinstance(v, dict):
@@ -513,10 +533,12 @@ def cmd_check(a) -> int:
             cases = [c for c in (d.get("cases") or []) if isinstance(c, dict)
                      and str(c.get("cmd") or "").strip()]
             if cases and all(str(c.get("ran_at") or "").strip()
+                             and not isinstance(c.get("exit"), bool)
                              and isinstance(c.get("exit"), int) for c in cases):
                 d["ran_fp"] = {"repo": _cur_repo_fp(ignore=line_ig),
                                "repo_ignore": line_ig,
-                               "cmds_sha": _cmds_sha(cases)}
+                               "cmds_sha": _cmds_sha(cases),
+                               "results_sha": _results_sha(cases)}
         if dirty:
             path_of(a.slug, a.kind).write_text(
                 json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -825,7 +847,8 @@ def _selftest() -> int:
     tp_r["cases"][0]["out"] = "x"
     tp_r["cases"][0]["ran_at"] = "2026-12-28 12:00:00"
     tp_r["ran_fp"] = {"repo": "abc123", "repo_ignore": [],
-                      "cmds_sha": _cmds_sha(tp_r["cases"])}
+                      "cmds_sha": _cmds_sha(tp_r["cases"]),
+                      "results_sha": _results_sha(tp_r["cases"])}
     rel_r = good_of("release")
     rel_r["verification"] = tp_r["cases"] and [{"cmd": "echo x", "criterion": "工程线四道闸自检全绿"}]
     c4 = _reuse_release_verification(tp_r, rel_r["verification"], repo_cur="abc123")
@@ -851,7 +874,8 @@ def _selftest() -> int:
     # 项目声明 repo_fp_ignore 时：ran_fp 记下忽略项，一致才复用，配置变了不复用
     tp_ig = json.loads(json.dumps(tp_r))
     tp_ig["ran_fp"] = {"repo": "fp_ig", "repo_ignore": ["docs/"],
-                       "cmds_sha": _cmds_sha(tp_ig["cases"])}
+                       "cmds_sha": _cmds_sha(tp_ig["cases"]),
+                       "results_sha": _results_sha(tp_ig["cases"])}
     c8 = _reuse_release_verification(tp_ig, rel_r["verification"],
                                      repo_cur="fp_ig", ignore=["docs/"])
     n += 1
@@ -862,6 +886,27 @@ def _selftest() -> int:
     n += 1
     ok += (not c9)
     print(f"{'✅' if not c9 else '🔴'} 忽略项与上次记账不一致 → 不复用")
+
+    # 结果摘要：手改 exit/out/ran_at 或旧版 ran_fp 缺 results_sha → 不复用
+    tp_forge = json.loads(json.dumps(tp_r))
+    tp_forge["cases"][0]["exit"] = 1
+    c10 = _reuse_release_verification(tp_forge, rel_r["verification"], repo_cur="abc123")
+    n += 1
+    ok += (not c10)
+    print(f"{'✅' if not c10 else '🔴'} 手改 exit（与 ran_fp 结果摘要不符）→ 不复用")
+    tp_forge2 = json.loads(json.dumps(tp_r))
+    tp_forge2["cases"][0]["out"] = "改过的输出"
+    tp_forge2["cases"][0]["ran_at"] = "2026-12-29 00:00:00"
+    c11 = _reuse_release_verification(tp_forge2, rel_r["verification"], repo_cur="abc123")
+    n += 1
+    ok += (not c11)
+    print(f"{'✅' if not c11 else '🔴'} 手改 out/ran_at → 不复用")
+    tp_old = json.loads(json.dumps(tp_r))
+    tp_old["ran_fp"].pop("results_sha", None)
+    c12 = _reuse_release_verification(tp_old, rel_r["verification"], repo_cur="abc123")
+    n += 1
+    ok += (not c12)
+    print(f"{'✅' if not c12 else '🔴'} 旧版 ran_fp 无 results_sha → 不复用（重跑）")
 
     print(f"{ok}/{n} 通过")
     return 0 if ok == n else 1
