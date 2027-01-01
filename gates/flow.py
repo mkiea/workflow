@@ -22,7 +22,8 @@ S0 检索 → S1 研究 → S2 回溯审计 →（不过返工）→ S3 成稿�
   * 记录带指纹（闸门代码 + 输入文件 sha256；真跑命令的工程闸 testplan / release
     另加仓库内容指纹：排除根级目录、__pycache__ 与「确定的说明文档」后的文件内容哈希，
     不带 git HEAD；git 仓库遵循 .gitignore（忽略产物/日志/依赖目录），无 git 退回目录遍历；
-    默认只排除根 README.md 与主仓库的 4 份工作流文档，其它 Markdown / docs 下的网页都算
+    默认只排除根 README.md 与主仓库工作流文档（docs/workflow.md 与 docs/workflow/ 子树、
+    docs/design-principles.md、两张流程 png），其它 Markdown / docs 下的网页都算
     运行内容；项目自己的忽略项写 workbench_config.json 的 repo_fp_ignore）：
     代码、输入或仓库状态变了，旧记录标「过期」，不算通过；
     前期清单闸（preflight / spec / contract 等）不带仓库指纹，免得代码一改满屏过期；
@@ -275,11 +276,13 @@ def _code_fp() -> str:
 # 根下排除：.git 元数据、依赖、证据日志与临时目录、工作台自身（stage.json /
 # stage_log.jsonl 在记账时会被本脚本写，不能自指过期）、闸门自身（gates/engineering/*.json
 # 台账会被 check 回写 exit/out/ran_at，代码另由代码指纹覆盖）。
-# 默认只排除「确定的说明文档」：根 README.md 与主仓库带下来的 4 份工作流文档。
+# 默认只排除「确定的说明文档」：根 README.md 与主仓库带下来的工作流文档
+# （docs/workflow.md、docs/workflow/ 子树、docs/design-principles.md、两张流程 png）。
 # 其余 Markdown（如 src/prompts/system.md、网站文章）与 docs/ 下的网页（docs/index.html）
 # 都算运行内容，改了必须过期；项目自己的忽略项写在 workbench_config.json 的 repo_fp_ignore。
 _REPO_SKIP_TOP = {".git", "node_modules", "research", "_tmp", "workbench", "gates"}
 _REPO_SKIP_ANY = {"__pycache__"}
+_REPO_SKIP_PREFIXES = ("docs/workflow/",)
 _REPO_SKIP_FILES = {
     "readme.md",
     "docs/workflow.md",
@@ -329,6 +332,8 @@ def _repo_skip(rel: str, ignore=()) -> bool:
     r = rel.replace("\\", "/")
     parts = r.split("/")
     if r.lower() in _REPO_SKIP_FILES:
+        return True
+    if r.startswith(_REPO_SKIP_PREFIXES):
         return True
     if parts[0] in _REPO_SKIP_TOP or any(p in _REPO_SKIP_ANY for p in parts):
         return True
@@ -404,8 +409,9 @@ def repo_fp(root: Path | None = None, ignore=None) -> str:
     （testplan / release）记账时连仓库内容一起记下；之后任何内容改动
     （提交与否、改了再改都算）都会让旧记录过期，只提交不改内容不会。
     git 仓库只算已跟踪 + 未忽略文件（遵循 .gitignore），构建产物 / 日志 / 依赖目录不算；
-    默认只排除根 README.md 与主仓库的 4 份工作流文档，其余文件（含 Markdown 与
-    docs/ 下的网页）都计入；项目可用 ignore（repo_fp_ignore）追加忽略项。
+    默认只排除根 README.md 与主仓库工作流文档（docs/workflow.md 与 docs/workflow/
+    子树、docs/design-principles.md、两张 png），其余文件（含 Markdown 与 docs/ 下的
+    网页）都计入；项目可用 ignore（repo_fp_ignore）追加忽略项。
     """
     base = Path(root) if root is not None else ROOT
     ig = _norm_ignore(ignore)
@@ -1392,14 +1398,20 @@ def _selftest() -> int:
         (gr / "__pycache__").mkdir(exist_ok=True)
         (gr / "__pycache__" / "x.pyc").write_bytes(b"pyc")
         ok("__pycache__ 任意层都排除", repo_fp(gr) == hc0, True)
-        # 默认只排除根 README.md 与主仓库的 4 份工作流文档；其它 Markdown / docs 下网页算运行内容
+        # 默认只排除根 README.md 与主仓库工作流文档（含 docs/workflow/ 子树）；其它 Markdown / docs 下网页算运行内容
         (gr / "docs").mkdir(exist_ok=True)
         (gr / "docs" / "workflow.md").write_text("# wf v1\n", encoding="utf-8")
+        (gr / "docs" / "workflow").mkdir(exist_ok=True)
+        (gr / "docs" / "workflow" / "01-overview.md").write_text("# ov v1\n", encoding="utf-8")
         (gr / "README.md").write_text("# readme v1\n", encoding="utf-8")
         hm0 = repo_fp(gr)
         (gr / "README.md").write_text("# readme v2\n", encoding="utf-8")
         (gr / "docs" / "workflow.md").write_text("# wf v2\n", encoding="utf-8")
-        ok("改根 README.md / 工作流文档不改指纹", repo_fp(gr) == hm0, True)
+        (gr / "docs" / "workflow" / "01-overview.md").write_text("# ov v2\n", encoding="utf-8")
+        ok("改根 README.md / 工作流文档（含 docs/workflow/ 子树）不改指纹", repo_fp(gr) == hm0, True)
+        (gr / "docs" / "workflow-notes.md").write_text("notes\n", encoding="utf-8")
+        ok("docs/workflow-notes.md 不在子树内 → 必须改指纹", repo_fp(gr) != hm0, True)
+        hm0 = repo_fp(gr)
         (gr / "docs" / "index.html").write_text("<html>v1</html>\n", encoding="utf-8")
         ok("docs/index.html 新增必须改指纹", repo_fp(gr) != hm0, True)
         hm1 = repo_fp(gr)

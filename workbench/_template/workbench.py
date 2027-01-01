@@ -67,7 +67,7 @@ DEFAULT_CFG = {
         "claims_empty": "claims 台账 0 条：把准备引用的断言逐条登记（level=evidence）",
         "credentials_short": "精读凭证少于卡片数：缺凭证的卡片按未读处理，不得当结论依据",
         "manuscript_missing": "还没有稿件：进 S3 前先写 manuscript.md",
-        "all_done": "各段均有收口记录；按 gates/README-gates.md §3.18 复核后投稿",
+        "all_done": "各段均有收口记录；按 gates/readme-gates/05-l1-paper-gates.md §3.18 复核后投稿",
     },
 }
 

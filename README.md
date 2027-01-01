@@ -23,7 +23,7 @@
 | `gates/grading.json`、`gates/download_grading.json` | 来源分级、下载准入分级配置 |
 | `gates/model_ledger.json`、`gates/download_ledger.jsonl`、`gates/clue_ledger.md` | 模型/下载/线索台账（主仓库只留模板与说明，各项目自行记账） |
 | `gates/README.md` | 闸门入门总览：四条路、下载闸门、子命令、分级、数据目录、模型闸门、消息闸门（详见「详细文档」） |
-| `gates/README-gates.md` | 闸门体系说明（规则详表与历史实录，约 1200 行，按需跳读） |
+| `gates/README-gates.md` | 闸门体系索引（规则详表与历史实录已拆为 `gates/readme-gates/` 树，按需取篇） |
 | `workbench/_template/` | 新工作线的模板（workbench.py、workbench_config.json、stage.json、README） |
 | `docs/` | 工作流说明、设计原则、工作流全景图与闸门工作流详解图（详见下节「详细文档」） |
 | `research/` | 自检夹具（4 张样例卡片、精读凭证、2 份全文），不是任何项目的研究数据 |
@@ -36,12 +36,12 @@
 
 | 文档 | 内容 |
 |---|---|
-| [docs/workflow.md](docs/workflow.md) | 工作流说明：一页看懂、三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、省 token 与中断恢复、研究线登记层从简、小模型辅助（只加工不判定）、术语表 |
+| [docs/workflow.md](docs/workflow.md) | 工作流说明入口（树状索引）：一页看懂 + 12 篇分册（`docs/workflow/`）——三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、省 token 与中断恢复、研究线登记层从简、小模型辅助（只加工不判定）、术语表 |
 | [docs/design-principles.md](docs/design-principles.md) | 设计原则：模板适配与特化、骨架演化与重构、文档规模自适应、约束分级（C0/C1/C2）、工作模式 |
 | [docs/workflow-overview.png](docs/workflow-overview.png) | 工作流全景图 |
 | [docs/gate-workflow.png](docs/gate-workflow.png) | 闸门工作流详解图 |
 | [gates/README.md](gates/README.md) | 闸门入门总览：四条路、下载闸门、子命令、来源/下载分级、数据目录、模型闸门、消息闸门 |
-| [gates/README-gates.md](gates/README-gates.md) | 闸门体系规则详表与历史实录（长文，按标题跳读，不必整篇加载） |
+| [gates/README-gates.md](gates/README-gates.md) | 闸门体系索引：按主题分 11 篇（`gates/readme-gates/`），规则详表与历史实录按需取篇，不必整篇加载 |
 | [workbench/_template/README.md](workbench/_template/README.md) | 工作线模板说明：文件清单、复制步骤、阶段守卫、适配与特化记录 |
 
 ## profile（决定闸门集合）
@@ -124,7 +124,7 @@ python gates/cli.py selftest
 
 同步会改写目标项目的 `gates/`，已记账的闸门会因闸门代码指纹变化标「过期」，需按 `flow status` 提示重跑；项目自己的 `workbench/<line>/`、`research/` 数据与 `gates/` 下各台账目录不受影响（台账与 `research/evidence/audits/` 不同步）。
 
-仓库内容指纹（只对 `testplan` / `release`）覆盖仓库运行内容：排除 `.git`、`node_modules`、`research/`、`_tmp/`、`workbench/`、`gates/` 与任意层 `__pycache__`，并遵循 `.gitignore`；默认另外只排除根 `README.md` 与主仓库 4 份工作流文档（`docs/workflow.md`、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`），其余 Markdown（提示词 / 文章 / 样本）与 `docs/` 下的网页（如 `docs/index.html`）改了会让旧记录过期。项目自己不想触发过期的路径写在 `workbench_config.json` 的 `repo_fp_ignore`（如 `["docs/", "*.min.js"]`），临时产物优先放进 `.gitignore`。
+仓库内容指纹（只对 `testplan` / `release`）覆盖仓库运行内容：排除 `.git`、`node_modules`、`research/`、`_tmp/`、`workbench/`、`gates/` 与任意层 `__pycache__`，并遵循 `.gitignore`；默认另外只排除根 `README.md` 与主仓库工作流文档（`docs/workflow.md` 与 `docs/workflow/` 子树、`docs/design-principles.md`、`docs/workflow-overview.png`、`docs/gate-workflow.png`），其余 Markdown（提示词 / 文章 / 样本）与 `docs/` 下的网页（如 `docs/index.html`）改了会让旧记录过期。项目自己不想触发过期的路径写在 `workbench_config.json` 的 `repo_fp_ignore`（如 `["docs/", "*.min.js"]`），临时产物优先放进 `.gitignore`。
 
 ## 许可
 

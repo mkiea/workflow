@@ -2,7 +2,7 @@
 
 > **所有外部资料都从这里过。** 论文、网页、数据集卡、视频平台的"经验说法"，无一例外。
 > 一个入口：`python gates/cli.py <子命令>`。
-> 本文件是入门总览；体系化的规则与实录见 [README-gates.md](README-gates.md)。
+> 本文件是入门总览；体系化的规则与实录见 [README-gates.md](README-gates.md)（索引，正文按主题拆在 `gates/readme-gates/`）。
 
 ## 一、四条路，一目了然
 
