@@ -45,7 +45,7 @@
 | [08-gates-research.md](./workflow/08-gates-research.md) | 研究线 15 闸一览 | §4.9 |
 | [09-coordination-boundaries.md](./workflow/09-coordination-boundaries.md) | 两条主线配合、边界与常见误区 | §5–6 |
 | [10-quickstart.md](./workflow/10-quickstart.md) | 快速上手：建线、日常循环、工程线、自检 | §7.1–7.4 |
-| [11-token-selftest-registration.md](./workflow/11-token-selftest-registration.md) | 省 token 与中断恢复、定期自检、研究线登记层从简、小模型辅助 | §7.5–7.8 |
+| [11-token-selftest-registration.md](./workflow/11-token-selftest-registration.md) | 省 token 与中断恢复、小模型路由、工作流开销审计、研究线登记层从简与小模型辅助 | §7.5–7.9 |
 | [12-reference.md](./workflow/12-reference.md) | 相关工作流文档、术语表、设计原则入口 | §8–10 |
 
-> 按编号查：§4.1–4.9 在 04–08 篇；§7.1–7.4 在 10 篇；§7.5–7.8 在 11 篇；§8–10 在 12 篇。相关文档、术语与原则入口见 [12-reference.md](./workflow/12-reference.md)。
+> 按编号查：§4.1–4.9 在 04–08 篇；§7.1–7.4 在 10 篇；§7.5–7.9 在 11 篇；§8–10 在 12 篇。相关文档、术语与原则入口见 [12-reference.md](./workflow/12-reference.md)。

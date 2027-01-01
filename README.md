@@ -36,7 +36,7 @@
 
 | 文档 | 内容 |
 |---|---|
-| [docs/workflow.md](docs/workflow.md) | 工作流说明入口（树状索引）：一页看懂 + 12 篇分册（`docs/workflow/`）——三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、省 token 与中断恢复、研究线登记层从简、小模型辅助（只加工不判定）、术语表 |
+| [docs/workflow.md](docs/workflow.md) | 工作流说明入口（树状索引）：一页看懂 + 12 篇分册（`docs/workflow/`）——三层结构、三类工作流（研究型/工程型/通用型）、UI Design & Validation 子流程、闸门工作流 S0 → S3、profile 与闸门矩阵、边界与常见误区、快速上手、省 token 与中断恢复、小模型路由与工作流开销审计、研究线登记层从简、小模型辅助（只加工不判定）、术语表 |
 | [docs/design-principles.md](docs/design-principles.md) | 设计原则：模板适配与特化、骨架演化与重构、文档规模自适应、约束分级（C0/C1/C2）、工作模式 |
 | [docs/workflow-overview.png](docs/workflow-overview.png) | 工作流全景图 |
 | [docs/gate-workflow.png](docs/gate-workflow.png) | 闸门工作流详解图 |

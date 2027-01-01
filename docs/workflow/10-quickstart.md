@@ -22,7 +22,7 @@ python workbench/<line>/workbench.py next
 python gates/cli.py flow status --line <线名>
 ```
 
-分档用：纯文档/调研不上闸；纯视觉/小修 `engineering-lite`；接口/契约/数据边界/物理/存档走 `engineering` 完整七闸。
+分档用：纯文档/调研不上闸；纯视觉/小修 `engineering-lite`；接口/契约/数据边界/物理/存档走 `engineering` 完整七闸。先选低一档，拿不准或出问题再升档；不为轻量任务建完整任务树或补六份台账（三档划分与开销复盘见 §7.9）。
 
 ## 7.2 日常循环
 

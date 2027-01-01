@@ -100,7 +100,8 @@ python gates/cli.py flow advance --line <线名> --to S1 --note "S0 收口：...
 - 必过闸为空不等于通过；末段门槛 `require_manuscript` / `final_evidence_min` 默认按 profile，显式写才覆盖；
 - 省 token 与大文件编辑、中断恢复、定期自检建议：`docs/workflow/11-token-selftest-registration.md` §7.5 / §7.6；
 - 研究线登记层从简（README 状态行 3 条、台账四行、待签稿一行、`scripts/sync_workbench.py` 镜像）：`docs/workflow/11-token-selftest-registration.md` §7.7；
-- 小模型辅助边界（只加工不判定、只写产出、数字可回查、计数归脚本）：`docs/workflow/11-token-selftest-registration.md` §7.8。
+- 小模型辅助边界（只加工不判定、只写产出、数字可回查、计数归脚本）与资源路由：`docs/workflow/11-token-selftest-registration.md` §7.8；
+- 工作流开销审计（Net Value 视角、任务强度三档、多 Agent 协调开销不在当前范围）：`docs/workflow/11-token-selftest-registration.md` §7.9。
 
 ## 不做什么
 
